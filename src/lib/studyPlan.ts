@@ -5,22 +5,18 @@ export type StudyPlanWeek = {
 };
 
 export const FIRST_PASS_WEEKS: readonly StudyPlanWeek[] = [
-  { dates: "16–22 nov", topics: "I.1–I.3", practice: "normal" },
-  { dates: "23–29 nov", topics: "I.4–I.6", practice: "normal" },
-  { dates: "30 nov–6 dic", topics: "I.7–I.8", practice: "normal" },
-  { dates: "7–13 dic", topics: "I.9–I.10", practice: "normal" },
-  { dates: "14–20 dic", topics: "II.1–II.4", practice: "normal" },
-  { dates: "21–27 dic", topics: "II.5–II.8", practice: "normal" },
-  { dates: "28 dic–3 ene", topics: "II.9–II.11", practice: "holiday" },
-  { dates: "4–10 ene", topics: "II.12–II.16", practice: "normal" },
-  { dates: "11–17 ene", topics: "III.1–III.4", practice: "normal" },
-  { dates: "18–24 ene", topics: "III.5–III.8", practice: "normal" },
-  { dates: "25–31 ene", topics: "III.9–III.11", practice: "normal" },
-  { dates: "1–7 feb", topics: "III.12–III.15", practice: "normal" },
-  { dates: "8–14 feb", topics: "IV.1–IV.4", practice: "normal" },
-  { dates: "15–21 feb", topics: "IV.5–IV.8", practice: "normal" },
-  { dates: "22–28 feb", topics: "IV.9–IV.12", practice: "normal" },
-  { dates: "1–7 mar", topics: "IV.13–IV.16", practice: "normal" },
+  { dates: "15–20 dic", topics: "I.1–I.3", practice: "normal" },
+  { dates: "21–27 dic", topics: "I.4–I.7", practice: "normal" },
+  { dates: "28 dic–3 ene", topics: "I.8–I.10", practice: "holiday" },
+  { dates: "4–10 ene", topics: "II.1–II.5", practice: "normal" },
+  { dates: "11–17 ene", topics: "II.6–II.10", practice: "normal" },
+  { dates: "18–24 ene", topics: "II.11–II.15", practice: "normal" },
+  { dates: "25–31 ene", topics: "II.16 + III.1–III.4", practice: "normal" },
+  { dates: "1–7 feb", topics: "III.5–III.9", practice: "normal" },
+  { dates: "8–14 feb", topics: "III.10–III.14", practice: "normal" },
+  { dates: "15–21 feb", topics: "III.15 + IV.1–IV.4", practice: "normal" },
+  { dates: "22–28 feb", topics: "IV.5–IV.10", practice: "normal" },
+  { dates: "1–7 mar", topics: "IV.11–IV.16", practice: "normal" },
 ] as const;
 
 export const SECOND_PASS_WEEKS = [
@@ -31,8 +27,8 @@ export const SECOND_PASS_WEEKS = [
 ] as const;
 
 export const PLAN_MILESTONES = [
-  { date: "13 dic", completed: 10 },
-  { date: "10 ene", completed: 26 },
-  { date: "7 feb", completed: 41 },
+  { date: "3 ene", completed: 10 },
+  { date: "31 ene", completed: 30 },
+  { date: "28 feb", completed: 51 },
   { date: "7 mar", completed: 57 },
 ] as const;
