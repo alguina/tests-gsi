@@ -82,18 +82,55 @@ function PdfPage({ document, pageNumber, title, zoom, darkMode, trackingEnabled,
       const availableWidth = Math.min(960, Math.max(280, wrapper.clientWidth));
       const cssScale = availableWidth / baseViewport.width;
       const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
-      const viewport = pdfPage.getViewport({ scale: cssScale * pixelRatio });
+      const qualityScale = Math.max(1, zoom / 100);
+      const viewport = pdfPage.getViewport({ scale: cssScale * pixelRatio * qualityScale });
+      const sourceCanvas = window.document.createElement("canvas");
+      sourceCanvas.width = Math.floor(viewport.width);
+      sourceCanvas.height = Math.floor(viewport.height);
+      const sourceContext = sourceCanvas.getContext("2d", { willReadFrequently: true });
       const context = canvas.getContext("2d");
-      if (!context) return;
+      if (!sourceContext || !context) return;
 
       renderTask?.cancel();
-      canvas.width = Math.floor(viewport.width);
-      canvas.height = Math.floor(viewport.height);
-      canvas.style.width = `${Math.floor(viewport.width / pixelRatio)}px`;
-      canvas.style.height = `${Math.floor(viewport.height / pixelRatio)}px`;
-      renderTask = pdfPage.render({ canvas, canvasContext: context, viewport });
+      renderTask = pdfPage.render({ canvas: sourceCanvas, canvasContext: sourceContext, viewport });
       try {
         await renderTask.promise;
+        if (cancelled) return;
+
+        let contentLeft = 0;
+        let contentRight = sourceCanvas.width;
+        if (zoom > 100) {
+          const pixels = sourceContext.getImageData(0, 0, sourceCanvas.width, sourceCanvas.height).data;
+          const stride = 4;
+          let firstInk = sourceCanvas.width;
+          let lastInk = 0;
+          for (let y = 0; y < sourceCanvas.height; y += stride) {
+            for (let x = 0; x < sourceCanvas.width; x += stride) {
+              const index = (y * sourceCanvas.width + x) * 4;
+              const alpha = pixels[index + 3];
+              const hasInk = alpha > 20 && (pixels[index] < 245 || pixels[index + 1] < 245 || pixels[index + 2] < 245);
+              if (hasInk) {
+                firstInk = Math.min(firstInk, x);
+                lastInk = Math.max(lastInk, x);
+              }
+            }
+          }
+          if (firstInk < lastInk) {
+            const padding = sourceCanvas.width * 0.025;
+            const targetLeft = Math.max(0, firstInk - padding);
+            const targetRight = Math.min(sourceCanvas.width, lastInk + padding);
+            const cropProgress = Math.min(1, (zoom - 100) / 80);
+            contentLeft = Math.floor(targetLeft * cropProgress);
+            contentRight = Math.ceil(sourceCanvas.width - (sourceCanvas.width - targetRight) * cropProgress);
+          }
+        }
+
+        const cropWidth = Math.max(1, contentRight - contentLeft);
+        canvas.width = cropWidth;
+        canvas.height = sourceCanvas.height;
+        canvas.style.width = `${Math.min(100, zoom)}%`;
+        canvas.style.height = "auto";
+        context.drawImage(sourceCanvas, contentLeft, 0, cropWidth, sourceCanvas.height, 0, 0, cropWidth, sourceCanvas.height);
       } catch (error) {
         if (!cancelled && !(error instanceof Error && error.name === "RenderingCancelledException")) throw error;
       }
@@ -112,15 +149,14 @@ function PdfPage({ document, pageNumber, title, zoom, darkMode, trackingEnabled,
       if (resizeTimer) clearTimeout(resizeTimer);
       renderTask?.cancel();
     };
-  }, [document, pageNumber, shouldRender]);
+  }, [document, pageNumber, shouldRender, zoom]);
 
   return (
     <div
       ref={wrapperRef}
       id={`pdf-page-${pageNumber}`}
       data-pdf-page={pageNumber}
-      className="mx-auto flex aspect-[210/297] scroll-mt-32 items-start justify-center"
-      style={{ width: `${zoom}%`, maxWidth: `${9.6 * zoom}px` }}
+      className={`mx-auto flex w-full max-w-[960px] scroll-mt-32 items-start justify-center ${shouldRender ? "" : "aspect-[210/297]"}`}
     >
       {shouldRender ? (
         <canvas
@@ -144,6 +180,7 @@ export function PdfStudyReader({ pdfUrl, title, initialPage, onPageChange, child
   const [trackingEnabled, setTrackingEnabled] = useState(false);
   const [error, setError] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isImmersive, setIsImmersive] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [theme, setTheme] = useState<Theme>("light");
 
@@ -180,7 +217,7 @@ export function PdfStudyReader({ pdfUrl, title, initialPage, onPageChange, child
   }, []);
 
   useEffect(() => {
-    if (!settingsOpen) return;
+    if (!settingsOpen && !isImmersive) return;
     const previousOverflow = window.document.body.style.overflow;
     window.document.body.style.overflow = "hidden";
     function handleEscape(event: KeyboardEvent) {
@@ -191,7 +228,7 @@ export function PdfStudyReader({ pdfUrl, title, initialPage, onPageChange, child
       window.document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleEscape);
     };
-  }, [settingsOpen]);
+  }, [isImmersive, settingsOpen]);
 
   useEffect(() => {
     let cancelled = false;
@@ -236,15 +273,20 @@ export function PdfStudyReader({ pdfUrl, title, initialPage, onPageChange, child
   async function toggleFullscreen() {
     const element = containerRef.current;
     if (!element) return;
+    const useImmersiveMode = window.matchMedia("(max-width: 639px)").matches || !element.requestFullscreen;
+    if (useImmersiveMode) {
+      const nextImmersive = !isImmersive;
+      setIsImmersive(nextImmersive);
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        window.document.getElementById(`pdf-page-${page}`)?.scrollIntoView({ block: "start" });
+      }));
+      return;
+    }
     if (window.document.fullscreenElement === element) {
       await window.document.exitFullscreen();
       return;
     }
-    if (element.requestFullscreen) {
-      await element.requestFullscreen();
-      return;
-    }
-    window.open(pdfUrl, "_blank", "noopener,noreferrer");
+    await element.requestFullscreen();
   }
 
   function changeZoom(nextZoom: number) {
@@ -258,9 +300,10 @@ export function PdfStudyReader({ pdfUrl, title, initialPage, onPageChange, child
   }
 
   const isDark = theme === "dark";
+  const fullscreenActive = isFullscreen || isImmersive;
 
   return (
-    <section ref={containerRef} data-reader-theme={theme} className="pdf-study-reader -mx-4 scroll-mt-4 overflow-x-auto rounded-xl border border-border bg-surface sm:mx-0" aria-label={t("study.reader")}>
+    <section ref={containerRef} data-reader-theme={theme} data-immersive={isImmersive ? "true" : "false"} className="pdf-study-reader -mx-4 scroll-mt-4 overflow-x-auto rounded-xl border border-border bg-surface sm:mx-0" aria-label={t("study.reader")}>
       <div className="pdf-reader-toolbar sticky top-[72px] z-10 flex min-h-12 items-center justify-between gap-3 border-b border-border bg-surface/95 px-3 py-2 backdrop-blur sm:p-3">
         <span className="text-sm tabular-nums text-text-secondary">{document ? t("study.pageCount", { page, count: document.numPages }) : t("study.loading")}</span>
         <div className="hidden items-center gap-2 sm:flex">
@@ -269,12 +312,12 @@ export function PdfStudyReader({ pdfUrl, title, initialPage, onPageChange, child
             <span className="min-w-12 text-center text-xs tabular-nums text-text-secondary">{zoom}%</span>
             <button type="button" className="min-h-8 px-3 text-sm text-text-primary disabled:opacity-40" disabled={zoom >= 180} aria-label={t("study.zoomIn")} onClick={() => changeZoom(zoom + 10)}>+</button>
           </div>
-          <Button variant="subtle" size="sm" onClick={() => void toggleFullscreen()}>{isFullscreen ? t("study.exitFullscreen") : t("study.fullscreen")}</Button>
+          <Button variant="subtle" size="sm" onClick={() => void toggleFullscreen()}>{fullscreenActive ? t("study.exitFullscreen") : t("study.fullscreen")}</Button>
           <Button variant="subtle" size="sm" onClick={() => setSettingsOpen(true)}>{t("study.readerSettings")}</Button>
         </div>
         <div className="flex items-center gap-1 sm:hidden">
-          <button type="button" className="inline-flex h-10 w-10 items-center justify-center rounded-full text-text-secondary hover:bg-surface-muted" aria-label={isFullscreen ? t("study.exitFullscreen") : t("study.fullscreen")} onClick={() => void toggleFullscreen()}>
-            <FullscreenIcon active={isFullscreen} />
+          <button type="button" className="inline-flex h-10 w-10 items-center justify-center rounded-full text-text-secondary hover:bg-surface-muted" aria-label={fullscreenActive ? t("study.exitFullscreen") : t("study.fullscreen")} onClick={() => void toggleFullscreen()}>
+            <FullscreenIcon active={fullscreenActive} />
           </button>
           <button type="button" className="inline-flex h-10 min-w-10 items-center justify-center rounded-full px-2 text-sm font-semibold text-text-primary hover:bg-surface-muted" aria-label={t("study.readerSettings")} onClick={() => setSettingsOpen(true)}>Aa</button>
         </div>
@@ -297,7 +340,7 @@ export function PdfStudyReader({ pdfUrl, title, initialPage, onPageChange, child
         <div className="flex min-h-[60vh] items-center justify-center text-sm text-text-muted">{t("study.loading")}</div>
       )}
       {children}
-      {isFullscreen && document && page === document.numPages && fullscreenActions ? (
+      {fullscreenActive && document && page === document.numPages && fullscreenActions ? (
         <div className="fixed inset-x-0 bottom-0 z-20 flex flex-col gap-3 border-t border-border bg-surface/95 p-3 shadow-lg backdrop-blur sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <p className="text-sm font-semibold text-text-primary">{t("study.finishTitle")}</p>
           {fullscreenActions}
