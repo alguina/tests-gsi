@@ -54,6 +54,8 @@ export const en: Dictionary = {
   "study.resumeHelp": "Continue from the last topic you opened.",
   "study.resume": "Continue studying",
   "study.block": "Block {block}",
+  "study.blockStudy": "Study block {block} (PDF)",
+  "study.blockReview": "Review block {block} (PDF)",
   "study.status.not-started": "Not started",
   "study.status.in-progress": "In progress",
   "study.status.completed": "Completed",

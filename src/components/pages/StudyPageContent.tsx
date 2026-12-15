@@ -76,6 +76,19 @@ export function StudyPageContent({ topics }: Props) {
       {["I", "II", "III", "IV"].map((block) => (
         <section key={block} className="mb-8">
           <h2 className="mb-3 text-lg font-semibold text-text-primary">{t("study.block", { block })}</h2>
+          {block === "I" && (
+            <div className="mb-3 flex flex-wrap gap-x-5 gap-y-1">
+              {(["Estudio", "Repaso"] as const).map((edition) => (
+                <a
+                  key={edition}
+                  href={`/study/GSI_A2_Bloque_${block}_${edition}.pdf`}
+                  className="inline-flex min-h-10 items-center text-sm font-medium text-accent underline underline-offset-4"
+                >
+                  {t(edition === "Estudio" ? "study.blockStudy" : "study.blockReview", { block })}
+                </a>
+              ))}
+            </div>
+          )}
           <div className="grid gap-3 lg:grid-cols-2">
             {topics.filter((topic) => topic.bloque === block).map((topic) => {
               const key = topicKey(topic);
