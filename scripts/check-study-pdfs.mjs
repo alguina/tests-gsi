@@ -64,6 +64,10 @@ for (const [edition, suffix, book] of [["long", "larga", "Estudio"], ["short", "
       const individual = await doc.getPage(n);
       const read = async page => (await page.getTextContent()).items.map(x => x.str).join("").replace(/\s|Volver al índice/g, "");
       const text = await read(individual);
+      assert.doesNotMatch(text, /[\u0000\uFFFD]/u, file + " page " + n);
+      if (key === "III.5" && n === (edition === "long" ? 3 : 1)) {
+        assert.ok(text.includes("Ω") && text.includes("Θ"), "Check asymptotic notation");
+      }
       assert.ok(text.includes("/"+key+"·") && text.length > 300, key);
       await render(individual, 390);
       if (full) {

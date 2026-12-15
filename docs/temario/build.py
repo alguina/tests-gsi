@@ -31,6 +31,24 @@ for key, name, alt in [("Lato", "Lato_400Regular.ttf", "Lato-Regular.ttf"),
                        ("LatoB", "Lato_700Bold.ttf", "Lato-Bold.ttf")]:
     pdfmetrics.registerFont(TTFont(key, str(next(p for p in (FONTS/name, FONTS/alt) if p.is_file()))))
 pdfmetrics.registerFontFamily("Lato", normal="Lato", bold="LatoB")
+SYMBOL_DIR = Path(os.environ.get("DEJAVU_DIR", "/usr/share/fonts/truetype/dejavu"))
+for key, name in [("MathSymbols", "DejaVuSans.ttf"), ("MathSymbolsB", "DejaVuSans-Bold.ttf")]:
+    pdfmetrics.registerFont(TTFont(key, str(SYMBOL_DIR / name)))
+pdfmetrics.registerFontFamily("MathSymbols", normal="MathSymbols", bold="MathSymbolsB")
+MAIN_GLYPHS = set(pdfmetrics.getFont("Lato").face.charWidths) & set(pdfmetrics.getFont("LatoB").face.charWidths)
+SYMBOL_GLYPHS = set(pdfmetrics.getFont("MathSymbols").face.charWidths)
+
+def rich_text(text, bold):
+    parts = []
+    for char in text:
+        if ord(char) in MAIN_GLYPHS:
+            parts.append(escape(char))
+        else:
+            assert ord(char) in SYMBOL_GLYPHS, f"Unsupported character {char!r}"
+            font = "MathSymbolsB" if bold else "MathSymbols"
+            parts.append(f'<font name="{font}">{escape(char)}</font>')
+    return "".join(parts)
+
 W,H = A4
 M = 42
 WIDTH = W-2*M
@@ -50,7 +68,7 @@ for path in sorted(ROOT.glob(BLOCK+"[0-9]*.md"),key=lambda p:int(p.stem[len(BLOC
 
 def p(t,size,lead=None,color=INK,bold=False):
     st=ParagraphStyle("text",fontName="LatoB" if bold else "Lato",fontSize=size,leading=size*(lead or 1.32),textColor=C(color),splitLongWords=False)
-    return Paragraph(re.sub(r"\*\*(.+?)\*\*",r"<b>\1</b>",escape(t)),st)
+    return Paragraph(re.sub(r"\*\*(.+?)\*\*",r"<b>\1</b>",rich_text(t,bold)),st)
 
 def frame(pdf,num,name,short,page,count,book):
     pdf.setFillColor(C(PURPLE if short else TEAL))
