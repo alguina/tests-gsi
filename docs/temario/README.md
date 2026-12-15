@@ -7,10 +7,14 @@ El [anexo IX, apartado 4 del BOE-A-2026-24839](https://www.boe.es/buscar/doc.php
 | Código | Estudio y repaso | Referencias de revisión |
 | --- | --- | --- |
 | [I.1 a I.10](I/README.md) | Tomos de 116 y 22 páginas con índice enlazado | La ficha del bloque recoge las fuentes de revisión. I.7 trata el reglamento europeo de IA y la adaptación española. |
+| [II.1](II/II1.md) | 22 y 3 páginas | Equipos, arquitecturas paralelas y nube. Preparatic 052–057. GSI-L 2022, preguntas 11, 12 y 81 sobre taxonomía, equipos e hipervisores. |
+| [II.2](II/II2.md) | 31 y 3 páginas | Sistemas operativos. Preparatic 059–062. GSI-L 2022, preguntas 13, 14 y 69. Cuestionario del proyecto, preguntas 23, 74 y 75 sobre micronúcleo, modificación de página y fallo crítico. |
+| [II.3](II/II3.md) | 27 y 3 páginas | Paradigmas y lenguajes. Preparatic 066–068 y 077. GSI-L 2022, preguntas 15, 59 y 60. La 15 se comenta por la ambigüedad entre Jenkins y Odoo 13. Cuestionario del proyecto, preguntas 24, 25, 36, 61, 62 y 64. |
+| [II.4](II/II4.md) | 27 y 3 páginas | Inteligencia de negocios. Preparatic 028, 029, 033 y 075. GSI-L 2022, preguntas 16 y 17. Copia de 13/GSI-L, pregunta 50 sobre el área de preparación. Cuestionario del proyecto, pregunta 26 sobre el almacén de datos. |
 | [II.17](II/II17.md) | 28 y 3 páginas | Fundamentos de IA. Contraste con los resúmenes 070 y 071 de [Preparatic](https://www.preparatic.org/material-preparatic-31/). El [cuestionario GSI-L de 2022](https://www.inap.es/documents/59312/2194953/Cuestionario_GSI-L_INAP.pdf/c7f32350-c713-c77a-e5c0-4e5cdda130e5) planteó cooperación distribuida en la pregunta 48 y minimax en la cuarta de reserva. |
 | [III.5](III/III5.md) | 24 y 3 páginas | Tipos abstractos, ficheros, diseño, búsqueda y ordenación. Se contrastaron la abstracción del resumen 093 de Preparatic, los apuntes previos y la pregunta 28 del bloque III de la [copia del cuestionario 13/GSI-L](https://es.scribd.com/document/840121325/B-ejer-1-libre-AGE-2013) sobre el peor caso de quicksort. |
 
-Los capítulos incluyen casos propios resueltos, cuatro preguntas con explicación y enlaces a las fuentes técnicas. La versión de repaso está escrita aparte. El resto de los PDF anteriores sigue accesible. Quedan por revisar II.1–II.16, III.1–III.4, III.6–III.15 y IV.1–IV.16. Se compila cada tomo cuando se dispone de todos los capítulos del bloque.
+Los capítulos incluyen casos propios resueltos, cuatro preguntas con explicación y enlaces a las fuentes técnicas. La versión de repaso está escrita aparte. El resto de los PDF anteriores sigue accesible. Quedan por revisar II.5–II.16, III.1–III.4, III.6–III.15 y IV.1–IV.16. Se compila cada tomo cuando se dispone de todos los capítulos del bloque.
 
 ## Regeneración y pruebas
 
@@ -30,7 +34,7 @@ Con el servidor en marcha, ejecuta en otra terminal las comprobaciones de PDF.js
 
 ```sh
 node scripts/check-study-pdfs.mjs http://127.0.0.1:3000 I
-node scripts/check-study-pdfs.mjs http://127.0.0.1:3000 II 17
+node scripts/check-study-pdfs.mjs http://127.0.0.1:3000 II 1 2 3 4 17
 node scripts/check-study-pdfs.mjs http://127.0.0.1:3000 III 5
 ```
 
