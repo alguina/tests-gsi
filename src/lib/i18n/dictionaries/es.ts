@@ -153,7 +153,7 @@ export const es: Dictionary = {
     "Aún no hay explicaciones cargadas. Ejecuta la migración y el seed en Supabase.",
   "training.byTopicTitle": "Entrenar por tema",
   "training.byTopicDescription":
-    "Elige uno de los 57 temas oficiales del temario. Estos tests se guardan en una métrica separada y no alteran tus estadísticas generales.",
+    "Elige uno de los 58 temas oficiales del temario. Estos tests se guardan en una métrica separada y no alteran tus estadísticas generales.",
   "training.simulationTitle": "Simulación de examen",
   "training.simulationDescription":
     "Haz un test en condiciones más parecidas al examen.",
@@ -196,7 +196,7 @@ export const es: Dictionary = {
   "officialSyllabus.eyebrow": "Propuesta en revisión",
   "officialSyllabus.title": "Temario oficial (BOE)",
   "officialSyllabus.description":
-    "Cobertura y resultados del banco de preguntas según los 57 temas oficiales del GSI A2 (Anexo IX, BOE-A-2025-26262). La asignación automática sigue pendiente de revisión.",
+    "Cobertura y resultados del banco de preguntas según los 58 temas oficiales del GSI A2 (Anexo IX, BOE-A-2026-24839). La asignación automática sigue pendiente de revisión.",
   "officialSyllabus.banner":
     "Propuesta automática sin revisar. Solo la confianza alta es orientativa; media y baja requieren revisión antes de usarse.",
   "officialSyllabus.block": "Bloque {bloque}",

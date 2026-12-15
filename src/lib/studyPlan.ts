@@ -11,7 +11,7 @@ export const FIRST_PASS_WEEKS: readonly StudyPlanWeek[] = [
   { dates: "4–10 ene", topics: "II.1–II.5", practice: "normal" },
   { dates: "11–17 ene", topics: "II.6–II.10", practice: "normal" },
   { dates: "18–24 ene", topics: "II.11–II.15", practice: "normal" },
-  { dates: "25–31 ene", topics: "II.16 + III.1–III.4", practice: "normal" },
+  { dates: "25–31 ene", topics: "II.16–II.17 + III.1–III.4", practice: "normal" },
   { dates: "1–7 feb", topics: "III.5–III.9", practice: "normal" },
   { dates: "8–14 feb", topics: "III.10–III.14", practice: "normal" },
   { dates: "15–21 feb", topics: "III.15 + IV.1–IV.4", practice: "normal" },
@@ -28,7 +28,7 @@ export const SECOND_PASS_WEEKS = [
 
 export const PLAN_MILESTONES = [
   { date: "3 ene", completed: 10 },
-  { date: "31 ene", completed: 30 },
-  { date: "28 feb", completed: 51 },
-  { date: "7 mar", completed: 57 },
+  { date: "31 ene", completed: 31 },
+  { date: "28 feb", completed: 52 },
+  { date: "7 mar", completed: 58 },
 ] as const;

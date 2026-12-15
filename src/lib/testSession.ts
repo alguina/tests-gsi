@@ -611,7 +611,7 @@ export async function startFailedQuestionsSession(
   };
 }
 
-/** Creates a topic test from the official 57-topic syllabus classification. */
+/** Creates a topic test from the official syllabus classification. */
 export async function startOfficialTopicTestSession(
   key: string,
   count: number,

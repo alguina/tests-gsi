@@ -1,11 +1,27 @@
 import { describe, expect, it } from "vitest";
-import { parseStudyProgress, studyPdfPath, updateStudyTopicProgress } from "@/lib/studyProgress";
+import { FIRST_PASS_WEEKS, PLAN_MILESTONES } from "@/lib/studyPlan";
+import { parseStudyProgress, studyProgressStorageKey, studyPdfPath, updateStudyTopicProgress } from "@/lib/studyProgress";
 import { isGeneralTrainingMode, TEST_MODE_OFFICIAL_TOPIC } from "@/lib/testSession";
 
 describe("study progress", () => {
   it("builds stable PDF paths", () => {
     expect(studyPdfPath({ bloque: "III", tema: 9 }, "long")).toBe("/study/long/III_09_Version_larga.pdf");
     expect(studyPdfPath({ bloque: "III", tema: 9 }, "short")).toBe("/study/short/III_09_Version_corta.pdf");
+  });
+
+  it("keeps v1 bookmarks and completed topics independent of the new AI lesson", () => {
+    expect(studyProgressStorageKey("alex")).toBe("gsi-a2:study-progress:v1:alex");
+    const saved = parseStudyProgress('{"III.5":{"status":"completed","page":5},"IV.16":{"status":"in-progress","page":2}}');
+    expect(saved["II.17"]).toBeUndefined();
+    const next = updateStudyTopicProgress(saved, "II.17", { page: 3 });
+    expect(next).toMatchObject({ ...saved, "II.17": { page: 3, status: "in-progress" } });
+    expect(studyPdfPath({ bloque: "II", tema: 17 }, "long")).toBe("/study/long/II_17_Version_larga.pdf");
+    expect(studyPdfPath({ bloque: "II", tema: 17 }, "short")).toBe("/study/short/II_17_Version_corta.pdf");
+  });
+
+  it("includes the new lesson once and updates the unchanged exam calendar", () => {
+    expect(FIRST_PASS_WEEKS.filter(w => w.topics.includes("II.17"))).toHaveLength(1);
+    expect(PLAN_MILESTONES.map(m => m.completed)).toEqual([10, 31, 52, 58]);
   });
 
   it("normalizes stored progress", () => {

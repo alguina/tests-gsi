@@ -1,5 +1,6 @@
 "use client";
 
+import syllabus from "@/data/gsi-temario-oficial.json";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { Card } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -41,7 +42,7 @@ export function StudyPlanPageContent() {
           {PLAN_MILESTONES.map((milestone) => (
             <Card key={milestone.date} variant="stat" as="div">
               <p className="text-xs uppercase tracking-wide text-text-muted">{milestone.date}</p>
-              <p className="mt-1 text-lg font-semibold text-text-primary">{milestone.completed} / 57</p>
+              <p className="mt-1 text-lg font-semibold text-text-primary">{milestone.completed} / {syllabus.length}</p>
             </Card>
           ))}
         </div>
