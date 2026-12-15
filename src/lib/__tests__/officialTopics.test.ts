@@ -21,11 +21,19 @@ const temario = temarioRaw as { bloque: string; tema: number; titulo: string }[]
 const CLAVES_TEMA = new Set(TEMARIO_OFICIAL.map((t) => `${t.bloque}.${t.tema}`));
 
 describe("officialTopics (mapeo propuesta v2)", () => {
-  it("el temario oficial tiene 4 bloques y 57 temas (BOE-A-2025-26262 Anexo IX)", () => {
-    expect(TEMARIO_OFICIAL).toHaveLength(57);
+  it("el temario oficial tiene 4 bloques y 58 temas (BOE-A-2026-24839 Anexo IX)", () => {
+    expect(TEMARIO_OFICIAL).toHaveLength(58);
     const bloques = new Set(TEMARIO_OFICIAL.map((t) => t.bloque));
     expect(bloques).toEqual(new Set(["I", "II", "III", "IV"]));
-    expect(temario).toHaveLength(57);
+    expect(temario).toHaveLength(58);
+    expect(TEMARIO_OFICIAL.map(t => t.bloque + "." + t.tema)).toEqual(
+      Object.entries({ I: 10, II: 17, III: 15, IV: 16 }).flatMap(([block, count]) =>
+        Array.from({ length: count }, (_, n) => block + "." + (n + 1))
+      ),
+    );
+    expect(findOfficialTopic("I.7")?.titulo).toContain("adaptación del ordenamiento jurídico español");
+    expect(findOfficialTopic("II.17")?.titulo).toBe("Fundamentos de Inteligencia Artificial, tecnologías asociadas y áreas de aplicación.");
+    expect(findOfficialTopic("III.5")?.titulo).not.toMatch(/inteligencia artificial/i);
   });
 
   it("el mapa completo cubre TODAS las filas de questions (77.961) y cada entrada con tema es valida", () => {
@@ -49,7 +57,7 @@ describe("officialTopics (mapeo propuesta v2)", () => {
 
   it("la cobertura suma exactamente las preguntas distintas y las sin_asignar van aparte de los temas", () => {
     const cobertura = getOfficialCoverage();
-    expect(cobertura.temas).toHaveLength(57);
+    expect(cobertura.temas).toHaveLength(58);
     const totalTemas = cobertura.temas.reduce((acc, c) => acc + c.total, 0);
     expect(totalTemas + cobertura.sinAsignar).toBe(
       Object.keys(topicMapDistinct).length,

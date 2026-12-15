@@ -106,6 +106,7 @@ export function ReviewTopicsPageContent({ topics }: ReviewTopicsPageContentProps
                         <Button
                           size="sm"
                           variant="secondary"
+                          disabled={topic.totalQuestions === 0}
                           onClick={() => handleTrainTopic(topic.topic)}
                         >
                           {t("topics.trainTopic")}
@@ -118,7 +119,9 @@ export function ReviewTopicsPageContent({ topics }: ReviewTopicsPageContentProps
             </TableWrap>
           </Card>
 
-          {activeTopic ? (
+          {activeTopic && activeTopic.totalQuestions === 0 ? (
+            <Card><p>{t("officialSyllabus.noHighQuestions")}</p></Card>
+          ) : activeTopic ? (
             <Card as="section">
               <h2 className="text-base font-medium tracking-tight text-text-primary">
                 {t("topics.trainTopic")}

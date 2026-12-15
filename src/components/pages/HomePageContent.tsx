@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { discardTest } from "@/app/actions/test";
+import syllabus from "@/data/gsi-temario-oficial.json";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { useProfile } from "@/components/profile/ProfileProvider";
 import { HomeTrainingMenu } from "@/components/training/HomeTrainingMenu";
@@ -166,7 +167,7 @@ function HomePrimaryActions({
   trainingAvailable: number;
 }) {
   const { t } = useI18n();
-  const studyPercent = Math.round((studyCompleted / 57) * 100);
+  const studyPercent = Math.round((studyCompleted / syllabus.length) * 100);
   const trainingPercent = trainingAvailable > 0
     ? Math.round((trainingSeen / trainingAvailable) * 100)
     : 0;
@@ -175,7 +176,7 @@ function HomePrimaryActions({
     <div className="grid w-full grid-cols-2 gap-3">
       <HomeActionCard
         title={t("home.studyAction")}
-        progressLabel={t("home.studyProgressValue", { completed: studyCompleted, total: 57 })}
+        progressLabel={t("home.studyProgressValue", { completed: studyCompleted, total: syllabus.length })}
         percent={studyPercent}
         href={studyHref}
         actionLabel={t("home.startStudying")}

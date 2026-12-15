@@ -5,7 +5,9 @@ import temarioRaw from "@/data/gsi-temario-oficial.json";
 
 /**
  * Mapeo PROPUESTA (v2, 2026-11-07) de preguntas del banco al temario oficial
- * GSI A2 ingreso libre (BOE-A-2025-26262, Anexo IX: 4 bloques, 57 temas).
+ * GSI A2 ingreso libre. Catálogo vigente según BOE-A-2026-24839, anexo IX.4.
+ * El banco v2 es anterior a II.17. No se trasladan en bloque las preguntas
+ * de III.5 ni sus resultados sin comprobar el enunciado de cada pregunta.
  *
  * Generado automaticamente (embeddings + keywords) y PENDIENTE de revision.
  * Ver docs/mapeo-temas-oficiales-v2.md. No modifica block/topic de la app:

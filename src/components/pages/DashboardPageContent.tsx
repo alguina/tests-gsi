@@ -330,7 +330,9 @@ export function DashboardPageContent({ metrics }: DashboardPageContentProps) {
                   <TableRow key={topic.topic}>
                     <TableCell>
                       <Link
-                        href={`/test?mode=official-topic&topic=${encodeURIComponent(topic.topic)}&count=25`}
+                        href={topic.availableQuestions
+                          ? `/test?mode=official-topic&topic=${encodeURIComponent(topic.topic)}&count=25`
+                          : `/study/${topic.topic}`}
                         className="hover:underline"
                       >
                         {formatTopicLabel(t, topic.topic, topic.topicTitle)}

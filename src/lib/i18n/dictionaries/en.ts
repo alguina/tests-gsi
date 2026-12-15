@@ -153,7 +153,7 @@ export const en: Dictionary = {
     "No explanations loaded yet. Run the migration and seed in Supabase.",
   "training.byTopicTitle": "Train by topic",
   "training.byTopicDescription":
-    "Choose one of the 57 official syllabus topics. These tests are tracked separately and do not alter your general training statistics.",
+    "Choose one of the 58 official syllabus topics. These tests are tracked separately and do not alter your general training statistics.",
   "training.simulationTitle": "Exam simulation",
   "training.simulationDescription":
     "Take a test under conditions closer to the real exam.",
@@ -196,7 +196,7 @@ export const en: Dictionary = {
   "officialSyllabus.eyebrow": "Proposal under review",
   "officialSyllabus.title": "Official syllabus (BOE)",
   "officialSyllabus.description":
-    "Question bank coverage and results across the 57 official GSI A2 topics (Annex IX, BOE-A-2025-26262). The automatic assignment is still pending review.",
+    "Question bank coverage and results across the 58 official GSI A2 topics (Annex IX, BOE-A-2026-24839). The automatic assignment is still pending review.",
   "officialSyllabus.banner":
     "Automatic proposal, not reviewed. Only high confidence is indicative; medium and low require review before use.",
   "officialSyllabus.block": "Block {bloque}",

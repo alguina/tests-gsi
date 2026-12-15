@@ -21,24 +21,26 @@ import { useStudyProgress } from "@/lib/useStudyProgress";
 type Props = {
   topic: TemaOficial;
   nextTopic: TemaOficial | null;
+  hasQuestions: boolean;
 };
 
 type CompletionActionsProps = {
   topicKeyValue: string;
   status: "not-started" | "in-progress" | "completed";
   nextTopic: TemaOficial | null;
+  hasQuestions: boolean;
   compact?: boolean;
   onToggleCompleted: () => void;
 };
 
-function CompletionActions({ topicKeyValue, status, nextTopic, compact, onToggleCompleted }: CompletionActionsProps) {
+function CompletionActions({ topicKeyValue, status, nextTopic, hasQuestions, compact, onToggleCompleted }: CompletionActionsProps) {
   const { t } = useI18n();
   return (
     <div className="flex flex-wrap gap-2">
       <Button size={compact ? "sm" : "md"} variant={status === "completed" ? "subtle" : "primary"} onClick={onToggleCompleted}>
         {status === "completed" ? t("study.markInProgress") : t("study.markCompleted")}
       </Button>
-      <Button size={compact ? "sm" : "md"} href={`/test?mode=official-topic&topic=${topicKeyValue}&count=10`} variant="secondary">{t("study.topicTest")}</Button>
+      {hasQuestions && (<Button size={compact ? "sm" : "md"} href={`/test?mode=official-topic&topic=${topicKeyValue}&count=10`} variant="secondary">{t("study.topicTest")}</Button>)}
       {nextTopic ? (
         <Button size={compact ? "sm" : "md"} href={`/study/${topicKey(nextTopic)}`} variant="secondary">{t("study.next")} →</Button>
       ) : (
@@ -48,7 +50,7 @@ function CompletionActions({ topicKeyValue, status, nextTopic, compact, onToggle
   );
 }
 
-export function StudyTopicPageContent({ topic, nextTopic }: Props) {
+export function StudyTopicPageContent({ topic, nextTopic, hasQuestions }: Props) {
   const { t } = useI18n();
   const { profile, isHydrated } = useProfile();
   const key = topicKey(topic);
@@ -98,10 +100,10 @@ export function StudyTopicPageContent({ topic, nextTopic }: Props) {
             </div>
             <div className="grid gap-2 sm:grid-cols-2">
               <Button href={studyPdfPath(topic, "short")} variant="secondary">{t("study.openShort")}</Button>
-              <Button href={`/test?mode=official-topic&topic=${key}&count=10`} variant="secondary">{t("study.topicTest")}</Button>
+              {hasQuestions && (<Button href={`/test?mode=official-topic&topic=${key}&count=10`} variant="secondary">{t("study.topicTest")}</Button>)}
             </div>
           </div>
-          <p className="mt-3 border-t border-border-subtle pt-3 text-xs text-text-muted">{t("study.testMetricsNote")}</p>
+          <p className="mt-3 border-t border-border-subtle pt-3 text-xs text-text-muted">{hasQuestions ? t("study.testMetricsNote") : t("officialSyllabus.noHighQuestions")}</p>
         </Card>
       )}
 
@@ -110,20 +112,20 @@ export function StudyTopicPageContent({ topic, nextTopic }: Props) {
         title={`${key} ${topic.titulo}`}
         initialPage={page}
         onPageChange={saveVisiblePage}
-        fullscreenActions={<CompletionActions topicKeyValue={key} status={status} nextTopic={nextTopic} compact onToggleCompleted={toggleCompleted} />}
+        fullscreenActions={<CompletionActions hasQuestions={hasQuestions} topicKeyValue={key} status={status} nextTopic={nextTopic} compact onToggleCompleted={toggleCompleted} />}
         settingsActions={(
           <div className="grid gap-2">
             <Button href={studyPdfPath(topic, "short")} variant="secondary" fullWidth>{t("study.openShort")}</Button>
-            <Button href={`/test?mode=official-topic&topic=${key}&count=10`} variant="secondary" fullWidth>{t("study.topicTest")}</Button>
+            {hasQuestions && (<Button href={`/test?mode=official-topic&topic=${key}&count=10`} variant="secondary" fullWidth>{t("study.topicTest")}</Button>)}
           </div>
         )}
       >
         <div className="border-t border-border bg-background p-4 sm:p-6">
           <Card tone="muted" className="mx-auto max-w-4xl">
             <h2 className="text-lg font-semibold text-text-primary">{t("study.finishTitle")}</h2>
-            <p className="mt-2 text-sm leading-6 text-text-secondary">{t("study.finishHelp")}</p>
+            <p className="mt-2 text-sm leading-6 text-text-secondary">{hasQuestions ? t("study.finishHelp") : t("officialSyllabus.noHighQuestions")}</p>
             <div className="mt-4">
-              <CompletionActions topicKeyValue={key} status={status} nextTopic={nextTopic} onToggleCompleted={toggleCompleted} />
+              <CompletionActions hasQuestions={hasQuestions} topicKeyValue={key} status={status} nextTopic={nextTopic} onToggleCompleted={toggleCompleted} />
             </div>
           </Card>
         </div>

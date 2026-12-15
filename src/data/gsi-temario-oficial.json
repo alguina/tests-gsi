@@ -2,7 +2,7 @@
  {
   "bloque": "I",
   "tema": 1,
-  "titulo": "La Constitución Española de 1978. Derechos y deberes fundamentales. Su garantía y suspensión. La Corona: funciones constitucionales del Rey."
+  "titulo": "La Constitución Española de 1978. Derechos y deberes fundamentales. Su garantía y suspensión. La Corona: funciones constitucionales del Rey."
  },
  {
   "bloque": "I",
@@ -17,7 +17,7 @@
  {
   "bloque": "I",
   "tema": 4,
-  "titulo": "La Ley 19/2013, de 9 de diciembre, de transparencia, acceso a la información pública y buen gobierno. La Agenda 2030 y los Objetivos de Desarrollo Sostenible."
+  "titulo": "La Ley 19/2013, de 9 de diciembre, de transparencia, acceso a la información pública y buen gobierno. La Agenda 2030 y los Objetivos de Desarrollo Sostenible."
  },
  {
   "bloque": "I",
@@ -42,7 +42,7 @@
  {
   "bloque": "I",
   "tema": 9,
-  "titulo": "Instrumentos para el acceso electrónico a las Administraciones públicas: sedes electrónicas, canales y punto de acceso, identificación y autenticación. Datos abiertos. Normativa vigente de reutilización de la información del sector público. La gestión electrónica de los procedimientos administrativos. Esquema Nacional de Seguridad (ENS). Esquema Nacional de Interoperabilidad (ENI). Normas técnicas de interoperabilidad. Guías CCN-STIC serie 800."
+  "titulo": "Instrumentos para el acceso electrónico a las Administraciones públicas: sedes electrónicas, canales y punto de acceso, identificación y autenticación. Datos abiertos. Normativa vigente de reutilización de la información del sector público. La gestión electrónica de los procedimientos administrativos. Esquema Nacional de Seguridad (ENS). Esquema Nacional de Interoperabilidad (ENI). Normas técnicas de interoperabilidad. Guías CCN-STIC serie 800."
  },
  {
   "bloque": "I",
@@ -87,12 +87,12 @@
  {
   "bloque": "II",
   "tema": 8,
-  "titulo": "El modelo TCP/IP y el modelo de referencia de interconexión de sistemas abiertos (OSI) de ISO: arquitectura, capas, interfaces , protocolos, direccionamiento y encaminamiento."
+  "titulo": "El modelo TCP/IP y el modelo de referencia de interconexión de sistemas abiertos (OSI) de ISO: arquitectura, capas, interfaces, protocolos, direccionamiento y encaminamiento."
  },
  {
   "bloque": "II",
   "tema": 9,
-  "titulo": "Lenguajes de marca o etiqueta. Características y funcionalidades. SGML, HTML, XML y sus derivaciones. Lenguajes de script ."
+  "titulo": "Lenguajes de marca o etiqueta. Características y funcionalidades. SGML, HTML, XML y sus derivaciones. Lenguajes de script."
  },
  {
   "bloque": "II",
@@ -127,7 +127,12 @@
  {
   "bloque": "II",
   "tema": 16,
-  "titulo": "Sistemas de gestión documental y de contenidos. Sindicación de contenido. Sistemas de gestión de flujos de trabajos. Búsqueda de información: robots, spiders, otros. Posicionamiento y buscadores (SEO). Herramientas de trabajo colaborativo y redes sociales."
+  "titulo": "Sistemas de gestión documental y de contenidos. Sindicación de contenido. Sistemas de gestión de flujos de trabajo. Búsqueda de información: robots, spiders, otros. Posicionamiento y buscadores (SEO). Herramientas de trabajo colaborativo y redes sociales."
+ },
+ {
+  "bloque": "II",
+  "tema": 17,
+  "titulo": "Fundamentos de Inteligencia Artificial, tecnologías asociadas y áreas de aplicación."
  },
  {
   "bloque": "III",
@@ -142,7 +147,7 @@
  {
   "bloque": "III",
   "tema": 3,
-  "titulo": "Estrategias de determinación de requerimientos: entrevistas, derivación de sistemas existentes, análisis y prototipos. La especificación de requisitos de software ."
+  "titulo": "Estrategias de determinación de requerimientos: entrevistas, derivación de sistemas existentes, análisis y prototipos. La especificación de requisitos de software."
  },
  {
   "bloque": "III",
@@ -152,7 +157,7 @@
  {
   "bloque": "III",
   "tema": 5,
-  "titulo": "Tipos abstractos de datos y estructuras de datos. Organizaciones de ficheros. Estrategias de diseño de algoritmos. Tipos de algoritmos: ordenación y búsqueda. Fundamentos de Inteligencia Artificial, tecnologías asociadas y áreas de aplicación."
+  "titulo": "Tipos abstractos de datos y estructuras de datos. Organizaciones de ficheros. Estrategias de diseño de algoritmos. Tipos de algoritmos: ordenación y búsqueda."
  },
  {
   "bloque": "III",
@@ -162,7 +167,7 @@
  {
   "bloque": "III",
   "tema": 7,
-  "titulo": "Pruebas. Planificación y documentación. Utilización de datos de prueba. Pruebas de software , hardware , procedimientos y datos."
+  "titulo": "Pruebas. Planificación y documentación. Utilización de datos de prueba. Pruebas de software, hardware, procedimientos y datos."
  },
  {
   "bloque": "III",
@@ -172,7 +177,7 @@
  {
   "bloque": "III",
   "tema": 9,
-  "titulo": "Análisis y diseño orientado a objetos. Elementos. El proceso unificado de software . El lenguaje de modelado unificado (UML). Patrones de diseño."
+  "titulo": "Análisis y diseño orientado a objetos. Elementos. El proceso unificado de software. El lenguaje de modelado unificado (UML). Patrones de diseño."
  },
  {
   "bloque": "III",
@@ -207,7 +212,7 @@
  {
   "bloque": "IV",
   "tema": 1,
-  "titulo": "Administración del Sistema operativo y software de base."
+  "titulo": "Administración del sistema operativo y software de base."
  },
  {
   "bloque": "IV",
