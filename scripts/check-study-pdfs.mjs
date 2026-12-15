@@ -4,9 +4,10 @@ import { strict as assert } from "node:assert";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { createCanvas } from "@napi-rs/canvas";
 
-const [base = "http://127.0.0.1:3000", block = "I"] = process.argv.slice(2);
+const [base = "http://127.0.0.1:3000", block = "I", ...selected] = process.argv.slice(2);
 const topics = JSON.parse(await readFile("src/data/gsi-temario-oficial.json", "utf8"))
-  .filter(t => t.bloque === block);
+  .filter(t => t.bloque === block && (!selected.length || selected.includes(String(t.tema))));
+if (selected.length) assert.equal(topics.length, selected.length, "Unrecognized or repeated topic");
 assert.ok(topics.length);
 const list = await (await fetch(base + "/study")).text();
 
@@ -32,12 +33,14 @@ async function target(doc, link) {
 }
 for (const [edition, suffix, book] of [["long", "larga", "Estudio"], ["short", "corta", "Repaso"]]) {
   const path = `/study/GSI_A2_Bloque_${block}_${book}.pdf`;
-  assert.ok(list.includes(path), path);
-  const full = await openPdf(path);
-  const contents = await full.getOutline();
-  const links = (await (await full.getPage(1)).getAnnotations()).filter(link => link.dest);
-  assert.equal(links.length, topics.length);
-  assert.equal(contents.length, topics.length + 1);
+  if (!selected.length) assert.ok(list.includes(path), path);
+  const full = selected.length ? null : await openPdf(path);
+  const contents = full ? await full.getOutline() : [];
+  const links = full ? (await (await full.getPage(1)).getAnnotations()).filter(link => link.dest) : [];
+  if (full) {
+    assert.equal(links.length, topics.length);
+    assert.equal(contents.length, topics.length + 1);
+  }
   let pageNumber = 2;
   for (const [index, topic] of topics.entries()) {
     const key = block + "." + topic.tema;
@@ -48,26 +51,37 @@ for (const [edition, suffix, book] of [["long", "larga", "Estudio"], ["short", "
     assert.ok((await response.text()).includes(topic.titulo.slice(0, 24)), key);
     const file = `/study/${edition}/${block}_${String(topic.tema).padStart(2, "0")}_Version_${suffix}.pdf`;
     const doc = await openPdf(file);
-    assert.equal(await target(full, links[index]), pageNumber);
-    assert.equal(await target(full, contents[index+1]), pageNumber);
-    assert.equal(contents[index+1].title.split(" ")[0], key);
+    const outline = await doc.getOutline();
+    assert.equal((await doc.getMetadata()).info.Title.split(" ")[0], key);
+    assert.equal(await target(doc, outline[0]), 1);
+    if (selected.length) assert.equal(outline[0].title.split(" ")[0], key);
+    if (full) {
+      assert.equal(await target(full, links[index]), pageNumber);
+      assert.equal(await target(full, contents[index+1]), pageNumber);
+      assert.equal(contents[index+1].title.split(" ")[0], key);
+    }
     for (let n = 1; n <= doc.numPages; n++) {
       const individual = await doc.getPage(n);
-      const compiled = await full.getPage(pageNumber++);
       const read = async page => (await page.getTextContent()).items.map(x => x.str).join("").replace(/\s|Volver al índice/g, "");
       const text = await read(individual);
       assert.ok(text.includes("/"+key+"·") && text.length > 300, key);
-      assert.equal((await read(compiled)).replace("Volveralíndice", ""), text, file);
-      const back = (await compiled.getAnnotations()).find(link => link.dest);
-      assert.equal(await target(full, back), 1);
       await render(individual, 390);
-      await render(compiled, 960);
+      if (full) {
+        const compiled = await full.getPage(pageNumber++);
+        assert.equal((await read(compiled)).replace("Volveralíndice", ""), text, file);
+        const back = (await compiled.getAnnotations()).find(link => link.dest);
+        assert.equal(await target(full, back), 1);
+        await render(compiled, 960);
+        compiled.cleanup();
+      } else {
+        await render(individual, 960);
+      }
       individual.cleanup();
-      compiled.cleanup();
     }
-    await doc.destroy();
     console.log(key, edition, doc.numPages);
+    await doc.destroy();
   }
+  if (!full) continue;
   assert.equal(pageNumber - 1, full.numPages);
   console.log(path, full.numPages, "OK");
   await full.destroy();
