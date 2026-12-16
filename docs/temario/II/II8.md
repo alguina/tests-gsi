@@ -282,7 +282,7 @@ Con el ejemplo anterior, un paquete IPv6 sin extensiones deja 1.400 − 40 − 2
 
 ## Leer una tabla de rutas
 **Encaminar** comprende conocer y seleccionar caminos. **Reenviar** es aplicar esa información a un paquete concreto. Un equipo final también consulta rutas. En el caso sencillo de encaminamiento por destino, cada entrada asocia un prefijo con una salida y, cuando se necesita, un siguiente salto.
-| Prefijo instalado | Cómo continuar |
+| Prefijo de la ruta instalada | Cómo continuar |
 | 192.0.2.0/24 | Directamente por la interfaz local de la oficina. |
 | 198.51.100.0/24 | A través del encaminador 192.0.2.1. |
 | 198.51.100.64/26 | A través del encaminador 192.0.2.2. |

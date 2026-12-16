@@ -59,10 +59,10 @@ Una espera máxima libera al cliente cuando se agota el plazo. Un reintento limi
 
 ## Qué aísla un contenedor
 Una aplicación en marcha es uno o más procesos. Necesita bibliotecas, acceso a archivos y recursos del equipo. Un **contenedor** ofrece a esos procesos un entorno delimitado, con un sistema de archivos y una configuración. En la modalidad habitual de Linux comparte el núcleo del sistema operativo anfitrión.
-| Comparación | Máquina virtual | Contenedor habitual |
+| Aspecto | Máquina virtual | Contenedor habitual |
 | Frontera | Un hipervisor proporciona equipos virtuales. Cada invitado arranca su propio núcleo. | El núcleo común aísla procesos. Se empaquetan la aplicación y las dependencias de espacio de usuario. |
 | Inicio y coste | Arrancar un sistema invitado suele requerir más tiempo y memoria. | Crear procesos aislados suele ser más ligero. Descargar una imagen grande puede demorar el inicio. |
-| Compatibilidad | El invitado puede usar un núcleo diferente del anfitrión. | Se necesita una plataforma compatible con el núcleo y la arquitectura de procesador esperados. |
+| Plataforma | El invitado puede usar un núcleo diferente del anfitrión. | Se necesita una plataforma compatible con el núcleo y la arquitectura de procesador esperados. |
 ### Dos mecanismos de Linux
 Los **espacios de nombres** o namespaces separan la vista de recursos como procesos, red y puntos de montaje. Los **grupos de control** o cgroups contabilizan y gobiernan el consumo de recursos como tiempo de procesador y memoria.
 Si un proceso ve una lista reducida de otros procesos, piensa en su espacio de nombres. Si deja de poder consumir más tiempo de procesador al alcanzar un tope, piensa en el control de recursos.
@@ -176,7 +176,7 @@ La misma imagen debe servir en pruebas y producción. Los textos no sensibles, e
 | Secret | Objeto para información sensible. Permite separar su acceso del de la configuración general. La codificación Base64 es reversible y no proporciona cifrado. |
 | emptyDir | Volumen que comienza vacío para el Pod. Sobrevive al reinicio de un contenedor de ese Pod y desaparece al quitar el Pod del nodo. |
 | PersistentVolume, PV | Recurso de almacenamiento persistente del clúster. Su ciclo de vida es independiente del Pod que lo usa. |
-| PersistentVolumeClaim, PVC | Petición de almacenamiento con capacidad y modalidad de acceso. Se vincula a un volumen adecuado, que puede aprovisionarse dinámicamente según la clase de almacenamiento. |
+| Petición, PVC | PersistentVolumeClaim. Solicita almacenamiento con capacidad y modalidad de acceso. Se vincula a un volumen adecuado, que puede aprovisionarse dinámicamente según la clase de almacenamiento. |
 ### Aislamiento práctico
 Un namespace de Kubernetes delimita nombres y agrupa objetos. El **control de acceso basado en roles**, RBAC, permite otorgar solo las acciones necesarias. Son complementarios. Se restringe quién puede leer secretos y se configura su cifrado en reposo. También se protege la copia de seguridad.
 En un servicio ordinario se evita ejecutar contenedores privilegiados, se limita la identidad del proceso y se prescinde de permisos especiales innecesarios. Un contenedor privilegiado pierde gran parte de las restricciones normales. El permiso de elevar privilegios y el modo privilegiado son ajustes distintos.
