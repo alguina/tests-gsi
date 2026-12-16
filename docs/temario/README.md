@@ -16,10 +16,11 @@ El [anexo IX, apartado 4 del BOE-A-2026-24839](https://www.boe.es/buscar/doc.php
 | [II.7](II/II7.md) | 27 y 4 páginas | Contenedores, microservicios, despliegue, monitorización y escalado. Preparatic 055, 065, 097 y 132. GSI-L 2022, preguntas 21–23 sobre registros de imágenes e integración y entrega continuas. Cuestionario del proyecto, preguntas 31 y 32 sobre aislamiento y GitOps. |
 | [II.8](II/II8.md) | 28 y 4 páginas | Modelos OSI y TCP/IP, interfaces, protocolos, direccionamiento y encaminamiento. Preparatic 111 y 115. GSI-L 2022, preguntas 24 y 25. Cuestionario del proyecto, preguntas 33 y 34. Se distingue la función conceptual de sesión de la clasificación de protocolos reales y se resuelve la máscara /17. |
 | [II.9](II/II9.md) | 29 y 4 páginas | SGML, HTML, XML y lenguajes de script. Preparatic 065 y 077. GSI-L 2022, preguntas 26 y 27 sobre buena formación y XLink. Cuestionario del proyecto, preguntas 35 y 36 sobre la raíz de un XML y la importación dinámica en Python. [Laboratorio XML](II/II9.py). |
+| [II.10](II/II10.md) | 27 y 4 páginas | Análisis y gestión del riesgo, herramientas, ENS y RGPD. El [anuncio oficial del 9 de diciembre](https://administracionelectronica.gob.es/actualidad/noticias/2026/diciembre/MAGERIT-v4) y el [método MAGERIT 4](https://administracionelectronica.gob.es/content/dam/pae/pae-home/documentos/documentacion/metodologias-y-guias/mageritv4/20260706_MAGERIT_v4_ES_03r_acc_corregido.pdf) actualizan el material de Preparatic 047. Se contrasta el libro I de la versión 3 para resolver la pregunta 28 de GSI-L 2022 y se trabaja la pregunta 37 del cuestionario del proyecto sobre mapas de calor. |
 | [II.17](II/II17.md) | 28 y 3 páginas | Fundamentos de IA. Contraste con los resúmenes 070 y 071 de [Preparatic](https://www.preparatic.org/material-preparatic-31/). El [cuestionario GSI-L de 2022](https://www.inap.es/documents/59312/2194953/Cuestionario_GSI-L_INAP.pdf/c7f32350-c713-c77a-e5c0-4e5cdda130e5) planteó cooperación distribuida en la pregunta 48 y minimax en la cuarta de reserva. |
 | [III.5](III/III5.md) | 24 y 3 páginas | Tipos abstractos, ficheros, diseño, búsqueda y ordenación. Se contrastaron la abstracción del resumen 093 de Preparatic, los apuntes previos y la pregunta 28 del bloque III de la [copia del cuestionario 13/GSI-L](https://es.scribd.com/document/840121325/B-ejer-1-libre-AGE-2013) sobre el peor caso de quicksort. |
 
-Los capítulos incluyen casos propios resueltos, cuatro preguntas con explicación y enlaces a las fuentes técnicas. La versión de repaso está escrita aparte. El resto de los PDF anteriores sigue accesible. Quedan por revisar II.10–II.16, III.1–III.4, III.6–III.15 y IV.1–IV.16. Se compila cada tomo cuando se dispone de todos los capítulos del bloque.
+Los capítulos incluyen casos propios resueltos, cuatro preguntas con explicación y enlaces a las fuentes técnicas. La versión de repaso está escrita aparte. El resto de los PDF anteriores sigue accesible. Quedan por revisar II.11–II.16, III.1–III.4, III.6–III.15 y IV.1–IV.16. Se compila cada tomo cuando se dispone de todos los capítulos del bloque.
 
 ## Regeneración y pruebas
 
@@ -39,7 +40,7 @@ Con el servidor en marcha, ejecuta en otra terminal las comprobaciones de PDF.js
 
 ```sh
 node scripts/check-study-pdfs.mjs http://127.0.0.1:3000 I
-node scripts/check-study-pdfs.mjs http://127.0.0.1:3000 II 1 2 3 4 5 6 7 8 9 17
+node scripts/check-study-pdfs.mjs http://127.0.0.1:3000 II 1 2 3 4 5 6 7 8 9 10 17
 node scripts/check-study-pdfs.mjs http://127.0.0.1:3000 III 5
 ```
 
