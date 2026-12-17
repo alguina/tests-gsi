@@ -703,6 +703,8 @@ export const en: Dictionary = {
   "test.filterBlank": "Blank",
   "test.filterCorrect": "Correct",
   "test.markForReview": "Mark for review",
+  "test.reviewSaveFailed": "Could not save it for review. Please try again.",
+  "test.noteSaveFailed": "Could not save the note. Please try again.",
   "test.removeFromReview": "Remove from review",
   "test.addNote": "Add note",
   "test.editNote": "Edit note",

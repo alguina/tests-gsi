@@ -703,6 +703,9 @@ export const es: Dictionary = {
   "test.filterBlank": "En blanco",
   "test.filterCorrect": "Correctas",
   "test.markForReview": "Marcar para repaso",
+  "test.reviewSaveFailed":
+    "No se pudo guardar en repaso. Inténtalo otra vez.",
+  "test.noteSaveFailed": "No se pudo guardar la nota. Inténtalo otra vez.",
   "test.removeFromReview": "Quitar de repaso",
   "test.addNote": "Añadir nota",
   "test.editNote": "Editar nota",

@@ -45,6 +45,7 @@ export function TestResultsContent({
   const [explanations, setExplanations] = useState<
     Record<string, QuestionExplanation>
   >({});
+  const [reviewError, setReviewError] = useState<string | null>(null);
 
   const questionIds = useMemo(
     () => result.questions.map((question) => question.questionId),
@@ -94,8 +95,11 @@ export function TestResultsContent({
     );
 
     if (!response.ok) {
+      setReviewError(t("test.reviewSaveFailed"));
       return;
     }
+
+    setReviewError(null);
 
     setBookmarks((previous) => {
       const next = { ...previous };
@@ -115,8 +119,11 @@ export function TestResultsContent({
     const response = await saveNoteAction(questionId, note, profile?.id);
 
     if (!response.ok) {
+      setReviewError(t("test.noteSaveFailed"));
       return;
     }
+
+    setReviewError(null);
 
     setNotes((previous) => {
       const next = { ...previous };
@@ -202,6 +209,12 @@ export function TestResultsContent({
             </SelectableOption>
           ))}
         </div>
+
+        {reviewError ? (
+          <p role="alert" className="text-sm text-danger">
+            {reviewError}
+          </p>
+        ) : null}
 
         {filteredQuestions.map((question) => {
           const originalIndex = result.questions.findIndex(
