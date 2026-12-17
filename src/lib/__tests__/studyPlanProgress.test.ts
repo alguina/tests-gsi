@@ -240,6 +240,8 @@ describe("avance semana a semana del calendario", () => {
 
     expect(weeks[0].status).toBe("done");
     expect(weeks[0].isCurrent).toBe(true);
+    // Sigue diciendo lo que el plan pide hoy, no el total de la semana.
+    expect(weeks[0].expectedTopics).toBe(1.5);
     expect(weeks[1].status).toBe("upcoming");
     expect(weeks[1].completedTopics).toBe(1);
   });
