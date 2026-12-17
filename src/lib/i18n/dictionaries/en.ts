@@ -341,7 +341,7 @@ export const en: Dictionary = {
   "planTrack.finished": "First pass finished",
   "planTrack.summaryCompleted": "First pass finished: all {total} topics in the plan are covered.",
   "planTrack.summaryBeforeStart": "The first pass starts on {date}. You have {actual} topics.",
-  "planTrack.summaryOnTrack": "Right where you should be: the plan expected {expected} topics by today and you have {actual}.",
+  "planTrack.summaryOnTrack": "Within the plan margin: it expected {expected} topics by today and you have {actual}.",
   "planTrack.summaryAhead": "You are {days} days ahead: the plan expected {expected} topics by today and you have {actual}.",
   "planTrack.summaryBehind": "You are {days} days behind: the plan expected {expected} topics by today and you have {actual}.",
   "planTrack.criteria": "Real progress: {reviewed} topics marked as completed, {practised} with tests done but not marked, and {started} started but unfinished (these do not count).",
