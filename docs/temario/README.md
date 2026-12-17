@@ -2,7 +2,7 @@
 
 El [anexo IX, apartado 4 del BOE-A-2026-24839](https://www.boe.es/buscar/doc.php?id=BOE-A-2026-24839) distribuye los 58 temas en 10, 17, 15 y 16. El catálogo conserva el código de cada uno de los 57 temas anteriores. II.17 se intercala entre II.16 y III.1. Los códigos de los bloques III y IV permanecen intactos.
 
-## Material revisado a 16 de diciembre de 2026
+## Material revisado a 17 de diciembre de 2026
 
 | Código | Estudio y repaso | Referencias de revisión |
 | --- | --- | --- |
@@ -24,11 +24,15 @@ El [anexo IX, apartado 4 del BOE-A-2026-24839](https://www.boe.es/buscar/doc.php
 | [II.15](II/II15.md) | 26 y 3 páginas | Viabilidad, alternativas, planificación, presupuesto y valor ganado. Preparatic 035, 036 y 040–042. GSI-L 2022, preguntas 34 y 35 sobre ponderación, ordenación y normalización. Pregunta 43 del proyecto sobre PERT. Cálculos de sensibilidad, VAN, TIR y previsiones de coste comprobados con los datos del capítulo. |
 | [II.16](II/II16.md) | 27 y 3 páginas | Documentos, contenidos, flujos, sindicación, recuperación, SEO, colaboración y redes. Preparatic 104, 105 y 133. GSI-L 2022, preguntas 36 y 37. Pregunta 44 del proyecto sobre el [borrador de RSS 3.0](https://mblazquez.es/posts/disenando-el-futuro-de-la-redifusion-de-contenidos-rss-3-0.html) y Dublin Core, y 45 sobre archivos de canal estándar en Teams. |
 | [II.17](II/II17.md) | 28 y 3 páginas | Fundamentos de IA. Contraste con los resúmenes 070 y 071 de [Preparatic](https://www.preparatic.org/material-preparatic-31/). El [cuestionario GSI-L de 2022](https://www.inap.es/documents/59312/2194953/Cuestionario_GSI-L_INAP.pdf/c7f32350-c713-c77a-e5c0-4e5cdda130e5) planteó cooperación distribuida en la pregunta 48 y minimax en la cuarta de reserva. |
+| [III.1](III/III1.md) | 23 y 3 páginas | Ciclo, fases, modelos, verificación y validación. Preparatic 086, 088, 096 y 101. [INAP GSI-L 2022](https://www.inap.es/documents/59312/2194953/Cuestionario_GSI-L_INAP.pdf/c7f32350-c713-c77a-e5c0-4e5cdda130e5), preguntas 39–44. Se contrasta el vocabulario de la espiral con Boehm, la estructura de Métrica 3 con sus documentos originales y las ediciones de 12207. |
+| [III.2](III/III2.md) | 30 y 4 páginas | Gestión y planificación del desarrollo. Preparatic 035–037 y 088. Red de precedencias resuelta, técnicas de Métrica, métodos y prácticas ágiles. GSI-L 2022, preguntas 43 y 52. Cuestionario del proyecto, preguntas 42, 43 y 46–49. La 48 distingue el ajuste de alcance y la cancelación por obsolescencia del objetivo del Sprint. |
+| [III.3](III/III3.md) | 28 y 3 páginas | Requisitos, entrevistas, derivación de un sistema heredado, modelos, prototipos y especificación. Preparatic 088, 090, 091, 094 y 095. Pregunta 50 del proyecto sobre verificabilidad. Comparación de la edición publicada de 29148 con el borrador de revisión. Caso de guardado y presentación con reglas ficticias. |
+| [III.4](III/III4.md) | 36 y 4 páginas | Modelado, diseño lógico y físico, normalización, aislamiento y resolución de conflictos. Preparatic 063, 064 y 089. GSI-L 2022, preguntas 45–47. En Boyce-Codd se comprueba superclave en toda dependencia no trivial. Se distinguen los mínimos de aislamiento de SQL y las garantías concretas de PostgreSQL y SQLite. [Práctica de tutorías y matrículas](III/III4.py). |
 | [III.5](III/III5.md) | 24 y 3 páginas | Tipos abstractos, ficheros, diseño, búsqueda y ordenación. Se contrastaron la abstracción del resumen 093 de Preparatic, los apuntes previos y la pregunta 28 del bloque III de la [copia del cuestionario 13/GSI-L](https://es.scribd.com/document/840121325/B-ejer-1-libre-AGE-2013) sobre el peor caso de quicksort. |
 
 El bloque II reúne los 17 temas en los tomos de [estudio](../../public/study/GSI_A2_Bloque_II_Estudio.pdf) de 466 páginas y [repaso](../../public/study/GSI_A2_Bloque_II_Repaso.pdf) de 58. Los dos tienen índice interno, marcadores de tema y retorno al índice desde cada página de contenido.
 
-Los capítulos incluyen casos propios resueltos, cuatro preguntas con explicación y enlaces a las fuentes técnicas. La versión de repaso está escrita aparte. El resto de los PDF anteriores sigue accesible. Quedan por revisar III.1–III.4, III.6–III.15 y IV.1–IV.16. Se compila cada tomo cuando se dispone de todos los capítulos del bloque.
+Los capítulos incluyen casos propios resueltos, cuatro preguntas con explicación y enlaces a las fuentes técnicas. La versión de repaso está escrita aparte. El resto de los PDF anteriores sigue accesible. Quedan por revisar III.6–III.15 y IV.1–IV.16. Se compila cada tomo cuando se dispone de todos los capítulos del bloque.
 
 ## Regeneración y pruebas
 
@@ -49,7 +53,7 @@ Con el servidor en marcha, ejecuta en otra terminal las comprobaciones de PDF.js
 ```sh
 node scripts/check-study-pdfs.mjs http://127.0.0.1:3000 I
 node scripts/check-study-pdfs.mjs http://127.0.0.1:3000 II
-node scripts/check-study-pdfs.mjs http://127.0.0.1:3000 III 5
+node scripts/check-study-pdfs.mjs http://127.0.0.1:3000 III 1 2 3 4 5
 ```
 
 La práctica de II.5 usa exclusivamente datos de ejemplo. Desde la raíz del repositorio se puede ejecutar con SQLite 3.39 o posterior en una base temporal en memoria.
@@ -62,6 +66,12 @@ La práctica de II.9 usa Python 3 con lxml (probada con 6.1.1). Parte de una age
 
 ```sh
 python3 docs/temario/II/II9.py
+```
+
+La práctica de III.4 necesita Python 3.11 o posterior con SQLite y un directorio temporal local. Calcula claves y cierres, comprueba el ejemplo de tercera forma normal, reúne las proyecciones y muestra la regla que ya no se impone localmente. Después abre dos conexiones a una base temporal, comprueba el conflicto por la última plaza, revierte y reintenta. Emplea datos inventados y elimina la base al terminar.
+
+```sh
+python3 docs/temario/III/III4.py
 ```
 
 ## Preguntas y progreso
