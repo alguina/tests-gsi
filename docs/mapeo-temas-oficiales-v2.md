@@ -61,3 +61,27 @@ Los 57 temas tienen cobertura en alta+media. Errores típicos: temas transversal
 - `npx vitest run`: 15/15 (8 nuevos de `officialTopics` + 7 existentes).
 - `npm run build` verde; ruta `/temario-oficial` generada (dinámica, como el resto).
 - Render comprobado en escritorio (1440px) y móvil (390px).
+
+## Filtro aplicado en la app (2026-12-17)
+
+Hasta ahora el mapeo solo alimentaba la página `/temario-oficial`. Desde el 17 de diciembre el banco que se sirve en la app se filtra con esta misma capa, porque el banco importado mezcla exámenes de programas distintos (Preparatic A1 e INAP GSI).
+
+Regla única, en `src/lib/questionEligibility.ts` (`clasificarPregunta`):
+
+| Cubo | Confianza | Se sirve |
+|---|---|---|
+| estudio | alta (o revisada, si algún día se revisa a mano) y tema válido de los 58 | Sí: entrenamiento, tests mixtos, simulacros, repaso de fallos y tests por tema |
+| media | media | No, queda aparte hasta que se revise o se decida lo contrario |
+| revisión | baja | No, es la lista de revisión manual |
+| fuera | sin_asignar o sin entrada en el mapa | Nunca |
+
+Reparto de las 16.348 preguntas distintas: 3.913 estudio, 4.114 media, 6.829 revisión y 1.492 fuera. El reparto por tema se ve en `/temario-oficial`, sección "Qué preguntas entran en los tests".
+
+Dónde se aplica:
+
+- Tests mixtos y simulacro de examen (`fetchRandomTestQuestions`): se pide una muestra aleatoria mayor que el test (×6, hasta 1.000 filas) y se filtra antes de montar la sesión.
+- Repaso de fallos (`selectFailedQuestionIds`) y preguntas explicadas (`selectExplainedQuestionIds`).
+- Test por tema oficial: ya usaba solo confianza alta.
+- Entrenamiento recomendado: ya filtraba con `getReliableOfficialTopic`.
+
+La base de datos no guarda la confianza, así que el filtro vive en código y no necesita migración SQL.

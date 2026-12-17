@@ -1,12 +1,21 @@
 import type { Dictionary } from "@/lib/i18n/types";
 
 export const en: Dictionary = {
+  "officialSyllabus.filter.title": "Which questions the tests serve",
+  "officialSyllabus.filter.estudio": "In tests · high confidence",
+  "officialSyllabus.filter.media": "Set aside · medium confidence",
+  "officialSyllabus.filter.revision": "Review list · low confidence",
+  "officialSyllabus.filter.fuera": "Out · no topic",
+  "officialSyllabus.filter.help": "Of the {total} distinct questions in the bank, tests, training and exam simulations only serve those with high confidence assigned to an A2 programme topic. Low-confidence questions stay in the review list and medium-confidence ones are set aside, not served. Questions with no topic are never served.",
+  "officialSyllabus.filter.tema": "In tests: {estudio} · Review list: {revision} · Set aside (medium): {media}",
+
   "officialSyllabus.startTest": "Take test · up to {count} high-confidence questions",
   "officialSyllabus.testTopic": "BOE topic {topic} · provisional classification",
+  "officialSyllabus.testTopics": "BOE topics {topics} · provisional classification",
   "officialSyllabus.testWarning": "Only high-confidence automatic assignments, not yet reviewed by a person. Topic assignments may be wrong. Medium, low and unassigned questions are excluded.",
 
   "officialSyllabus.testTitle": "Official topic test",
-  "officialSyllabus.testDescription": "Practice questions from the selected topic. Results are saved to the active profile and excluded from general training metrics.",
+  "officialSyllabus.testDescription": "Practice questions from the selected topics. Results are saved to the active profile and excluded from general training metrics.",
 
   "officialSyllabus.legacyTestWarning": "Automatic assignments not yet reviewed by a person. Topic assignments may be wrong.",
 
@@ -77,6 +86,7 @@ export const en: Dictionary = {
   "study.next": "Next topic",
   "study.openPlan": "View study calendar",
   "study.topicStatus": "Topic status",
+  "study.pageSaveFailed": "This browser cannot save your page. It may be in private mode or out of space, so the page will not be remembered next time.",
   "study.savedAutomatically": "Page {page} · saved automatically",
   "study.reader": "Study reader",
   "study.previousPage": "Previous",
@@ -121,6 +131,18 @@ export const en: Dictionary = {
   "studyPlan.cadence": "Weekly rhythm",
   "studyPlan.cadenceHelp": "Monday to Thursday: 3 hours of the long edition plus 30 minutes of testing or review. Friday: 2 hours of mixed testing and correction plus 2 hours of practical work. Weekend: 1–2 optional hours for D+7 reviews or catching up. Use the short edition for D+1, D+7 and D+30 reviews.",
   "studyPlan.delayRule": "If you fall behind, defer secondary material. Do not cut tests, corrections or practical cases.",
+  "studyPlan.weekProgress": "Progress",
+  "studyPlan.weekStatus.done": "Done",
+  "studyPlan.weekStatus.current": "In progress",
+  "studyPlan.weekStatus.missed": "Not finished",
+  "studyPlan.weekStatus.upcoming": "Upcoming",
+  "studyPlan.weekDone": "{done} of {total} topics",
+  "studyPlan.weekExpectedToday": "The plan expects {expected} by today",
+  "studyPlan.weekPending": "{count} topics left",
+  "studyPlan.currentWeek": "Current week · {dates}",
+  "studyPlan.currentWeekSummary": "{done} of {total} topics done; the plan expects {expected} by today.",
+  "studyPlan.weekHelp": "Each week compares the topics the calendar asks for with the ones you have completed. The marked week is this one.",
+  "studyPlan.youAreHere": "You are here",
 
   "training.start": "Start training",
   "training.recommended": "Recommended",
@@ -153,7 +175,7 @@ export const en: Dictionary = {
     "No explanations loaded yet. Run the migration and seed in Supabase.",
   "training.byTopicTitle": "Train by topic",
   "training.byTopicDescription":
-    "Choose one of the 58 official syllabus topics. These tests are tracked separately and do not alter your general training statistics.",
+    "Choose one or more of the 58 official syllabus topics. If you tick several, the test mixes questions from all of them. These tests are tracked separately and do not alter your general training statistics.",
   "training.simulationTitle": "Exam simulation",
   "training.simulationDescription":
     "Take a test under conditions closer to the real exam.",
@@ -161,7 +183,12 @@ export const en: Dictionary = {
   "training.startRecommended": "Start recommended",
   "training.startMistakes": "Review mistakes",
   "training.startExplained": "Start with explanations",
-  "training.startByTopic": "Train topic",
+  "training.startByTopic": "Start topic test",
+  "training.topicsLabel": "Syllabus topics",
+  "training.topicsSelected": "Topics selected: {count} of 58",
+  "training.clearTopics": "Clear selection",
+  "training.byTopicMultiHelp":
+    "Tick the topics you want. The test spreads the questions across all of them; if one topic runs short, the others fill in. High confidence only.",
   "training.startSimulation": "Start simulation",
 
   "trainSection.eyebrow": "Training",
@@ -308,6 +335,31 @@ export const en: Dictionary = {
   "home.noSessionsYet": "No sessions yet",
   "home.noSessionsDescription":
     "Start training to save your first completed test session.",
+
+  "planTrack.eyebrow": "Study calendar",
+  "planTrack.title": "Am I on track?",
+  "planTrack.status.before-start": "Not started",
+  "planTrack.status.on-track": "On track",
+  "planTrack.status.ahead": "Ahead",
+  "planTrack.status.behind": "Behind",
+  "planTrack.status.completed": "Finished",
+  "planTrack.actual": "You are here",
+  "planTrack.expected": "You should be here",
+  "planTrack.difference": "Difference",
+  "planTrack.topicsValue": "{count} of {total} topics",
+  "planTrack.daysAhead": "{count} days ahead",
+  "planTrack.daysBehind": "{count} days behind",
+  "planTrack.sameDay": "On the day",
+  "planTrack.finished": "First pass finished",
+  "planTrack.summaryCompleted": "First pass finished: all {total} topics in the plan are covered.",
+  "planTrack.summaryBeforeStart": "The first pass starts on {date}. You have {actual} topics.",
+  "planTrack.summaryOnTrack": "Within the plan margin: it expected {expected} topics by today and you have {actual}.",
+  "planTrack.summaryAhead": "You are {days} days ahead: the plan expected {expected} topics by today and you have {actual}.",
+  "planTrack.summaryBehind": "You are {days} days behind: the plan expected {expected} topics by today and you have {actual}.",
+  "planTrack.criteria": "Reader progress: {reviewed} topics completed and {started} started but unfinished (these do not count).",
+  "planTrack.help": "The dashed line is where the plan expects you today; the dot is where you actually are. Both come from the first-pass calendar, so a change to the plan moves the indicator with it.",
+  "planTrack.barLabel": "Plan progress: {actual} topics done out of {total}, the plan expects {expected} by today.",
+  "planTrack.compactHelp": "Dashed line: what the plan expects today. Dot: where you are. Both come from the first-pass calendar.",
 
   "dashboard.eyebrow": "Progress",
   "dashboard.title": "Dashboard",
@@ -689,6 +741,8 @@ export const en: Dictionary = {
   "test.filterBlank": "Blank",
   "test.filterCorrect": "Correct",
   "test.markForReview": "Mark for review",
+  "test.reviewSaveFailed": "Could not save it for review. Please try again.",
+  "test.noteSaveFailed": "Could not save the note. Please try again.",
   "test.removeFromReview": "Remove from review",
   "test.addNote": "Add note",
   "test.editNote": "Edit note",

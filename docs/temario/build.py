@@ -238,7 +238,8 @@ def index(pdf,short):
     pdf.linkURL('https://www.boe.es/buscar/doc.php?id=BOE-A-2026-24839',(M,78,W-M,95))
     pdf.setFont('Lato',10)
     pdf.setFillColor(C(SLATE))
-    pdf.drawString(M,56,"Edición de 15 de diciembre de 2026     ·     Los nombres del índice abren cada tema.")
+    day = 15 if BLOCK == "I" else 16
+    pdf.drawString(M,56,f"Edición de {day} de diciembre de 2026     ·     Los nombres del índice abren cada tema.")
     pdf.showPage()
 
 def start(path,title):

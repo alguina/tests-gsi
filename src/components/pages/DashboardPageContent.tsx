@@ -15,6 +15,7 @@ import {
   TableRow,
   TableWrap,
 } from "@/components/ui/Table";
+import { StudyPlanTrackCard } from "@/components/progress/StudyPlanTrackCard";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { formatScore } from "@/lib/stats/formatScore";
 import type { DashboardStudyMetrics } from "@/lib/studyMetrics";
@@ -117,7 +118,6 @@ export function DashboardPageContent({ metrics }: DashboardPageContentProps) {
   const weakestTopics = [...rankedTopics]
     .sort((left, right) => (left.accuracy ?? 0) - (right.accuracy ?? 0))
     .slice(0, 5);
-
   return (
     <PageContainer>
       <PageHeader
@@ -125,6 +125,8 @@ export function DashboardPageContent({ metrics }: DashboardPageContentProps) {
         title={t("dashboard.title")}
         description={t("dashboard.description")}
       />
+
+      <StudyPlanTrackCard />
 
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard

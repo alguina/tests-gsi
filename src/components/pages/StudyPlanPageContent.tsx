@@ -1,14 +1,41 @@
 "use client";
 
+import { useMemo } from "react";
 import syllabus from "@/data/gsi-temario-oficial.json";
 import { PageContainer } from "@/components/layout/PageContainer";
+import { Badge, type BadgeVariant } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { usePlanTrackCoverage, useToday } from "@/components/progress/usePlanTrack";
 import { useI18n } from "@/lib/i18n/useI18n";
-import { FIRST_PASS_WEEKS, PLAN_MILESTONES, SECOND_PASS_WEEKS } from "@/lib/studyPlan";
+import { PLAN_MILESTONES, SECOND_PASS_WEEKS } from "@/lib/studyPlan";
+import {
+  buildFirstPassSchedule,
+  computeWeekProgress,
+  type PlanWeekStatus,
+} from "@/lib/studyPlanProgress";
+
+const WEEK_BADGE: Record<PlanWeekStatus, BadgeVariant> = {
+  done: "success",
+  current: "accent",
+  missed: "danger",
+  upcoming: "neutral",
+};
 
 export function StudyPlanPageContent() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const numberFormat = useMemo(
+    () => new Intl.NumberFormat(locale === "es" ? "es-ES" : "en-US", { maximumFractionDigits: 1 }),
+    [locale],
+  );
+  const today = useToday();
+  const { covered } = usePlanTrackCoverage();
+  const schedule = useMemo(() => buildFirstPassSchedule(), []);
+  const weeks = useMemo(
+    () => (today ? computeWeekProgress({ today, coveredTopicCodes: covered, schedule }) : null),
+    [covered, schedule, today],
+  );
+  const currentWeek = weeks?.find((week) => week.isCurrent) ?? null;
 
   return (
     <PageContainer>
@@ -22,17 +49,79 @@ export function StudyPlanPageContent() {
       <section>
         <h2 className="text-lg font-semibold text-text-primary">{t("studyPlan.firstPass")}</h2>
         <p className="mt-2 text-sm leading-6 text-text-secondary">{t("studyPlan.firstPassHelp")}</p>
+
+        {currentWeek ? (
+          <Card tone="muted" className="mt-4" padding="sm">
+            <p className="text-xs font-medium uppercase tracking-[0.12em] text-text-muted">
+              {t("studyPlan.currentWeek", { dates: currentWeek.week.dates })}
+            </p>
+            <p className="mt-1 text-sm leading-6 text-text-primary">
+              {t("studyPlan.currentWeekSummary", {
+                done: numberFormat.format(currentWeek.completedTopics),
+                total: currentWeek.topics.length,
+                expected: numberFormat.format(currentWeek.expectedTopics),
+              })}
+            </p>
+            <p className="mt-1 text-xs leading-5 text-text-muted">{t("studyPlan.weekHelp")}</p>
+          </Card>
+        ) : null}
+
         <div className="mt-4 overflow-hidden rounded-xl border border-border bg-surface">
-          <div className="hidden grid-cols-[1fr_1fr_2fr] gap-4 border-b border-border bg-surface-muted px-4 py-3 text-xs font-semibold uppercase tracking-wide text-text-muted sm:grid">
-            <span>{t("studyPlan.dates")}</span><span>{t("studyPlan.topics")}</span><span>{t("studyPlan.weeklyWork")}</span>
+          <div className="hidden grid-cols-[1fr_1fr_1.6fr_1.2fr] gap-4 border-b border-border bg-surface-muted px-4 py-3 text-xs font-semibold uppercase tracking-wide text-text-muted sm:grid">
+            <span>{t("studyPlan.dates")}</span>
+            <span>{t("studyPlan.topics")}</span>
+            <span>{t("studyPlan.weeklyWork")}</span>
+            <span>{t("studyPlan.weekProgress")}</span>
           </div>
-          {FIRST_PASS_WEEKS.map((week) => (
-            <div key={week.dates} className="grid gap-2 border-b border-border-subtle px-4 py-4 last:border-0 sm:grid-cols-[1fr_1fr_2fr] sm:gap-4">
-              <p className="text-sm font-medium text-text-primary">{week.dates}</p>
-              <p className="text-sm font-semibold text-accent">{week.topics}</p>
-              <p className="text-sm text-text-secondary">{t(week.practice === "holiday" ? "studyPlan.practiceHoliday" : "studyPlan.practiceNormal")}</p>
-            </div>
-          ))}
+          {schedule.map((item) => {
+            const week = weeks?.[item.index] ?? null;
+            const isCurrent = week?.isCurrent ?? false;
+
+            return (
+              <div
+                key={item.week.dates}
+                className={`grid gap-2 border-b border-border-subtle px-4 py-4 last:border-0 sm:grid-cols-[1fr_1fr_1.6fr_1.2fr] sm:gap-4 ${
+                  isCurrent ? "border-l-2 border-l-accent bg-accent-muted/40" : ""
+                }`}
+              >
+                <div>
+                  <p className="text-sm font-medium text-text-primary">{item.week.dates}</p>
+                  {isCurrent ? (
+                    <p className="mt-1 text-xs font-semibold uppercase tracking-[0.08em] text-accent">
+                      {t("studyPlan.youAreHere")}
+                    </p>
+                  ) : null}
+                </div>
+                <p className="text-sm font-semibold text-accent">{item.week.topics}</p>
+                <p className="text-sm text-text-secondary">
+                  {t(item.week.practice === "holiday" ? "studyPlan.practiceHoliday" : "studyPlan.practiceNormal")}
+                </p>
+                <div className="space-y-1">
+                  {week ? (
+                    <>
+                      <Badge variant={WEEK_BADGE[week.status]}>{t(`studyPlan.weekStatus.${week.status}`)}</Badge>
+                      <p className="text-sm font-medium text-text-primary">
+                        {t("studyPlan.weekDone", {
+                          done: numberFormat.format(week.completedTopics),
+                          total: week.topics.length,
+                        })}
+                      </p>
+                      {week.status === "current" ? (
+                        <p className="text-xs leading-5 text-text-secondary">
+                          {t("studyPlan.weekExpectedToday", { expected: numberFormat.format(week.expectedTopics) })}
+                        </p>
+                      ) : null}
+                      {week.status === "missed" ? (
+                        <p className="text-xs leading-5 text-text-secondary">
+                          {t("studyPlan.weekPending", { count: week.pendingTopics })}
+                        </p>
+                      ) : null}
+                    </>
+                  ) : null}
+                </div>
+              </div>
+            );
+          })}
         </div>
       </section>
 

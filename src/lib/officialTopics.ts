@@ -86,14 +86,17 @@ export function getCanonicalQuestionId(questionId: string): string {
   return canonical[questionId] ?? questionId;
 }
 
+/** Bandas que se sirven en el dia a dia: alta, y revisada si algun dia se revisa a mano. */
+export function esConfianzaDeEstudio(confianza: ConfianzaMapeo): boolean {
+  return confianza === "alta" || confianza === "revisada";
+}
+
 /** Tema utilizable en tests y metricas: solo asignaciones de confianza alta o revisadas. */
 export function getReliableOfficialTopic(
   questionId: string,
 ): AsignacionOficial | null {
   const topic = getOfficialTopic(getCanonicalQuestionId(questionId));
-  return topic && (topic.confianza === "alta" || topic.confianza === "revisada")
-    ? topic
-    : null;
+  return topic && esConfianzaDeEstudio(topic.confianza) ? topic : null;
 }
 
 /** Una asignacion solo debe mostrarse como fiable tras revision humana. */
@@ -159,11 +162,16 @@ export function getOfficialTopicQuestionIds(key: string): string[] {
   return Object.entries(topicMapDistinct)
     .filter(([, entry]) => {
       const a = toAsignacion(entry);
-      return a && (a.confianza === "alta" || a.confianza === "revisada") && `${a.bloque}.${a.tema}` === key;
+      return a && esConfianzaDeEstudio(a.confianza) && `${a.bloque}.${a.tema}` === key;
     })
     .map(([id]) => id);
 }
 
 export function findOfficialTopic(key: string): TemaOficial | undefined {
   return temaIndex.get(key);
+}
+
+/** Ids representativos de las preguntas distintas del banco (16.348). */
+export function getDistinctQuestionIds(): string[] {
+  return Object.keys(topicMapDistinct);
 }

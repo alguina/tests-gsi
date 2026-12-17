@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo } from "react";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { useProfile } from "@/components/profile/ProfileProvider";
+import { StudyPlanTrackCompact } from "@/components/progress/StudyPlanTrackCompact";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -15,7 +16,9 @@ import {
 } from "@/lib/studyProgress";
 import { useStudyProgress } from "@/lib/useStudyProgress";
 
-type Props = { topics: readonly TemaOficial[] };
+type Props = {
+  topics: readonly TemaOficial[];
+};
 
 export function StudyPageContent({ topics }: Props) {
   const { t } = useI18n();
@@ -42,6 +45,8 @@ export function StudyPageContent({ topics }: Props) {
         description={t("study.description")}
         actions={<Button href="/study/plan" variant="secondary">{t("study.openPlan")}</Button>}
       />
+
+      <StudyPlanTrackCompact />
 
       <div className="mb-6 grid gap-3 sm:grid-cols-3">
         <Card variant="stat" as="div">
@@ -76,7 +81,7 @@ export function StudyPageContent({ topics }: Props) {
       {["I", "II", "III", "IV"].map((block) => (
         <section key={block} className="mb-8">
           <h2 className="mb-3 text-lg font-semibold text-text-primary">{t("study.block", { block })}</h2>
-          {block === "I" && (
+          {(block === "I" || block === "II") && (
             <div className="mb-3 flex flex-wrap gap-x-5 gap-y-1">
               {(["Estudio", "Repaso"] as const).map((edition) => (
                 <a

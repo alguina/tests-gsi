@@ -1,12 +1,21 @@
 import type { Dictionary } from "@/lib/i18n/types";
 
 export const es: Dictionary = {
+  "officialSyllabus.filter.title": "Qué preguntas entran en los tests",
+  "officialSyllabus.filter.estudio": "En tests · confianza alta",
+  "officialSyllabus.filter.media": "Aparte · confianza media",
+  "officialSyllabus.filter.revision": "Lista de revisión · confianza baja",
+  "officialSyllabus.filter.fuera": "Fuera · sin tema",
+  "officialSyllabus.filter.help": "De las {total} preguntas distintas del banco, los tests, el entrenamiento y los simulacros solo sirven las de confianza alta asignadas a un tema del programa A2. Las de confianza baja quedan en la lista de revisión y las de confianza media aparte, sin servirse. Las que no tienen tema no se sirven nunca.",
+  "officialSyllabus.filter.tema": "En tests: {estudio} · Lista de revisión: {revision} · Aparte (media): {media}",
+
   "officialSyllabus.startTest": "Hacer test · hasta {count} de confianza alta",
   "officialSyllabus.testTopic": "Tema BOE {topic} · clasificación provisional",
+  "officialSyllabus.testTopics": "Temas BOE {topics} · clasificación provisional",
   "officialSyllabus.testWarning": "Solo preguntas con asignación automática de confianza alta, aún sin revisión humana. Puede haber errores de tema. Se excluyen media, baja y sin asignar.",
 
   "officialSyllabus.testTitle": "Test por tema oficial",
-  "officialSyllabus.testDescription": "Practica preguntas del tema seleccionado. El resultado se guarda en el perfil activo y no cuenta en las métricas generales de entrenamiento.",
+  "officialSyllabus.testDescription": "Practica preguntas de los temas elegidos. El resultado se guarda en el perfil activo y no cuenta en las métricas generales de entrenamiento.",
 
   "officialSyllabus.legacyTestWarning": "Asignación automática aún sin revisión humana. Puede haber errores de tema.",
 
@@ -77,6 +86,7 @@ export const es: Dictionary = {
   "study.next": "Tema siguiente",
   "study.openPlan": "Ver calendario de estudio",
   "study.topicStatus": "Estado del tema",
+  "study.pageSaveFailed": "No se puede guardar la página en este navegador. Puede que esté en modo privado o sin espacio; la página no se recordará al volver.",
   "study.savedAutomatically": "Página {page} · guardado automático",
   "study.reader": "Lector del temario",
   "study.previousPage": "Anterior",
@@ -121,6 +131,18 @@ export const es: Dictionary = {
   "studyPlan.cadence": "Ritmo semanal",
   "studyPlan.cadenceHelp": "Lunes a jueves: 3 horas de versión larga y 30 minutos de test o repaso. Viernes: 2 horas de test mixto y corrección + 2 horas de supuesto. Fin de semana: 1–2 horas opcionales para D+7 o recuperar retrasos. Repeticiones D+1, D+7 y D+30 con la versión corta.",
   "studyPlan.delayRule": "Si vas tarde, aplaza contenido secundario. No recortes los tests, la corrección ni los supuestos.",
+  "studyPlan.weekProgress": "Avance",
+  "studyPlan.weekStatus.done": "Cumplida",
+  "studyPlan.weekStatus.current": "En curso",
+  "studyPlan.weekStatus.missed": "Sin completar",
+  "studyPlan.weekStatus.upcoming": "Pendiente",
+  "studyPlan.weekDone": "{done} de {total} temas",
+  "studyPlan.weekExpectedToday": "El plan pide {expected} a día de hoy",
+  "studyPlan.weekPending": "{count} temas sin hacer",
+  "studyPlan.currentWeek": "Semana en curso · {dates}",
+  "studyPlan.currentWeekSummary": "{done} de {total} temas hechos; el plan pide {expected} a día de hoy.",
+  "studyPlan.weekHelp": "Cada semana compara los temas que pide el calendario con los que llevas completados. La semana marcada es la de hoy.",
+  "studyPlan.youAreHere": "Estás aquí",
 
   "training.start": "Iniciar entrenamiento",
   "training.recommended": "Recomendado",
@@ -153,7 +175,7 @@ export const es: Dictionary = {
     "Aún no hay explicaciones cargadas. Ejecuta la migración y el seed en Supabase.",
   "training.byTopicTitle": "Entrenar por tema",
   "training.byTopicDescription":
-    "Elige uno de los 58 temas oficiales del temario. Estos tests se guardan en una métrica separada y no alteran tus estadísticas generales.",
+    "Elige uno o varios de los 58 temas oficiales del temario. Si marcas varios, el test mezcla preguntas de todos. Estos tests se guardan en una métrica separada y no alteran tus estadísticas generales.",
   "training.simulationTitle": "Simulación de examen",
   "training.simulationDescription":
     "Haz un test en condiciones más parecidas al examen.",
@@ -161,7 +183,12 @@ export const es: Dictionary = {
   "training.startRecommended": "Empezar recomendado",
   "training.startMistakes": "Repasar fallos",
   "training.startExplained": "Empezar con explicación",
-  "training.startByTopic": "Entrenar tema",
+  "training.startByTopic": "Empezar test de temas",
+  "training.topicsLabel": "Temas del temario",
+  "training.topicsSelected": "Temas elegidos: {count} de 58",
+  "training.clearTopics": "Vaciar selección",
+  "training.byTopicMultiHelp":
+    "Marca los temas que quieras. El test reparte las preguntas entre todos; si un tema se queda corto, se completa con los demás. Solo confianza alta.",
   "training.startSimulation": "Iniciar simulación",
 
   "trainSection.eyebrow": "Entrenamiento",
@@ -308,6 +335,31 @@ export const es: Dictionary = {
   "home.noSessionsYet": "Aún no hay sesiones",
   "home.noSessionsDescription":
     "Empieza a entrenar para guardar tu primera sesión completada.",
+
+  "planTrack.eyebrow": "Calendario de estudio",
+  "planTrack.title": "¿Voy en plazo?",
+  "planTrack.status.before-start": "Sin empezar",
+  "planTrack.status.on-track": "En plazo",
+  "planTrack.status.ahead": "Adelantado",
+  "planTrack.status.behind": "Atrasado",
+  "planTrack.status.completed": "Terminado",
+  "planTrack.actual": "Vas por aquí",
+  "planTrack.expected": "Deberías ir por aquí",
+  "planTrack.difference": "Diferencia",
+  "planTrack.topicsValue": "{count} de {total} temas",
+  "planTrack.daysAhead": "{count} días adelantado",
+  "planTrack.daysBehind": "{count} días atrasado",
+  "planTrack.sameDay": "Al día",
+  "planTrack.finished": "Primera vuelta terminada",
+  "planTrack.summaryCompleted": "Primera vuelta terminada: los {total} temas del plan están cubiertos.",
+  "planTrack.summaryBeforeStart": "El plan de la primera vuelta empieza el {date}. Llevas {actual} temas.",
+  "planTrack.summaryOnTrack": "Vas dentro del margen del plan: pedía {expected} temas a día de hoy y llevas {actual}.",
+  "planTrack.summaryAhead": "Vas {days} días por delante: el plan pedía {expected} temas a día de hoy y llevas {actual}.",
+  "planTrack.summaryBehind": "Vas {days} días por detrás: el plan pedía {expected} temas a día de hoy y llevas {actual}.",
+  "planTrack.criteria": "Progreso del lector: {reviewed} temas completados y {started} empezados sin terminar (no cuentan).",
+  "planTrack.help": "La línea discontinua es lo que el plan pide hoy según la fecha; el punto es donde vas de verdad. Todo sale del calendario de la primera vuelta, así que si cambias el plan el indicador te sigue.",
+  "planTrack.barLabel": "Avance del plan: {actual} temas hechos de {total}, el plan pide {expected} a día de hoy.",
+  "planTrack.compactHelp": "Línea discontinua: lo que el plan pide hoy. Punto: donde vas. Todo sale del calendario de la primera vuelta.",
 
   "dashboard.eyebrow": "Progreso",
   "dashboard.title": "Panel",
@@ -689,6 +741,9 @@ export const es: Dictionary = {
   "test.filterBlank": "En blanco",
   "test.filterCorrect": "Correctas",
   "test.markForReview": "Marcar para repaso",
+  "test.reviewSaveFailed":
+    "No se pudo guardar en repaso. Inténtalo otra vez.",
+  "test.noteSaveFailed": "No se pudo guardar la nota. Inténtalo otra vez.",
   "test.removeFromReview": "Quitar de repaso",
   "test.addNote": "Añadir nota",
   "test.editNote": "Editar nota",

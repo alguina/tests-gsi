@@ -44,7 +44,8 @@ type SaveStatus = "idle" | "saving" | "saved" | "error";
 export type TestAutoStart = {
   mode: "random" | "failed" | "recommended" | "explained" | "official-topic";
   count: number | "all";
-  topic?: string;
+  /** Uno o varios temas oficiales; el primero es el unico cuando solo hay uno. */
+  topics?: string[];
 };
 
 /** absent key = unanswered, null = blank, string = selected letter */
@@ -206,8 +207,8 @@ export function TestPageContent({
       try {
         let started;
 
-        if (config.mode === "official-topic" && config.topic && typeof config.count === "number") {
-          started = await startOfficialTopicTest(config.topic, config.count, profileId);
+        if (config.mode === "official-topic" && config.topics?.length && typeof config.count === "number") {
+          started = await startOfficialTopicTest(config.topics, config.count, profileId);
         } else if (config.mode === "failed") {
           started = await startFailedQuestionsTest(config.count, profileId);
         } else if (config.mode === "explained") {
@@ -580,18 +581,40 @@ export function TestPageContent({
     autoStartRef.current = false;
   }
 
+  const officialTopics = useMemo(() => {
+    if (draftConfig?.officialTopics?.length) {
+      return draftConfig.officialTopics;
+    }
+
+    if (draftConfig?.officialTopic) {
+      return [draftConfig.officialTopic];
+    }
+
+    if (phase === "setup" && autoStart?.mode === "official-topic") {
+      return autoStart.topics ?? [];
+    }
+
+    return [];
+  }, [autoStart, draftConfig, phase]);
+  const isOfficialTopicTest = officialTopics.length > 0;
+
   return (
     <PageContainer innerClassName="gap-4 pb-28">
       <PageHeader
         backLink={{ href: "/train", label: t("test.backToTrain") }}
         eyebrow={t("test.eyebrow")}
-        title={t(draftConfig?.officialTopic || (phase === "setup" && autoStart?.mode === "official-topic") ? "officialSyllabus.testTitle" : "test.title")}
-        description={t(draftConfig?.officialTopic || (phase === "setup" && autoStart?.mode === "official-topic") ? "officialSyllabus.testDescription" : "test.description")}
+        title={t(isOfficialTopicTest ? "officialSyllabus.testTitle" : "test.title")}
+        description={t(isOfficialTopicTest ? "officialSyllabus.testDescription" : "test.description")}
       />
 
-      {(draftConfig?.officialTopic || (phase === "setup" && autoStart?.mode === "official-topic")) && (
+      {isOfficialTopicTest && (
         <Card tone="warning" padding="sm">
-          <p className="text-sm text-text-primary">{t("officialSyllabus.testTopic", { topic: draftConfig?.officialTopic ?? autoStart?.topic ?? "" })}</p>
+          <p className="text-sm text-text-primary">
+            {t(officialTopics.length > 1 ? "officialSyllabus.testTopics" : "officialSyllabus.testTopic", {
+              topic: officialTopics.join(", "),
+              topics: officialTopics.join(", "),
+            })}
+          </p>
           <p className="mt-1 text-xs text-text-secondary">{t(draftConfig?.officialTopic && !draftConfig.officialTopicConfidence ? "officialSyllabus.legacyTestWarning" : "officialSyllabus.testWarning")}</p>
         </Card>
       )}
