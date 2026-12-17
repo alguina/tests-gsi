@@ -1,0 +1,207 @@
+import { FIRST_PASS_WEEKS, type StudyPlanWeek } from "@/lib/studyPlan";
+
+/**
+ * Compara el avance real con el que marca el calendario de estudio.
+ *
+ * Todo sale de `FIRST_PASS_WEEKS`: las fechas ISO de cada tramo y los temas que
+ * reparte. Si el plan cambia, el indicador cambia con él sin tocar este archivo.
+ */
+
+const MS_PER_DAY = 86_400_000;
+const RANGE_PATTERN = /^([IVX]+)\.(\d+)\s*[–—-]\s*(?:([IVX]+)\.)?(\d+)$/;
+const SINGLE_PATTERN = /^([IVX]+)\.(\d+)$/;
+
+/** Días de margen antes de considerar que va adelantado o atrasado. */
+export const ON_TRACK_TOLERANCE_DAYS = 2;
+
+export type PlanWeekSchedule = {
+  index: number;
+  week: StudyPlanWeek;
+  topics: string[];
+  /** Posición (1-based) del primer tema del tramo dentro de la primera vuelta. */
+  firstTopicIndex: number;
+  lastTopicIndex: number;
+};
+
+export type PlanTrackStatus = "before-start" | "on-track" | "ahead" | "behind" | "completed";
+
+export type PlanTrack = {
+  status: PlanTrackStatus;
+  today: string;
+  planStartDate: string;
+  planEndDate: string;
+  totalTopics: number;
+  expectedTopics: number;
+  actualTopics: number;
+  topicDifference: number;
+  expectedDateForActual: string;
+  /** Días entre hoy y la fecha en la que el plan esperaba el avance actual. Positivo = atrasado. */
+  dayDifference: number;
+  expectedFraction: number;
+  actualFraction: number;
+};
+
+/** "I.1–I.3" → ["I.1","I.2","I.3"]; "III.15 + IV.1–IV.4" → cinco temas. */
+export function parseTopicCodes(topics: string): string[] {
+  const codes: string[] = [];
+
+  for (const rawPart of topics.split("+")) {
+    const part = rawPart.trim();
+    if (!part) continue;
+
+    const range = RANGE_PATTERN.exec(part);
+    if (range) {
+      const [, startBlock, startNumber, endBlock, endNumber] = range;
+      if (endBlock && endBlock !== startBlock) continue;
+      const from = Number(startNumber);
+      const to = Number(endNumber);
+      for (let number = from; number <= to; number += 1) {
+        codes.push(`${startBlock}.${number}`);
+      }
+      continue;
+    }
+
+    const single = SINGLE_PATTERN.exec(part);
+    if (single) codes.push(`${single[1]}.${Number(single[2])}`);
+  }
+
+  return codes;
+}
+
+export function buildFirstPassSchedule(weeks: readonly StudyPlanWeek[] = FIRST_PASS_WEEKS): PlanWeekSchedule[] {
+  let running = 0;
+
+  return weeks.map((week, index) => {
+    const topics = parseTopicCodes(week.topics);
+    const firstTopicIndex = running + 1;
+    running += topics.length;
+    return { index, week, topics, firstTopicIndex, lastTopicIndex: running };
+  });
+}
+
+export function planTotalTopics(schedule: PlanWeekSchedule[] = buildFirstPassSchedule()): number {
+  return schedule.reduce((total, item) => total + item.topics.length, 0);
+}
+
+function toDayNumber(isoDate: string): number {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  return Math.round(Date.UTC(year, month - 1, day) / MS_PER_DAY);
+}
+
+function toIsoDate(dayNumber: number): string {
+  return new Date(dayNumber * MS_PER_DAY).toISOString().slice(0, 10);
+}
+
+/** Fecha de hoy (YYYY-MM-DD) en el reloj del navegador. */
+export function localIsoDate(date: Date = new Date()): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+/**
+ * Temas que el plan da por hechos al final del día indicado. Dentro del tramo
+ * en curso avanza por días, así que el objetivo de hoy no salta de golpe.
+ */
+export function expectedTopicsByDate(
+  isoDate: string,
+  schedule: PlanWeekSchedule[] = buildFirstPassSchedule(),
+): number {
+  if (!schedule.length) return 0;
+
+  const today = toDayNumber(isoDate);
+  const planStart = toDayNumber(schedule[0].week.startDate);
+  const planEnd = toDayNumber(schedule[schedule.length - 1].week.endDate);
+  if (today <= planStart) return 0;
+  if (today > planEnd) return planTotalTopics(schedule);
+
+  let done = 0;
+  for (const item of schedule) {
+    const start = toDayNumber(item.week.startDate);
+    const end = toDayNumber(item.week.endDate);
+    if (today > end) {
+      done += item.topics.length;
+      continue;
+    }
+    const span = end - start + 1;
+    const elapsed = Math.min(span, Math.max(0, today - start + 1));
+    return done + (item.topics.length * elapsed) / span;
+  }
+
+  return done;
+}
+
+/** Primer día en el que el plan esperaba ya ese número de temas. */
+export function planDateForTopics(
+  count: number,
+  schedule: PlanWeekSchedule[] = buildFirstPassSchedule(),
+): string {
+  if (!schedule.length) return "";
+  const planStart = toDayNumber(schedule[0].week.startDate);
+  const planEnd = toDayNumber(schedule[schedule.length - 1].week.endDate);
+  const total = planTotalTopics(schedule);
+
+  if (count <= 0) return schedule[0].week.startDate;
+  if (count >= total) return schedule[schedule.length - 1].week.endDate;
+
+  for (let day = planStart; day <= planEnd; day += 1) {
+    const isoDate = toIsoDate(day);
+    if (expectedTopicsByDate(isoDate, schedule) >= count) return isoDate;
+  }
+
+  return schedule[schedule.length - 1].week.endDate;
+}
+
+function round1(value: number): number {
+  return Math.round(value * 10) / 10;
+}
+
+function clamp01(value: number): number {
+  if (!Number.isFinite(value)) return 0;
+  return Math.min(1, Math.max(0, value));
+}
+
+export function computePlanTrack({
+  today,
+  coveredTopicCodes,
+  schedule = buildFirstPassSchedule(),
+}: {
+  today: string;
+  coveredTopicCodes: readonly string[];
+  schedule?: PlanWeekSchedule[];
+}): PlanTrack {
+  const totalTopics = planTotalTopics(schedule);
+  const planStartDate = schedule[0]?.week.startDate ?? today;
+  const planEndDate = schedule[schedule.length - 1]?.week.endDate ?? today;
+  const planned = new Set(schedule.flatMap((item) => item.topics));
+  const covered = new Set(coveredTopicCodes.filter((code) => planned.has(code)));
+
+  const actualTopics = covered.size;
+  const expectedTopics = Math.min(totalTopics, expectedTopicsByDate(today, schedule));
+  const expectedDateForActual = planDateForTopics(actualTopics, schedule);
+  const dayDifference = toDayNumber(today) - toDayNumber(expectedDateForActual);
+  const todayDay = toDayNumber(today);
+
+  let status: PlanTrackStatus;
+  if (actualTopics >= totalTopics) status = "completed";
+  else if (todayDay < toDayNumber(planStartDate)) status = "before-start";
+  else if (dayDifference > ON_TRACK_TOLERANCE_DAYS) status = "behind";
+  else if (dayDifference < -ON_TRACK_TOLERANCE_DAYS) status = "ahead";
+  else status = "on-track";
+
+  return {
+    status,
+    today,
+    planStartDate,
+    planEndDate,
+    totalTopics,
+    expectedTopics: round1(expectedTopics),
+    actualTopics,
+    topicDifference: round1(actualTopics - expectedTopics),
+    expectedDateForActual,
+    dayDifference,
+    expectedFraction: totalTopics ? clamp01(expectedTopics / totalTopics) : 0,
+    actualFraction: totalTopics ? clamp01(actualTopics / totalTopics) : 0,
+  };
+}
