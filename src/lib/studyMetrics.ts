@@ -378,6 +378,29 @@ export async function getDashboardStats(
   };
 }
 
+/**
+ * Temas con al menos una pregunta respondida en entrenamiento (los tests por
+ * tema oficial no cuentan, igual que en el panel de Progreso). Es lo que el
+ * indicador del calendario cuenta como "practicado".
+ */
+export async function getTopicsWithActivity(userId: string): Promise<string[]> {
+  const supabase = createServerSupabaseClient();
+
+  const { data } = await supabase
+    .from("attempts")
+    .select("question_id, test_sessions!inner(mode)")
+    .eq("user_id", userId)
+    .neq("test_sessions.mode", TEST_MODE_OFFICIAL_TOPIC);
+
+  const topics = new Set<string>();
+  for (const row of data ?? []) {
+    const official = getReliableOfficialTopic(row.question_id as string);
+    if (official) topics.add(`${official.bloque}.${official.tema}`);
+  }
+
+  return [...topics].sort();
+}
+
 export async function getDashboardStudyMetrics(
   userId: string,
 ): Promise<DashboardStudyMetrics> {
