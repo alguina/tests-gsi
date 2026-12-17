@@ -27,7 +27,7 @@ export function StudyPlanTrackCompact({ topicsWithActivity }: StudyPlanTrackComp
 
   if (!state) return null;
 
-  const { track } = state;
+  const { track, reviewed, started, practisedOnly } = state;
   const difference = planTrackDifference(track, t);
   const summary = planTrackSummary(track, t, numberFormat, locale);
 
@@ -81,7 +81,14 @@ export function StudyPlanTrackCompact({ topicsWithActivity }: StudyPlanTrackComp
         </div>
       </dl>
 
-      <p className="mt-2 text-xs leading-5 text-text-muted">{t("planTrack.compactHelp")}</p>
+      <p className="mt-2 text-xs leading-5 text-text-muted">
+        {t("planTrack.criteria", {
+          reviewed: reviewed.length,
+          practised: practisedOnly.length,
+          started: started.length,
+        })}
+      </p>
+      <p className="mt-1 text-xs leading-5 text-text-muted">{t("planTrack.compactHelp")}</p>
     </Card>
   );
 }

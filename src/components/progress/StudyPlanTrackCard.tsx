@@ -23,7 +23,7 @@ export function StudyPlanTrackCard({ topicsWithActivity }: StudyPlanTrackCardPro
 
   if (!state) return null;
 
-  const { track, reviewed, inProgress, practisedOnly } = state;
+  const { track, reviewed, started, practisedOnly } = state;
   const difference = planTrackDifference(track, t);
   const summary = planTrackSummary(track, t, numberFormat, locale);
 
@@ -84,7 +84,7 @@ export function StudyPlanTrackCard({ topicsWithActivity }: StudyPlanTrackCardPro
         {t("planTrack.criteria", {
           reviewed: reviewed.length,
           practised: practisedOnly.length,
-          started: inProgress.length,
+          started: started.length,
         })}
       </p>
       <p className="mt-1 text-xs leading-5 text-text-muted">{t("planTrack.help")}</p>
