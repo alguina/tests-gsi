@@ -8,6 +8,7 @@ import {
   type PlanTrack,
 } from "@/lib/studyPlanProgress";
 import { useStudyProgress } from "@/lib/useStudyProgress";
+import { buildPlanTrackCoverage, type PlanTrackCoverage } from "@/lib/planTrackCoverage";
 
 function subscribeToDay(): () => void {
   return () => undefined;
@@ -21,18 +22,15 @@ export function useToday(): string | null {
   return useSyncExternalStore(subscribeToDay, localIsoDate, () => null);
 }
 
-export type CoveredTopics = {
-  /** Temas que cuentan como hechos: revisados en local y practicados en tests. */
-  covered: string[];
-  /** Temas marcados como completados en el lector de temario. */
-  reviewed: string[];
-  /** Temas empezados sin terminar: no cuentan como hechos. */
-  inProgress: string[];
-  /** Temas con tests hechos pero sin marcar como completados. */
-  practisedOnly: string[];
+export type PlanTrackState = PlanTrackCoverage & {
+  track: PlanTrack;
 };
 
-export function useCoveredTopics(topicsWithActivity: readonly string[]): CoveredTopics {
+/**
+ * Temas que cuentan como avance, con el criterio único de `planTrackCoverage`:
+ * los completados en el lector. Las preguntas respondidas no suman temas.
+ */
+export function usePlanTrackCoverage(topicsWithActivity: readonly string[]): PlanTrackCoverage {
   const { profile } = useProfile();
   const progress = useStudyProgress(profile?.id);
 
@@ -40,36 +38,35 @@ export function useCoveredTopics(topicsWithActivity: readonly string[]): Covered
     () => Object.entries(progress).filter(([, value]) => value.status === "completed").map(([key]) => key),
     [progress],
   );
-  const inProgress = useMemo(
+  const started = useMemo(
     () => Object.entries(progress).filter(([, value]) => value.status === "in-progress").map(([key]) => key),
     [progress],
   );
 
-  return useMemo(() => {
-    const codes = new Set<string>(topicsWithActivity);
-    reviewed.forEach((code) => codes.add(code));
-    const practisedOnly = topicsWithActivity.filter((code) => !reviewed.includes(code));
-    return { covered: [...codes], reviewed, inProgress, practisedOnly };
-  }, [inProgress, reviewed, topicsWithActivity]);
+  return useMemo(
+    () =>
+      buildPlanTrackCoverage({
+        reviewedTopicCodes: reviewed,
+        startedTopicCodes: started,
+        topicsWithActivity,
+      }),
+    [reviewed, started, topicsWithActivity],
+  );
 }
-
-export type PlanTrackState = {
-  track: PlanTrack;
-} & CoveredTopics;
 
 /**
  * Estado del indicador "on track". Todo sale de `computePlanTrack`, que a su vez
  * lee `FIRST_PASS_WEEKS`: si cambia el plan, cambia el indicador.
  */
-export function usePlanTrack(topicsWithActivity: readonly string[]): PlanTrackState | null {
+export function usePlanTrack(topicsWithActivity: readonly string[] = []): PlanTrackState | null {
   const today = useToday();
-  const covered = useCoveredTopics(topicsWithActivity);
+  const coverage = usePlanTrackCoverage(topicsWithActivity);
 
   const track = useMemo(
-    () => (today ? computePlanTrack({ today, coveredTopicCodes: covered.covered }) : null),
-    [covered.covered, today],
+    () => (today ? computePlanTrack({ today, coveredTopicCodes: coverage.covered }) : null),
+    [coverage.covered, today],
   );
 
   if (!track) return null;
-  return { track, ...covered };
+  return { track, ...coverage };
 }
