@@ -210,6 +210,8 @@ export type PlanWeekStatus = "upcoming" | "current" | "done" | "missed";
 
 export type PlanWeekProgress = PlanWeekSchedule & {
   status: PlanWeekStatus;
+  /** Hoy cae dentro de este tramo, sea cual sea el estado del avance. */
+  isCurrent: boolean;
   /** Temas de esta semana ya marcados como completados. */
   completedTopics: number;
   /** Temas de la semana que el plan da por hechos hoy (la semana entera si ya pasó). */
@@ -241,14 +243,17 @@ export function computeWeekProgress({
     const total = item.topics.length;
     const completedTopics = item.topics.filter((code) => covered.has(code)).length;
 
+    const isCurrent = todayDay >= start && todayDay <= end;
+    // Una semana con todos sus temas hechos está cumplida aunque el calendario
+    // no haya llegado a ella: si va por delante, se ve.
     const status: PlanWeekStatus =
-      todayDay < start
-        ? "upcoming"
+      completedTopics >= total
+        ? "done"
         : todayDay > end
-          ? completedTopics >= total
-            ? "done"
-            : "missed"
-          : "current";
+          ? "missed"
+          : isCurrent
+            ? "current"
+            : "upcoming";
 
     const expectedTopics =
       status === "upcoming"
@@ -265,6 +270,7 @@ export function computeWeekProgress({
     return {
       ...item,
       status,
+      isCurrent,
       completedTopics,
       expectedTopics,
       pendingTopics: Math.max(0, total - completedTopics),
