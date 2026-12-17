@@ -255,17 +255,19 @@ export function computeWeekProgress({
             ? "current"
             : "upcoming";
 
-    const expectedTopics =
-      status === "upcoming"
-        ? 0
-        : status === "current"
-          ? round1(
-              Math.min(
-                total,
-                Math.max(0, expectedTopicsByDate(today, schedule) - (item.firstTopicIndex - 1)),
-              ),
-            )
-          : total;
+    // Lo que el plan pide en este tramo a día de hoy, sea cual sea el estado: en
+    // la semana en curso va por días, en las pasadas es la semana entera y en las
+    // futuras todavía no pide nada.
+    const expectedTopics = isCurrent
+      ? round1(
+          Math.min(
+            total,
+            Math.max(0, expectedTopicsByDate(today, schedule) - (item.firstTopicIndex - 1)),
+          ),
+        )
+      : todayDay > end
+        ? total
+        : 0;
 
     return {
       ...item,

@@ -6,7 +6,7 @@ import { PageContainer } from "@/components/layout/PageContainer";
 import { Badge, type BadgeVariant } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { useCoveredTopics, useToday } from "@/components/progress/usePlanTrack";
+import { usePlanTrackCoverage, useToday } from "@/components/progress/usePlanTrack";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { PLAN_MILESTONES, SECOND_PASS_WEEKS } from "@/lib/studyPlan";
 import {
@@ -34,7 +34,7 @@ export function StudyPlanPageContent({ topicsWithActivity }: StudyPlanPageConten
     [locale],
   );
   const today = useToday();
-  const { covered } = useCoveredTopics(topicsWithActivity);
+  const { covered } = usePlanTrackCoverage(topicsWithActivity);
   const schedule = useMemo(() => buildFirstPassSchedule(), []);
   const weeks = useMemo(
     () => (today ? computeWeekProgress({ today, coveredTopicCodes: covered, schedule }) : null),
