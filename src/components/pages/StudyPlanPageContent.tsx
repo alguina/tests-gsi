@@ -22,19 +22,14 @@ const WEEK_BADGE: Record<PlanWeekStatus, BadgeVariant> = {
   upcoming: "neutral",
 };
 
-type StudyPlanPageContentProps = {
-  /** Temas con al menos una pregunta respondida (datos del servidor). */
-  topicsWithActivity: readonly string[];
-};
-
-export function StudyPlanPageContent({ topicsWithActivity }: StudyPlanPageContentProps) {
+export function StudyPlanPageContent() {
   const { t, locale } = useI18n();
   const numberFormat = useMemo(
     () => new Intl.NumberFormat(locale === "es" ? "es-ES" : "en-US", { maximumFractionDigits: 1 }),
     [locale],
   );
   const today = useToday();
-  const { covered } = usePlanTrackCoverage(topicsWithActivity);
+  const { covered } = usePlanTrackCoverage();
   const schedule = useMemo(() => buildFirstPassSchedule(), []);
   const weeks = useMemo(
     () => (today ? computeWeekProgress({ today, coveredTopicCodes: covered, schedule }) : null),

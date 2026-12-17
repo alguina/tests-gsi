@@ -356,7 +356,7 @@ export const en: Dictionary = {
   "planTrack.summaryOnTrack": "Within the plan margin: it expected {expected} topics by today and you have {actual}.",
   "planTrack.summaryAhead": "You are {days} days ahead: the plan expected {expected} topics by today and you have {actual}.",
   "planTrack.summaryBehind": "You are {days} days behind: the plan expected {expected} topics by today and you have {actual}.",
-  "planTrack.criteria": "Real progress: {reviewed} topics marked as completed, {practised} with tests done but not marked, and {started} started but unfinished (these do not count).",
+  "planTrack.criteria": "Reader progress: {reviewed} topics completed and {started} started but unfinished (these do not count).",
   "planTrack.help": "The dashed line is where the plan expects you today; the dot is where you actually are. Both come from the first-pass calendar, so a change to the plan moves the indicator with it.",
   "planTrack.barLabel": "Plan progress: {actual} topics done out of {total}, the plan expects {expected} by today.",
   "planTrack.compactHelp": "Dashed line: what the plan expects today. Dot: where you are. Both come from the first-pass calendar.",

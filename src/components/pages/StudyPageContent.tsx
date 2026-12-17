@@ -18,11 +18,9 @@ import { useStudyProgress } from "@/lib/useStudyProgress";
 
 type Props = {
   topics: readonly TemaOficial[];
-  /** Temas con al menos una pregunta respondida (datos del servidor). */
-  topicsWithActivity: readonly string[];
 };
 
-export function StudyPageContent({ topics, topicsWithActivity }: Props) {
+export function StudyPageContent({ topics }: Props) {
   const { t } = useI18n();
   const { profile, isHydrated } = useProfile();
   const progress = useStudyProgress(profile?.id);
@@ -48,7 +46,7 @@ export function StudyPageContent({ topics, topicsWithActivity }: Props) {
         actions={<Button href="/study/plan" variant="secondary">{t("study.openPlan")}</Button>}
       />
 
-      <StudyPlanTrackCompact topicsWithActivity={topicsWithActivity} />
+      <StudyPlanTrackCompact />
 
       <div className="mb-6 grid gap-3 sm:grid-cols-3">
         <Card variant="stat" as="div">
