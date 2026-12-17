@@ -308,9 +308,9 @@ export async function saveNoteAction(
   }
 }
 
-export async function startOfficialTopicTest(key: string, count: number, userId?: string): Promise<ActionResult<StartedTestSession>> {
+export async function startOfficialTopicTest(topics: string | string[], count: number, userId?: string): Promise<ActionResult<StartedTestSession>> {
   try {
-    const data = await startOfficialTopicTestSession(key, count, await resolveUserId(userId));
+    const data = await startOfficialTopicTestSession(topics, count, await resolveUserId(userId));
     return actionOk(data);
   } catch (error) { return toActionError(error); }
 }

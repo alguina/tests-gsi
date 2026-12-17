@@ -1,4 +1,5 @@
 import { TestPageContent } from "@/components/pages/TestPageContent";
+import { parseOfficialTopicParam } from "@/lib/officialTopicSelection";
 import { RECOMMENDED_DEFAULT_COUNT } from "@/lib/recommendations/constants";
 import {
   EXPLAINED_QUESTION_COUNTS,
@@ -10,7 +11,7 @@ type TestPageProps = {
   searchParams: Promise<{
     count?: string;
     mode?: string;
-    topic?: string;
+    topic?: string | string[];
     filter?: string;
     resume?: string;
   }>;
@@ -42,10 +43,12 @@ export default async function TestPage({ searchParams }: TestPageProps) {
     return <TestPageContent resumeSessionId={resumeSessionId} />;
   }
 
-  if (mode === "official-topic" && params.topic) {
+  if (mode === "official-topic") {
+    // `topic` admite un tema, varios por comas o el parametro repetido.
+    const topics = parseOfficialTopicParam(params.topic);
     const count = Number(params.count ?? 10);
-    if ([10, 25, 50].includes(count)) {
-      return <TestPageContent autoStart={{ mode: "official-topic", count, topic: params.topic }} />;
+    if (topics.length && [10, 25, 50].includes(count)) {
+      return <TestPageContent autoStart={{ mode: "official-topic", count, topics }} />;
     }
   }
 

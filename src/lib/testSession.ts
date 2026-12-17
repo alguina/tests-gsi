@@ -628,38 +628,109 @@ export async function startFailedQuestionsSession(
   };
 }
 
-/** Creates a topic test from the official syllabus classification. */
+function shuffleInPlace<T>(items: T[]): T[] {
+  // Fisher-Yates: random sample without duplicate imported copies.
+  for (let i = items.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [items[i], items[j]] = [items[j], items[i]];
+  }
+  return items;
+}
+
+/**
+ * Preguntas jugables (activas, con dos opciones y una correcta) de una lista de
+ * ids, en el orden recibido y como mucho `limit`.
+ *
+ * Small batches avoid REST URL and row limits, and skip inactive/empty rows.
+ */
+async function collectPlayableQuestions(
+  ids: string[],
+  limit: number,
+): Promise<TestQuestion[]> {
+  if (limit <= 0) return [];
+  const supabase = createServerSupabaseClient();
+  const collected: TestQuestion[] = [];
+
+  for (let offset = 0; offset < ids.length && collected.length < limit; offset += 30) {
+    const slice = ids.slice(offset, offset + 30);
+    const { data, error } = await supabase.from("questions").select("id")
+      .in("id", slice).eq("is_active", true);
+    if (error) throw new Error(`Failed to fetch questions: ${error.message}`);
+    const active = new Set((data ?? []).map((row) => row.id as string));
+    const batch = await fetchTestQuestionsByIds(slice.filter((id) => active.has(id)));
+    collected.push(...batch.filter((q) => q.answers.length >= 2 && q.answers.some((a) => a.isCorrect)));
+  }
+
+  return collected.slice(0, limit);
+}
+
+/**
+ * Test por uno o varios temas oficiales (confianza alta).
+ *
+ * Con varios temas el reparto es equitativo: cada tema aporta su cuota y, si
+ * uno se queda corto, el resto del test se rellena con lo que sobre de los
+ * demas. El orden final se baraja para que los temas no salgan agrupados.
+ */
 export async function startOfficialTopicTestSession(
-  key: string,
+  topicSelection: string | readonly string[],
   count: number,
   userId: string = DEFAULT_USER_ID,
 ): Promise<StartedTestSession> {
   if (![10, 25, 50].includes(count)) throw new Error("INVALID_QUESTION_COUNT");
   const { findOfficialTopic, getOfficialTopicQuestionIds } = await import("@/lib/officialTopics");
-  const topic = findOfficialTopic(key);
-  if (!topic) throw new Error("NO_TOPIC_QUESTIONS");
-  const ids = getOfficialTopicQuestionIds(key);
-  // Fisher-Yates: random sample without duplicate imported copies.
-  for (let i = ids.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [ids[i], ids[j]] = [ids[j], ids[i]];
-  }
-  const supabase = createServerSupabaseClient();
+  const keys = [...new Set(
+    (Array.isArray(topicSelection) ? topicSelection : [topicSelection])
+      .map((key) => String(key).trim())
+      .filter(Boolean),
+  )];
+  if (!keys.length) throw new Error("NO_TOPIC_QUESTIONS");
+  const topics = keys.map((key) => ({ key, tema: findOfficialTopic(key) }));
+  if (topics.some(({ tema }) => !tema)) throw new Error("NO_TOPIC_QUESTIONS");
+
+  const pools = new Map<string, string[]>(
+    keys.map((key) => [key, shuffleInPlace(getOfficialTopicQuestionIds(key))]),
+  );
+  const quota = Math.floor(count / keys.length);
+  const remainder = count % keys.length;
   const questions: TestQuestion[] = [];
-  // Small batches avoid REST URL and row limits, and skip inactive/empty rows.
-  for (let offset = 0; offset < ids.length && questions.length < count; offset += 30) {
-    const { data, error } = await supabase.from("questions").select("id")
-      .in("id", ids.slice(offset, offset + 30)).eq("is_active", true);
-    if (error) throw new Error(`Failed to fetch questions: ${error.message}`);
-    const active = new Set((data ?? []).map((row) => row.id as string));
-    const batch = await fetchTestQuestionsByIds(ids.slice(offset, offset + 30).filter((id) => active.has(id)));
-    questions.push(...batch.filter((q) => q.answers.length >= 2 && q.answers.some((a) => a.isCorrect)));
+  const picked = new Set<string>();
+
+  for (let index = 0; index < keys.length && questions.length < count; index++) {
+    const target = quota + (index < remainder ? 1 : 0);
+    if (target <= 0) continue;
+    const batch = await collectPlayableQuestions(pools.get(keys[index])!, target);
+    for (const question of batch) {
+      if (picked.has(question.id) || questions.length >= count) continue;
+      picked.add(question.id);
+      questions.push(question);
+    }
   }
-  questions.splice(count);
+
+  if (questions.length < count) {
+    const leftovers = shuffleInPlace(
+      keys.flatMap((key) => pools.get(key)!.filter((id) => !picked.has(id))),
+    );
+    const fill = await collectPlayableQuestions(leftovers, count - questions.length);
+    for (const question of fill) {
+      if (picked.has(question.id) || questions.length >= count) continue;
+      picked.add(question.id);
+      questions.push(question);
+    }
+  }
+
   if (!questions.length) throw new Error("NO_TOPIC_QUESTIONS");
+  shuffleInPlace(questions);
   const draft = createInitialDraftState(questions.map((q) => q.id));
-  draft.config = { officialTopic: key, officialTopicConfidence: "alta" };
-  const title = `BOE ${key} - ${topic.titulo} (provisional, ${questions.length})`;
+  draft.config = {
+    officialTopic: keys.length === 1 ? keys[0] : undefined,
+    officialTopics: keys,
+    officialTopicConfidence: "alta",
+  };
+  const topicSummary = keys.length === 1
+    ? `BOE ${keys[0]} - ${topics[0].tema!.titulo}`
+    : `BOE ${keys.slice(0, 3).join(", ")}${keys.length > 3 ? ` y ${keys.length - 3} temas más` : ""}`;
+  const title = `${topicSummary} (provisional, ${questions.length})`;
+  const supabase = createServerSupabaseClient();
   const { data: session, error } = await supabase.from("test_sessions").insert({
     user_id: userId, mode: TEST_MODE_OFFICIAL_TOPIC, title,
     total_questions: questions.length, correct_count: 0, wrong_count: 0,
