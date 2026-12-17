@@ -4,6 +4,7 @@ import { TEMARIO_OFICIAL } from "@/lib/officialTopics";
 import {
   buildFirstPassSchedule,
   computePlanTrack,
+  computeWeekProgress,
   expectedTopicsByDate,
   ON_TRACK_TOLERANCE_DAYS,
   parseTopicCodes,
@@ -174,6 +175,91 @@ describe("indicador on track", () => {
     });
     expect(track.status).toBe("on-track");
     expect(track.planStartDate).toBe("2026-12-08");
+  });
+});
+
+describe("avance semana a semana del calendario", () => {
+  it("marca la semana en curso y deja las siguientes como pendientes", () => {
+    const weeks = computeWeekProgress({ today: "2026-12-17", coveredTopicCodes: ["I.1"] });
+
+    expect(weeks[0].status).toBe("current");
+    expect(weeks[0].isCurrent).toBe(true);
+    expect(weeks[0].completedTopics).toBe(1);
+    expect(weeks[0].pendingTopics).toBe(2);
+    // 17 dic es el tercer día de un tramo de seis: el plan pide 1,5 de los 3 temas.
+    expect(weeks[0].expectedTopics).toBe(1.5);
+    expect(weeks[1].status).toBe("upcoming");
+    expect(weeks[1].expectedTopics).toBe(0);
+    expect(weeks.filter((week) => week.isCurrent)).toHaveLength(1);
+  });
+
+  it("semana pasada cumplida: los temas de esa semana están hechos", () => {
+    const weeks = computeWeekProgress({
+      today: "2026-12-27",
+      coveredTopicCodes: ["I.1", "I.2", "I.3"],
+    });
+
+    expect(weeks[0].status).toBe("done");
+    expect(weeks[0].isCurrent).toBe(false);
+    expect(weeks[0].completedTopics).toBe(3);
+    expect(weeks[0].expectedTopics).toBe(3);
+    expect(weeks[0].pendingTopics).toBe(0);
+    expect(weeks[1].status).toBe("current");
+  });
+
+  it("semana pasada sin cumplir: quedan temas sin hacer", () => {
+    const weeks = computeWeekProgress({
+      today: "2026-12-27",
+      coveredTopicCodes: ["I.1", "I.2"],
+    });
+
+    expect(weeks[0].status).toBe("missed");
+    expect(weeks[0].completedTopics).toBe(2);
+    expect(weeks[0].expectedTopics).toBe(3);
+    expect(weeks[0].pendingTopics).toBe(1);
+  });
+
+  it("las semanas futuras no piden nada y no cuentan temas de otros tramos", () => {
+    const weeks = computeWeekProgress({
+      today: "2026-12-17",
+      coveredTopicCodes: ["I.1", "II.1", "IX.9"],
+    });
+
+    expect(weeks[0].completedTopics).toBe(1);
+    expect(weeks[3].status).toBe("upcoming");
+    expect(weeks[3].completedTopics).toBe(1);
+    expect(weeks[3].expectedTopics).toBe(0);
+    expect(weeks.reduce((total, week) => total + week.topics.length, 0)).toBe(58);
+  });
+
+  it("si va por delante, la semana en curso sale cumplida pero sigue marcada como la de hoy", () => {
+    const weeks = computeWeekProgress({
+      today: "2026-12-17",
+      coveredTopicCodes: ["I.1", "I.2", "I.3", "I.4"],
+    });
+
+    expect(weeks[0].status).toBe("done");
+    expect(weeks[0].isCurrent).toBe(true);
+    expect(weeks[1].status).toBe("upcoming");
+    expect(weeks[1].completedTopics).toBe(1);
+  });
+
+  it("una semana futura con todos sus temas hechos cuenta como cumplida", () => {
+    const weeks = computeWeekProgress({
+      today: "2026-12-17",
+      coveredTopicCodes: ["I.1", "I.2", "I.3", "I.4", "I.5", "I.6", "I.7"],
+    });
+
+    expect(weeks[1].status).toBe("done");
+    expect(weeks[1].isCurrent).toBe(false);
+    expect(weeks.filter((week) => week.isCurrent)).toHaveLength(1);
+  });
+
+  it("con la primera vuelta terminada, todas las semanas quedan cerradas", () => {
+    const weeks = computeWeekProgress({ today: "2027-03-10", coveredTopicCodes: allCodes });
+
+    expect(weeks.every((week) => week.status === "done")).toBe(true);
+    expect(weeks.every((week) => week.pendingTopics === 0)).toBe(true);
   });
 });
 

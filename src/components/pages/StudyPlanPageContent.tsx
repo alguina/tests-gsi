@@ -40,7 +40,7 @@ export function StudyPlanPageContent({ topicsWithActivity }: StudyPlanPageConten
     () => (today ? computeWeekProgress({ today, coveredTopicCodes: covered, schedule }) : null),
     [covered, schedule, today],
   );
-  const currentWeek = weeks?.find((week) => week.status === "current") ?? null;
+  const currentWeek = weeks?.find((week) => week.isCurrent) ?? null;
 
   return (
     <PageContainer>
@@ -80,7 +80,7 @@ export function StudyPlanPageContent({ topicsWithActivity }: StudyPlanPageConten
           </div>
           {schedule.map((item) => {
             const week = weeks?.[item.index] ?? null;
-            const isCurrent = week?.status === "current";
+            const isCurrent = week?.isCurrent ?? false;
 
             return (
               <div
