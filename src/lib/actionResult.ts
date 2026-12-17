@@ -61,6 +61,22 @@ export function toActionError(error: unknown): ActionResult<never> {
       return actionFail("SUBMIT_FAILED");
     }
 
+    if (
+      message.includes("Failed to bookmark question") ||
+      message.includes("Failed to remove bookmark")
+    ) {
+      console.error("[test]", message);
+      return actionFail("BOOKMARK_SAVE_FAILED");
+    }
+
+    if (
+      message.includes("Failed to save note") ||
+      message.includes("Failed to delete note")
+    ) {
+      console.error("[test]", message);
+      return actionFail("NOTE_SAVE_FAILED");
+    }
+
     console.error("[test] unmapped error:", message);
   }
 
