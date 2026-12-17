@@ -11,8 +11,8 @@ import { Card } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { useI18n } from "@/lib/i18n/useI18n";
 import type { CoberturaBanco } from "@/lib/officialTopics";
+import type { DisponibilidadTema, ResumenBanco } from "@/lib/questionEligibility";
 
-const BAND_ORDER = ["alta", "media", "baja", "sin_asignar"] as const;
 const TEMA_BAND_ORDER = ["alta", "media", "baja"] as const;
 
 const BAND_KEY: Record<string, string> = {
@@ -24,9 +24,13 @@ const BAND_KEY: Record<string, string> = {
 
 type Props = {
   cobertura: CoberturaBanco;
+  resumen: ResumenBanco;
+  disponibilidad: Record<string, DisponibilidadTema>;
 };
 
-export function TemarioOficialPageContent({ cobertura }: Props) {
+const CUBO_VACIO: DisponibilidadTema = { estudio: 0, revision: 0, media: 0 };
+
+export function TemarioOficialPageContent({ cobertura, resumen, disponibilidad }: Props) {
   const { t } = useI18n();
   const [questionCount, setQuestionCount] = useState(10);
   const { profile } = useProfile();
@@ -43,14 +47,6 @@ export function TemarioOficialPageContent({ cobertura }: Props) {
     return () => { active = false; };
   }, [profile?.id]);
   const bloques = ["I", "II", "III", "IV"];
-  const totales = { alta: 0, media: 0, baja: 0, sin_asignar: cobertura.sinAsignar };
-  let distintas = cobertura.sinAsignar;
-  for (const c of cobertura.temas) {
-    totales.alta += c.porConfianza.alta;
-    totales.media += c.porConfianza.media;
-    totales.baja += c.porConfianza.baja;
-    distintas += c.total;
-  }
 
   return (
     <PageContainer>
@@ -68,22 +64,32 @@ export function TemarioOficialPageContent({ cobertura }: Props) {
 
       <section className="mb-6">
         <h2 className="mb-2 text-base font-medium tracking-tight text-text-primary">
-          {t("officialSyllabus.bank.title")}
+          {t("officialSyllabus.filter.title")}
         </h2>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {BAND_ORDER.map((banda) => (
-            <Card key={banda} variant="stat" as="div">
+          {(
+            [
+              ["estudio", resumen.estudio],
+              ["media", resumen.media],
+              ["revision", resumen.revision],
+              ["fuera", resumen.fuera],
+            ] as const
+          ).map(([cubo, count]) => (
+            <Card key={cubo} variant="stat" as="div">
               <p className="text-xs uppercase tracking-wide text-text-muted">
-                {t(BAND_KEY[banda])}
+                {t(`officialSyllabus.filter.${cubo}`)}
               </p>
               <p className="mt-1 text-xl font-semibold text-text-primary">
-                {totales[banda]}
+                {count}
               </p>
             </Card>
           ))}
         </div>
         <p className="mt-2 text-xs text-text-muted">
-          {t("officialSyllabus.bank.distinct", { count: distintas })}
+          {t("officialSyllabus.filter.help", { total: resumen.total })}
+        </p>
+        <p className="mt-1 text-xs text-text-muted">
+          {t("officialSyllabus.bank.distinct", { count: resumen.total })}
         </p>
         <p className="mt-1 text-xs text-text-muted">
           {t("officialSyllabus.bank.idCoverage")}
@@ -129,6 +135,12 @@ export function TemarioOficialPageContent({ cobertura }: Props) {
                       (banda) =>
                         `${t(BAND_KEY[banda])}: ${c.porConfianza[banda]}`,
                     ).join(" · ")}
+                  </p>
+                  <p className="mt-1 text-xs text-text-secondary">
+                    {t("officialSyllabus.filter.tema", {
+                      ...(disponibilidad[`${c.tema.bloque}.${c.tema.tema}`] ??
+                        CUBO_VACIO),
+                    })}
                   </p>
                   {currentPractice?.data && (() => {
                     const stats = currentPractice.data.topics[`${c.tema.bloque}.${c.tema.tema}`];

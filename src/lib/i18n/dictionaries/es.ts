@@ -1,6 +1,14 @@
 import type { Dictionary } from "@/lib/i18n/types";
 
 export const es: Dictionary = {
+  "officialSyllabus.filter.title": "Qué preguntas entran en los tests",
+  "officialSyllabus.filter.estudio": "En tests · confianza alta",
+  "officialSyllabus.filter.media": "Aparte · confianza media",
+  "officialSyllabus.filter.revision": "Lista de revisión · confianza baja",
+  "officialSyllabus.filter.fuera": "Fuera · sin tema",
+  "officialSyllabus.filter.help": "De las {total} preguntas distintas del banco, los tests, el entrenamiento y los simulacros solo sirven las de confianza alta asignadas a un tema del programa A2. Las de confianza baja quedan en la lista de revisión y las de confianza media aparte, sin servirse. Las que no tienen tema no se sirven nunca.",
+  "officialSyllabus.filter.tema": "En tests: {estudio} · Lista de revisión: {revision} · Aparte (media): {media}",
+
   "officialSyllabus.startTest": "Hacer test · hasta {count} de confianza alta",
   "officialSyllabus.testTopic": "Tema BOE {topic} · clasificación provisional",
   "officialSyllabus.testWarning": "Solo preguntas con asignación automática de confianza alta, aún sin revisión humana. Puede haber errores de tema. Se excluyen media, baja y sin asignar.",

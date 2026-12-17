@@ -1,6 +1,14 @@
 import type { Dictionary } from "@/lib/i18n/types";
 
 export const en: Dictionary = {
+  "officialSyllabus.filter.title": "Which questions the tests serve",
+  "officialSyllabus.filter.estudio": "In tests · high confidence",
+  "officialSyllabus.filter.media": "Set aside · medium confidence",
+  "officialSyllabus.filter.revision": "Review list · low confidence",
+  "officialSyllabus.filter.fuera": "Out · no topic",
+  "officialSyllabus.filter.help": "Of the {total} distinct questions in the bank, tests, training and exam simulations only serve those with high confidence assigned to an A2 programme topic. Low-confidence questions stay in the review list and medium-confidence ones are set aside, not served. Questions with no topic are never served.",
+  "officialSyllabus.filter.tema": "In tests: {estudio} · Review list: {revision} · Set aside (medium): {media}",
+
   "officialSyllabus.startTest": "Take test · up to {count} high-confidence questions",
   "officialSyllabus.testTopic": "BOE topic {topic} · provisional classification",
   "officialSyllabus.testWarning": "Only high-confidence automatic assignments, not yet reviewed by a person. Topic assignments may be wrong. Medium, low and unassigned questions are excluded.",
