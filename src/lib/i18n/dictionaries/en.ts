@@ -11,10 +11,11 @@ export const en: Dictionary = {
 
   "officialSyllabus.startTest": "Take test · up to {count} high-confidence questions",
   "officialSyllabus.testTopic": "BOE topic {topic} · provisional classification",
+  "officialSyllabus.testTopics": "BOE topics {topics} · provisional classification",
   "officialSyllabus.testWarning": "Only high-confidence automatic assignments, not yet reviewed by a person. Topic assignments may be wrong. Medium, low and unassigned questions are excluded.",
 
   "officialSyllabus.testTitle": "Official topic test",
-  "officialSyllabus.testDescription": "Practice questions from the selected topic. Results are saved to the active profile and excluded from general training metrics.",
+  "officialSyllabus.testDescription": "Practice questions from the selected topics. Results are saved to the active profile and excluded from general training metrics.",
 
   "officialSyllabus.legacyTestWarning": "Automatic assignments not yet reviewed by a person. Topic assignments may be wrong.",
 
@@ -161,7 +162,7 @@ export const en: Dictionary = {
     "No explanations loaded yet. Run the migration and seed in Supabase.",
   "training.byTopicTitle": "Train by topic",
   "training.byTopicDescription":
-    "Choose one of the 58 official syllabus topics. These tests are tracked separately and do not alter your general training statistics.",
+    "Choose one or more of the 58 official syllabus topics. If you tick several, the test mixes questions from all of them. These tests are tracked separately and do not alter your general training statistics.",
   "training.simulationTitle": "Exam simulation",
   "training.simulationDescription":
     "Take a test under conditions closer to the real exam.",
@@ -169,7 +170,12 @@ export const en: Dictionary = {
   "training.startRecommended": "Start recommended",
   "training.startMistakes": "Review mistakes",
   "training.startExplained": "Start with explanations",
-  "training.startByTopic": "Train topic",
+  "training.startByTopic": "Start topic test",
+  "training.topicsLabel": "Syllabus topics",
+  "training.topicsSelected": "Topics selected: {count} of 58",
+  "training.clearTopics": "Clear selection",
+  "training.byTopicMultiHelp":
+    "Tick the topics you want. The test spreads the questions across all of them; if one topic runs short, the others fill in. High confidence only.",
   "training.startSimulation": "Start simulation",
 
   "trainSection.eyebrow": "Training",

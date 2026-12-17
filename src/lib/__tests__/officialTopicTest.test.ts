@@ -58,4 +58,38 @@ describe("startOfficialTopicTestSession", () => {
     await expect(startOfficialTopicTestSession("I.1", 10)).rejects.toThrow("NO_TOPIC_QUESTIONS");
     expect(state.inserted).toBeNull();
   });
+  it("accepts a single topic inside a list and keeps the legacy config field", async () => {
+    const test = await startOfficialTopicTestSession(["I.1"], 10, "test-profile");
+    expect(test.questions).toHaveLength(10);
+    expect(test.draft?.config?.officialTopic).toBe("I.1");
+    expect(test.draft?.config?.officialTopics).toEqual(["I.1"]);
+  });
+  it("mixes questions from every selected topic, spread evenly", async () => {
+    const test = await startOfficialTopicTestSession(["I.1", "I.2"], 10, "test-profile");
+    const ids = test.questions.map((q) => q.id);
+    expect(ids).toHaveLength(10);
+    expect(new Set(ids).size).toBe(10);
+    const pool = new Set([...getOfficialTopicQuestionIds("I.1"), ...getOfficialTopicQuestionIds("I.2")]);
+    expect(ids.every((id) => pool.has(id))).toBe(true);
+    expect(ids.every((id) => getOfficialTopic(id)?.confianza === "alta")).toBe(true);
+    const perTopic = ids.map((id) => `${getOfficialTopic(id)!.bloque}.${getOfficialTopic(id)!.tema}`);
+    expect(perTopic.filter((key) => key === "I.1")).toHaveLength(5);
+    expect(perTopic.filter((key) => key === "I.2")).toHaveLength(5);
+    expect(test.draft?.config?.officialTopics).toEqual(["I.1", "I.2"]);
+    expect(test.draft?.config?.officialTopic).toBeUndefined();
+    expect(state.inserted?.total_questions).toBe(10);
+  });
+  it("fills from the other topics when one has fewer questions than its share", async () => {
+    const test = await startOfficialTopicTestSession(["I.1", "III.8"], 10, "test-profile");
+    const ids = test.questions.map((q) => q.id);
+    expect(ids).toHaveLength(10);
+    const fromShortTopic = ids.filter((id) => `${getOfficialTopic(id)!.bloque}.${getOfficialTopic(id)!.tema}` === "III.8");
+    expect(fromShortTopic.length).toBeLessThanOrEqual(2);
+    expect(ids.length - fromShortTopic.length).toBeGreaterThanOrEqual(8);
+  });
+  it("rejects an empty selection or an unknown topic inside the list", async () => {
+    await expect(startOfficialTopicTestSession([], 10)).rejects.toThrow("NO_TOPIC_QUESTIONS");
+    await expect(startOfficialTopicTestSession(["I.1", "sin_asignar"], 10)).rejects.toThrow("NO_TOPIC_QUESTIONS");
+    expect(state.inserted).toBeNull();
+  });
 });

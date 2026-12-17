@@ -8,10 +8,11 @@ import { useProfile } from "@/components/profile/ProfileProvider";
 import { QuestionCountSelector } from "@/components/training/QuestionCountSelector";
 import { TrainingModePanel } from "@/components/training/TrainingModePanel";
 import { Button } from "@/components/ui/Button";
-import { Select } from "@/components/ui/Select";
+import { Checkbox } from "@/components/ui/Checkbox";
 import { TabPanel, Tabs } from "@/components/ui/Tabs";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { useI18n } from "@/lib/i18n/useI18n";
+import { buildOfficialTopicTestHref } from "@/lib/officialTopicSelection";
 import { formatRecommendationReason } from "@/lib/recommendations/formatReasons";
 import { RECOMMENDED_DEFAULT_COUNT } from "@/lib/recommendations/constants";
 import type { StudyRecommendation } from "@/lib/recommendations/types";
@@ -82,9 +83,10 @@ export function TrainPageContent({
   const [examTimeMinutes, setExamTimeMinutes] = useState(
     EXAM_DEFAULT_TIME_LIMIT_SECONDS / 60,
   );
-  const [selectedTopic, setSelectedTopic] = useState<string>(
-    topics.find((topic) => topic.totalQuestions > 0)?.topic ?? "",
-  );
+  const [selectedTopics, setSelectedTopics] = useState<string[]>(() => {
+    const firstWithQuestions = topics.find((topic) => topic.totalQuestions > 0)?.topic;
+    return firstWithQuestions ? [firstWithQuestions] : [];
+  });
   const [selectedTopicCount, setSelectedTopicCount] = useState<number>(10);
   const [hasRecommendationDataState, setHasRecommendationDataState] =
     useState(false);
@@ -142,12 +144,18 @@ export function TrainPageContent({
   }
 
   function handleStartTopicTest() {
-    if (!selectedTopic) {
+    if (!selectedTopics.length) {
       return;
     }
 
-    router.push(
-      `/test?mode=official-topic&topic=${encodeURIComponent(selectedTopic)}&count=${selectedTopicCount}`,
+    router.push(buildOfficialTopicTestHref(selectedTopics, selectedTopicCount));
+  }
+
+  function toggleTopic(topic: string) {
+    setSelectedTopics((current) =>
+      current.includes(topic)
+        ? current.filter((key) => key !== topic)
+        : [...current, topic],
     );
   }
 
@@ -329,28 +337,63 @@ export function TrainPageContent({
           controls={
             topics.length > 0 ? (
               <>
-                <p className="text-sm font-medium text-text-primary">
-                  {t("test.topicLabel")}
-                </p>
-                <Select
-                  className="mt-3 w-full"
-                  value={selectedTopic}
-                  onChange={(event) => setSelectedTopic(event.target.value)}
-                >
-                  {["I", "II", "III", "IV"].map((block) => (
-                    <optgroup key={block} label={t("officialSyllabus.block", { bloque: block })}>
-                      {topics.filter((topic) => topic.topic.startsWith(`${block}.`)).map((topic) => (
-                        <option
-                          key={topic.topic}
-                          value={topic.topic}
-                          disabled={topic.totalQuestions === 0}
-                        >
-                          {topic.displayLabel}{topic.totalQuestions === 0 ? ` · ${t("officialSyllabus.noHighQuestions")}` : ""}
-                        </option>
-                      ))}
-                    </optgroup>
-                  ))}
-                </Select>
+                <fieldset>
+                  <legend className="text-sm font-medium text-text-primary">
+                    {t("training.topicsLabel")}
+                  </legend>
+                  <div className="mt-3 max-h-72 space-y-4 overflow-y-auto rounded-md border border-border p-3">
+                    {["I", "II", "III", "IV"].map((block) => {
+                      const blockTopics = topics.filter((topic) =>
+                        topic.topic.startsWith(`${block}.`),
+                      );
+
+                      if (!blockTopics.length) {
+                        return null;
+                      }
+
+                      return (
+                        <div key={block}>
+                          <p className="text-xs font-medium uppercase tracking-[0.1em] text-text-muted">
+                            {t("officialSyllabus.block", { bloque: block })}
+                          </p>
+                          <div className="mt-2 space-y-1.5">
+                            {blockTopics.map((topic) => (
+                              <Checkbox
+                                key={topic.topic}
+                                name={`topic-${topic.topic}`}
+                                className="flex w-full items-start"
+                                checked={selectedTopics.includes(topic.topic)}
+                                disabled={topic.totalQuestions === 0}
+                                onChange={() => toggleTopic(topic.topic)}
+                                label={`${topic.displayLabel}${
+                                  topic.totalQuestions === 0
+                                    ? ` · ${t("officialSyllabus.noHighQuestions")}`
+                                    : ""
+                                }`}
+                              />
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                    <p className="text-xs text-text-secondary">
+                      {t("training.topicsSelected", { count: selectedTopics.length })}
+                    </p>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => setSelectedTopics([])}
+                      disabled={selectedTopics.length === 0}
+                    >
+                      {t("training.clearTopics")}
+                    </Button>
+                  </div>
+                  <p className="mt-2 text-xs text-text-secondary">
+                    {t("training.byTopicMultiHelp")}
+                  </p>
+                </fieldset>
                 <QuestionCountSelector
                   label={t("test.numberOfQuestions")}
                   options={OFFICIAL_TOPIC_QUESTION_COUNTS}
@@ -362,7 +405,7 @@ export function TrainPageContent({
           }
           action={
             topics.length > 0 ? (
-              <Button onClick={handleStartTopicTest} disabled={!selectedTopic}>
+              <Button onClick={handleStartTopicTest} disabled={selectedTopics.length === 0}>
                 {t("training.startByTopic")}
               </Button>
             ) : undefined

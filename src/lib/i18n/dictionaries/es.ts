@@ -11,10 +11,11 @@ export const es: Dictionary = {
 
   "officialSyllabus.startTest": "Hacer test · hasta {count} de confianza alta",
   "officialSyllabus.testTopic": "Tema BOE {topic} · clasificación provisional",
+  "officialSyllabus.testTopics": "Temas BOE {topics} · clasificación provisional",
   "officialSyllabus.testWarning": "Solo preguntas con asignación automática de confianza alta, aún sin revisión humana. Puede haber errores de tema. Se excluyen media, baja y sin asignar.",
 
   "officialSyllabus.testTitle": "Test por tema oficial",
-  "officialSyllabus.testDescription": "Practica preguntas del tema seleccionado. El resultado se guarda en el perfil activo y no cuenta en las métricas generales de entrenamiento.",
+  "officialSyllabus.testDescription": "Practica preguntas de los temas elegidos. El resultado se guarda en el perfil activo y no cuenta en las métricas generales de entrenamiento.",
 
   "officialSyllabus.legacyTestWarning": "Asignación automática aún sin revisión humana. Puede haber errores de tema.",
 
@@ -161,7 +162,7 @@ export const es: Dictionary = {
     "Aún no hay explicaciones cargadas. Ejecuta la migración y el seed en Supabase.",
   "training.byTopicTitle": "Entrenar por tema",
   "training.byTopicDescription":
-    "Elige uno de los 58 temas oficiales del temario. Estos tests se guardan en una métrica separada y no alteran tus estadísticas generales.",
+    "Elige uno o varios de los 58 temas oficiales del temario. Si marcas varios, el test mezcla preguntas de todos. Estos tests se guardan en una métrica separada y no alteran tus estadísticas generales.",
   "training.simulationTitle": "Simulación de examen",
   "training.simulationDescription":
     "Haz un test en condiciones más parecidas al examen.",
@@ -169,7 +170,12 @@ export const es: Dictionary = {
   "training.startRecommended": "Empezar recomendado",
   "training.startMistakes": "Repasar fallos",
   "training.startExplained": "Empezar con explicación",
-  "training.startByTopic": "Entrenar tema",
+  "training.startByTopic": "Empezar test de temas",
+  "training.topicsLabel": "Temas del temario",
+  "training.topicsSelected": "Temas elegidos: {count} de 58",
+  "training.clearTopics": "Vaciar selección",
+  "training.byTopicMultiHelp":
+    "Marca los temas que quieras. El test reparte las preguntas entre todos; si un tema se queda corto, se completa con los demás. Solo confianza alta.",
   "training.startSimulation": "Iniciar simulación",
 
   "trainSection.eyebrow": "Entrenamiento",
