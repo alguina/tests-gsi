@@ -30,7 +30,7 @@ export type PlanTrackState = PlanTrackCoverage & {
  * Temas que cuentan como avance, con el criterio único de `planTrackCoverage`:
  * los completados en el lector. Las preguntas respondidas no suman temas.
  */
-export function usePlanTrackCoverage(topicsWithActivity: readonly string[]): PlanTrackCoverage {
+export function usePlanTrackCoverage(): PlanTrackCoverage {
   const { profile } = useProfile();
   const progress = useStudyProgress(profile?.id);
 
@@ -48,9 +48,8 @@ export function usePlanTrackCoverage(topicsWithActivity: readonly string[]): Pla
       buildPlanTrackCoverage({
         reviewedTopicCodes: reviewed,
         startedTopicCodes: started,
-        topicsWithActivity,
       }),
-    [reviewed, started, topicsWithActivity],
+    [reviewed, started],
   );
 }
 
@@ -58,9 +57,9 @@ export function usePlanTrackCoverage(topicsWithActivity: readonly string[]): Pla
  * Estado del indicador "on track". Todo sale de `computePlanTrack`, que a su vez
  * lee `FIRST_PASS_WEEKS`: si cambia el plan, cambia el indicador.
  */
-export function usePlanTrack(topicsWithActivity: readonly string[] = []): PlanTrackState | null {
+export function usePlanTrack(): PlanTrackState | null {
   const today = useToday();
-  const coverage = usePlanTrackCoverage(topicsWithActivity);
+  const coverage = usePlanTrackCoverage();
 
   const track = useMemo(
     () => (today ? computePlanTrack({ today, coveredTopicCodes: coverage.covered }) : null),

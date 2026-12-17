@@ -356,7 +356,7 @@ export const es: Dictionary = {
   "planTrack.summaryOnTrack": "Vas dentro del margen del plan: pedía {expected} temas a día de hoy y llevas {actual}.",
   "planTrack.summaryAhead": "Vas {days} días por delante: el plan pedía {expected} temas a día de hoy y llevas {actual}.",
   "planTrack.summaryBehind": "Vas {days} días por detrás: el plan pedía {expected} temas a día de hoy y llevas {actual}.",
-  "planTrack.criteria": "Progreso real: {reviewed} temas marcados como completados, {practised} con tests hechos sin marcar y {started} empezados sin terminar (estos no cuentan).",
+  "planTrack.criteria": "Progreso del lector: {reviewed} temas completados y {started} empezados sin terminar (no cuentan).",
   "planTrack.help": "La línea discontinua es lo que el plan pide hoy según la fecha; el punto es donde vas de verdad. Todo sale del calendario de la primera vuelta, así que si cambias el plan el indicador te sigue.",
   "planTrack.barLabel": "Avance del plan: {actual} temas hechos de {total}, el plan pide {expected} a día de hoy.",
   "planTrack.compactHelp": "Línea discontinua: lo que el plan pide hoy. Punto: donde vas. Todo sale del calendario de la primera vuelta.",

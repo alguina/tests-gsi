@@ -8,22 +8,17 @@ import { PlanTrackBar } from "@/components/progress/PlanTrackBar";
 import { STATUS_BADGE, planTrackDifference, planTrackSummary } from "@/components/progress/planTrackText";
 import { usePlanTrack } from "@/components/progress/usePlanTrack";
 
-type StudyPlanTrackCardProps = {
-  /** Temas con al menos una pregunta respondida (datos del servidor). */
-  topicsWithActivity: readonly string[];
-};
-
-export function StudyPlanTrackCard({ topicsWithActivity }: StudyPlanTrackCardProps) {
+export function StudyPlanTrackCard() {
   const { t, locale } = useI18n();
   const numberFormat = useMemo(
     () => new Intl.NumberFormat(locale === "es" ? "es-ES" : "en-US", { maximumFractionDigits: 1 }),
     [locale],
   );
-  const state = usePlanTrack(topicsWithActivity);
+  const state = usePlanTrack();
 
   if (!state) return null;
 
-  const { track, reviewed, started, practisedOnly } = state;
+  const { track, reviewed, started } = state;
   const difference = planTrackDifference(track, t);
   const summary = planTrackSummary(track, t, numberFormat, locale);
 
@@ -83,7 +78,6 @@ export function StudyPlanTrackCard({ topicsWithActivity }: StudyPlanTrackCardPro
       <p className="mt-4 border-t border-border-subtle pt-3 text-xs leading-5 text-text-muted">
         {t("planTrack.criteria", {
           reviewed: reviewed.length,
-          practised: practisedOnly.length,
           started: started.length,
         })}
       </p>

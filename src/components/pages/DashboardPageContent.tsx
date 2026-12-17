@@ -118,10 +118,6 @@ export function DashboardPageContent({ metrics }: DashboardPageContentProps) {
   const weakestTopics = [...rankedTopics]
     .sort((left, right) => (left.accuracy ?? 0) - (right.accuracy ?? 0))
     .slice(0, 5);
-  const topicsWithActivity = metrics.topicPerformance
-    .filter((topic) => topic.totalAttempts > 0)
-    .map((topic) => topic.topic);
-
   return (
     <PageContainer>
       <PageHeader
@@ -130,7 +126,7 @@ export function DashboardPageContent({ metrics }: DashboardPageContentProps) {
         description={t("dashboard.description")}
       />
 
-      <StudyPlanTrackCard topicsWithActivity={topicsWithActivity} />
+      <StudyPlanTrackCard />
 
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
