@@ -29,10 +29,13 @@ El [anexo IX, apartado 4 del BOE-A-2026-24839](https://www.boe.es/buscar/doc.php
 | [III.3](III/III3.md) | 28 y 3 páginas | Requisitos, entrevistas, derivación de un sistema heredado, modelos, prototipos y especificación. Preparatic 088, 090, 091, 094 y 095. Pregunta 50 del proyecto sobre verificabilidad. Comparación de la edición publicada de 29148 con el borrador de revisión. Caso de guardado y presentación con reglas ficticias. |
 | [III.4](III/III4.md) | 36 y 4 páginas | Modelado, diseño lógico y físico, normalización, aislamiento y resolución de conflictos. Preparatic 063, 064 y 089. GSI-L 2022, preguntas 45–47. En Boyce-Codd se comprueba superclave en toda dependencia no trivial. Se distinguen los mínimos de aislamiento de SQL y las garantías concretas de PostgreSQL y SQLite. [Práctica de tutorías y matrículas](III/III4.py). |
 | [III.5](III/III5.md) | 24 y 3 páginas | Tipos abstractos, ficheros, diseño, búsqueda y ordenación. Se contrastaron la abstracción del resumen 093 de Preparatic, los apuntes previos y la pregunta 28 del bloque III de la [copia del cuestionario 13/GSI-L](https://es.scribd.com/document/840121325/B-ejer-1-libre-AGE-2013) sobre el peor caso de quicksort. |
+| [III.6](III/III6.md) | 26 y 3 páginas | Construcción, generación de código, integración y despliegue, manuales y formación. Preparatic 095, 097 y 102. GSI-L 2022, preguntas 50 y 52. Preguntas 32 y 57 del proyecto. La arquitectura publicada de Argo CD distingue servidor, repositorios y controlador. |
+| [III.7](III/III7.md) | 26 y 3 páginas | Planificación, técnicas, datos, hardware, procedimientos y cierre. Preparatic 096, temario básico ISTQB 4.0.1 y familia 29119. Pregunta 68 del proyecto y GSI-L 2022, pregunta 53. [Práctica de particiones, fronteras, combinaciones y conciliación](III/III7.py). |
+| [III.8](III/III8.md) | 24 y 3 páginas | Sustitución, recepción, instalación, migración, revisión y mantenimiento. Preparatic 095, 101 y 102. GSI-L 2022, preguntas 53 y 54. Procesos IAS y MSI de Métrica 3, alcance de los tipos de mantenimiento y distinción del aditivo en 14764 de 2022. |
 
 El bloque II reúne los 17 temas en los tomos de [estudio](../../public/study/GSI_A2_Bloque_II_Estudio.pdf) de 466 páginas y [repaso](../../public/study/GSI_A2_Bloque_II_Repaso.pdf) de 58. Los dos tienen índice interno, marcadores de tema y retorno al índice desde cada página de contenido.
 
-Los capítulos incluyen casos propios resueltos, cuatro preguntas con explicación y enlaces a las fuentes técnicas. La versión de repaso está escrita aparte. El resto de los PDF anteriores sigue accesible. Quedan por revisar III.6–III.15 y IV.1–IV.16. Se compila cada tomo cuando se dispone de todos los capítulos del bloque.
+Los capítulos incluyen casos propios resueltos, cuatro preguntas con explicación y enlaces a las fuentes técnicas. La versión de repaso está escrita aparte. El resto de los PDF anteriores sigue accesible. Quedan por revisar III.9–III.15 y IV.1–IV.16. Se compila cada tomo cuando se dispone de todos los capítulos del bloque.
 
 ## Regeneración y pruebas
 
@@ -53,7 +56,7 @@ Con el servidor en marcha, ejecuta en otra terminal las comprobaciones de PDF.js
 ```sh
 node scripts/check-study-pdfs.mjs http://127.0.0.1:3000 I
 node scripts/check-study-pdfs.mjs http://127.0.0.1:3000 II
-node scripts/check-study-pdfs.mjs http://127.0.0.1:3000 III 1 2 3 4 5
+node scripts/check-study-pdfs.mjs http://127.0.0.1:3000 III 1 2 3 4 5 6 7 8
 ```
 
 La práctica de II.5 usa exclusivamente datos de ejemplo. Desde la raíz del repositorio se puede ejecutar con SQLite 3.39 o posterior en una base temporal en memoria.
@@ -72,6 +75,12 @@ La práctica de III.4 necesita Python 3.11 o posterior con SQLite y un directori
 
 ```sh
 python3 docs/temario/III/III4.py
+```
+
+La práctica de III.7 usa solo la biblioteca estándar de Python 3.9 o posterior y datos inventados. Comprueba que los casos de frontera descubren el defecto introducido a propósito, recorre las reglas de admisión, mide la cobertura por parejas y detecta la pérdida y duplicación de expedientes que conservan los totales.
+
+```sh
+python3 docs/temario/III/III7.py
 ```
 
 ## Preguntas y progreso
