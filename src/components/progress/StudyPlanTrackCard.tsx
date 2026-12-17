@@ -37,6 +37,10 @@ function formatDay(isoDate: string, locale: string): string {
 
 export function StudyPlanTrackCard({ topicsWithActivity }: StudyPlanTrackCardProps) {
   const { t, locale } = useI18n();
+  const numberFormat = useMemo(
+    () => new Intl.NumberFormat(locale === "es" ? "es-ES" : "en-US", { maximumFractionDigits: 1 }),
+    [locale],
+  );
   const { profile } = useProfile();
   const progress = useStudyProgress(profile?.id);
   // La fecha se resuelve en el navegador: el servidor devuelve null y así no
@@ -76,7 +80,7 @@ export function StudyPlanTrackCard({ topicsWithActivity }: StudyPlanTrackCardPro
   const difference =
     track.status === "completed"
       ? t("planTrack.finished")
-      : behindDays === 0
+      : track.status === "on-track"
         ? t("planTrack.sameDay")
         : behindDays > 0
           ? t("planTrack.daysBehind", { count: behindDays })
@@ -94,18 +98,18 @@ export function StudyPlanTrackCard({ topicsWithActivity }: StudyPlanTrackCardPro
       case "behind":
         return t("planTrack.summaryBehind", {
           days: behindDays,
-          expected: track.expectedTopics,
+          expected: numberFormat.format(track.expectedTopics),
           actual: track.actualTopics,
         });
       case "ahead":
         return t("planTrack.summaryAhead", {
           days: Math.abs(behindDays),
-          expected: track.expectedTopics,
+          expected: numberFormat.format(track.expectedTopics),
           actual: track.actualTopics,
         });
       default:
         return t("planTrack.summaryOnTrack", {
-          expected: track.expectedTopics,
+          expected: numberFormat.format(track.expectedTopics),
           actual: track.actualTopics,
         });
     }
@@ -155,7 +159,7 @@ export function StudyPlanTrackCard({ topicsWithActivity }: StudyPlanTrackCardPro
             <span className="min-w-0 text-xs leading-5 text-text-secondary">
               {t("planTrack.actual")}
               <span className="block text-sm font-semibold text-text-primary">
-                {t("planTrack.topicsValue", { count: track.actualTopics, total: track.totalTopics })}
+                {t("planTrack.topicsValue", { count: numberFormat.format(track.actualTopics), total: track.totalTopics })}
               </span>
             </span>
           </li>
@@ -164,7 +168,7 @@ export function StudyPlanTrackCard({ topicsWithActivity }: StudyPlanTrackCardPro
             <span className="min-w-0 text-xs leading-5 text-text-secondary">
               {t("planTrack.expected")}
               <span className="block text-sm font-semibold text-text-primary">
-                {t("planTrack.topicsValue", { count: track.expectedTopics, total: track.totalTopics })}
+                {t("planTrack.topicsValue", { count: numberFormat.format(track.expectedTopics), total: track.totalTopics })}
               </span>
             </span>
           </li>

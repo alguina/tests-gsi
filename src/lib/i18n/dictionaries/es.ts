@@ -341,7 +341,7 @@ export const es: Dictionary = {
   "planTrack.finished": "Primera vuelta terminada",
   "planTrack.summaryCompleted": "Primera vuelta terminada: los {total} temas del plan están cubiertos.",
   "planTrack.summaryBeforeStart": "El plan de la primera vuelta empieza el {date}. Llevas {actual} temas.",
-  "planTrack.summaryOnTrack": "Vas donde toca: el plan pedía {expected} temas a día de hoy y llevas {actual}.",
+  "planTrack.summaryOnTrack": "Vas dentro del margen del plan: pedía {expected} temas a día de hoy y llevas {actual}.",
   "planTrack.summaryAhead": "Vas {days} días por delante: el plan pedía {expected} temas a día de hoy y llevas {actual}.",
   "planTrack.summaryBehind": "Vas {days} días por detrás: el plan pedía {expected} temas a día de hoy y llevas {actual}.",
   "planTrack.criteria": "Progreso real: {reviewed} temas marcados como completados, {practised} con tests hechos sin marcar y {started} empezados sin terminar (estos no cuentan).",
