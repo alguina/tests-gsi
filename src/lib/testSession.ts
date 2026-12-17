@@ -11,6 +11,7 @@ import {
 import { logServerEvent } from "@/lib/server/logger";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { getReliableOfficialTopic } from "@/lib/officialTopics";
+import { esPreguntaDeEstudio } from "@/lib/questionEligibility";
 
 export const TEST_QUESTION_COUNTS = [10, 25, 50, 100] as const;
 export const FAILED_QUESTION_COUNTS = [10, 25, "all"] as const;
@@ -192,18 +193,29 @@ async function persistSessionQuestions(
   }
 }
 
-export async function countEligibleQuestions(): Promise<number> {
+/** Muestra aleatoria maxima que se pide a la base para filtrar por el banco de estudio. */
+const STUDY_SAMPLE_MAX = 1000;
+/** El banco servible es ~24% del total, asi que se pide varias veces el tamano del test. */
+const STUDY_SAMPLE_FACTOR = 6;
+
+function studySampleSize(limit: number): number {
+  return Math.min(STUDY_SAMPLE_MAX, Math.max(limit * STUDY_SAMPLE_FACTOR, 60));
+}
+
+async function fetchRandomQuestionSample(
+  limit: number,
+): Promise<DbQuestionRow[]> {
   const supabase = createServerSupabaseClient();
 
   const { data, error } = await supabase.rpc("get_random_questions", {
-    question_limit: 1000,
+    question_limit: limit,
   });
 
   if (error) {
-    throw new Error(`Failed to count questions: ${error.message}`);
+    throw new Error(`Failed to fetch questions: ${error.message}`);
   }
 
-  return data?.length ?? 0;
+  return (data ?? []) as DbQuestionRow[];
 }
 
 export async function startRandomTestSession(
@@ -545,7 +557,12 @@ export async function selectFailedQuestionIds(
   }
 
   return [...stats.entries()]
-    .filter(([, value]) => value.failCount > 0 && !value.latestIsCorrect)
+    .filter(
+      ([questionId, value]) =>
+        value.failCount > 0 &&
+        !value.latestIsCorrect &&
+        esPreguntaDeEstudio(questionId),
+    )
     .sort((left, right) => {
       if (right[1].failCount !== left[1].failCount) {
         return right[1].failCount - left[1].failCount;
@@ -797,36 +814,36 @@ export async function fetchRandomTestQuestions(
     throw new Error("INVALID_QUESTION_COUNT");
   }
 
-  const availableCount = await countEligibleQuestions();
-
-  if (availableCount === 0) {
-    throw new Error("NO_QUESTIONS_AVAILABLE");
-  }
-
-  if (availableCount < limit) {
-    throw new Error(`INSUFFICIENT_QUESTIONS:${availableCount}`);
-  }
-
   const supabase = createServerSupabaseClient();
 
-  const { data: eligibleQuestions, error: questionsError } = await supabase.rpc(
-    "get_random_questions",
-    { question_limit: limit },
-  );
+  // Solo se sirven preguntas del programa A2 con confianza alta: se pide una
+  // muestra mayor y se filtra antes de montar el test.
+  const elegibles = (
+    await fetchRandomQuestionSample(studySampleSize(limit))
+  ).filter((question) => esPreguntaDeEstudio(question.id));
 
-  if (questionsError) {
-    throw new Error(`Failed to fetch questions: ${questionsError.message}`);
+  if (elegibles.length < limit) {
+    const refuerzo = await fetchRandomQuestionSample(STUDY_SAMPLE_MAX);
+    const vistos = new Set(elegibles.map((question) => question.id));
+
+    for (const question of refuerzo) {
+      if (vistos.has(question.id) || !esPreguntaDeEstudio(question.id)) {
+        continue;
+      }
+      elegibles.push(question);
+      vistos.add(question.id);
+    }
   }
 
-  const questionRows = (eligibleQuestions ?? []) as DbQuestionRow[];
-
-  if (!questionRows.length) {
+  if (!elegibles.length) {
     throw new Error("NO_QUESTIONS_AVAILABLE");
   }
 
-  if (questionRows.length < limit) {
-    throw new Error(`INSUFFICIENT_QUESTIONS:${questionRows.length}`);
+  if (elegibles.length < limit) {
+    throw new Error(`INSUFFICIENT_QUESTIONS:${elegibles.length}`);
   }
+
+  const questionRows = elegibles.slice(0, limit);
 
   const questionIds = questionRows.map((question) => question.id);
 

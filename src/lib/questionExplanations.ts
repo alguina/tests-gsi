@@ -1,4 +1,5 @@
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { esPreguntaDeEstudio } from "@/lib/questionEligibility";
 
 export type ExplanationSource = {
   title: string;
@@ -74,17 +75,31 @@ export async function getQuestionExplanations(
   );
 }
 
+const EXPLANATION_PAGE_SIZE = 500;
+
+/** Explicaciones disponibles que ademas se pueden servir (confianza alta). */
 export async function countExplainedQuestions(): Promise<number> {
   const supabase = createServerSupabaseClient();
-  const { count, error } = await supabase
-    .from("question_explanations")
-    .select("question_id", { count: "exact", head: true });
+  let count = 0;
 
-  if (error) {
-    return 0;
+  for (let from = 0; ; from += EXPLANATION_PAGE_SIZE) {
+    const { data, error } = await supabase
+      .from("question_explanations")
+      .select("question_id")
+      .range(from, from + EXPLANATION_PAGE_SIZE - 1);
+
+    if (error) {
+      return count;
+    }
+
+    const rows = data ?? [];
+    count += rows.filter((row) => esPreguntaDeEstudio(row.question_id as string))
+      .length;
+
+    if (rows.length < EXPLANATION_PAGE_SIZE) {
+      return count;
+    }
   }
-
-  return count ?? 0;
 }
 
 export async function selectExplainedQuestionIds(
@@ -95,16 +110,31 @@ export async function selectExplainedQuestionIds(
   }
 
   const supabase = createServerSupabaseClient();
-  const { data, error } = await supabase
-    .from("question_explanations")
-    .select("question_id")
-    .limit(Math.max(limit * 5, 100));
+  const ids: string[] = [];
 
-  if (error) {
-    throw new Error(`Failed to load explained questions: ${error.message}`);
+  for (let from = 0; ids.length < limit; from += EXPLANATION_PAGE_SIZE) {
+    const { data, error } = await supabase
+      .from("question_explanations")
+      .select("question_id")
+      .range(from, from + EXPLANATION_PAGE_SIZE - 1);
+
+    if (error) {
+      throw new Error(`Failed to load explained questions: ${error.message}`);
+    }
+
+    const rows = data ?? [];
+
+    for (const row of rows) {
+      const questionId = row.question_id as string;
+      if (esPreguntaDeEstudio(questionId)) {
+        ids.push(questionId);
+      }
+    }
+
+    if (rows.length < EXPLANATION_PAGE_SIZE) {
+      break;
+    }
   }
-
-  const ids = (data ?? []).map((row) => row.question_id as string);
 
   for (let index = ids.length - 1; index > 0; index -= 1) {
     const swapIndex = Math.floor(Math.random() * (index + 1));
