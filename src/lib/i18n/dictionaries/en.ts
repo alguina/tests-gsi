@@ -86,6 +86,7 @@ export const en: Dictionary = {
   "study.next": "Next topic",
   "study.openPlan": "View study calendar",
   "study.topicStatus": "Topic status",
+  "study.pageSaveFailed": "This browser cannot save your page. It may be in private mode or out of space, so the page will not be remembered next time.",
   "study.savedAutomatically": "Page {page} · saved automatically",
   "study.reader": "Study reader",
   "study.previousPage": "Previous",
