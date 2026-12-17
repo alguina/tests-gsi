@@ -81,7 +81,7 @@ export function StudyPageContent({ topics }: Props) {
       {["I", "II", "III", "IV"].map((block) => (
         <section key={block} className="mb-8">
           <h2 className="mb-3 text-lg font-semibold text-text-primary">{t("study.block", { block })}</h2>
-          {block === "I" && (
+          {(block === "I" || block === "II") && (
             <div className="mb-3 flex flex-wrap gap-x-5 gap-y-1">
               {(["Estudio", "Repaso"] as const).map((edition) => (
                 <a
