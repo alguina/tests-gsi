@@ -69,8 +69,8 @@ export function StudyTopicPageContent({ topic, nextTopic, hasQuestions }: Props)
   }, [key, profile]);
 
   const persist = useCallback((update: { page?: number; status?: "in-progress" | "completed" }) => {
-    if (!profile?.id) return;
-    saveStudyProgress(profile.id, updateStudyTopicProgress(getStudyProgress(profile.id), key, update));
+    if (!profile?.id) return false;
+    return saveStudyProgress(profile.id, updateStudyTopicProgress(getStudyProgress(profile.id), key, update));
   }, [key, profile]);
 
   const saveVisiblePage = useCallback((nextPage: number) => persist({ page: nextPage }), [persist]);
@@ -107,29 +107,31 @@ export function StudyTopicPageContent({ topic, nextTopic, hasQuestions }: Props)
         </Card>
       )}
 
-      <PdfStudyReader
-        pdfUrl={longPdfUrl}
-        title={`${key} ${topic.titulo}`}
-        initialPage={page}
-        onPageChange={saveVisiblePage}
-        fullscreenActions={<CompletionActions hasQuestions={hasQuestions} topicKeyValue={key} status={status} nextTopic={nextTopic} compact onToggleCompleted={toggleCompleted} />}
-        settingsActions={(
-          <div className="grid gap-2">
-            <Button href={studyPdfPath(topic, "short")} variant="secondary" fullWidth>{t("study.openShort")}</Button>
-            {hasQuestions && (<Button href={`/test?mode=official-topic&topic=${key}&count=10`} variant="secondary" fullWidth>{t("study.topicTest")}</Button>)}
-          </div>
-        )}
-      >
-        <div className="border-t border-border bg-background p-4 sm:p-6">
-          <Card tone="muted" className="mx-auto max-w-4xl">
-            <h2 className="text-lg font-semibold text-text-primary">{t("study.finishTitle")}</h2>
-            <p className="mt-2 text-sm leading-6 text-text-secondary">{hasQuestions ? t("study.finishHelp") : t("officialSyllabus.noHighQuestions")}</p>
-            <div className="mt-4">
-              <CompletionActions hasQuestions={hasQuestions} topicKeyValue={key} status={status} nextTopic={nextTopic} onToggleCompleted={toggleCompleted} />
+      {profile ? (
+        <PdfStudyReader
+          pdfUrl={longPdfUrl}
+          title={`${key} ${topic.titulo}`}
+          initialPage={page}
+          onPageChange={saveVisiblePage}
+          fullscreenActions={<CompletionActions hasQuestions={hasQuestions} topicKeyValue={key} status={status} nextTopic={nextTopic} compact onToggleCompleted={toggleCompleted} />}
+          settingsActions={(
+            <div className="grid gap-2">
+              <Button href={studyPdfPath(topic, "short")} variant="secondary" fullWidth>{t("study.openShort")}</Button>
+              {hasQuestions && (<Button href={`/test?mode=official-topic&topic=${key}&count=10`} variant="secondary" fullWidth>{t("study.topicTest")}</Button>)}
             </div>
-          </Card>
-        </div>
-      </PdfStudyReader>
+          )}
+        >
+          <div className="border-t border-border bg-background p-4 sm:p-6">
+            <Card tone="muted" className="mx-auto max-w-4xl">
+              <h2 className="text-lg font-semibold text-text-primary">{t("study.finishTitle")}</h2>
+              <p className="mt-2 text-sm leading-6 text-text-secondary">{hasQuestions ? t("study.finishHelp") : t("officialSyllabus.noHighQuestions")}</p>
+              <div className="mt-4">
+                <CompletionActions hasQuestions={hasQuestions} topicKeyValue={key} status={status} nextTopic={nextTopic} onToggleCompleted={toggleCompleted} />
+              </div>
+            </Card>
+          </div>
+        </PdfStudyReader>
+      ) : null}
     </PageContainer>
   );
 }

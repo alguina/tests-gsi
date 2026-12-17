@@ -86,6 +86,7 @@ export const es: Dictionary = {
   "study.next": "Tema siguiente",
   "study.openPlan": "Ver calendario de estudio",
   "study.topicStatus": "Estado del tema",
+  "study.pageSaveFailed": "No se puede guardar la página en este navegador. Puede que esté en modo privado o sin espacio; la página no se recordará al volver.",
   "study.savedAutomatically": "Página {page} · guardado automático",
   "study.reader": "Lector del temario",
   "study.previousPage": "Anterior",

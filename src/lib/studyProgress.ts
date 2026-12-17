@@ -58,9 +58,20 @@ export function getStudyProgress(profileId: string): StudyProgressMap {
   return parseStudyProgress(window.localStorage.getItem(studyProgressStorageKey(profileId)));
 }
 
-export function saveStudyProgress(profileId: string, progress: StudyProgressMap): void {
-  window.localStorage.setItem(studyProgressStorageKey(profileId), JSON.stringify(progress));
+/**
+ * Guarda el avance del perfil. Devuelve false si el navegador no deja escribir
+ * (modo privado, almacenamiento lleno o bloqueado), para que la pantalla pueda
+ * avisar en vez de fallar en silencio.
+ */
+export function saveStudyProgress(profileId: string, progress: StudyProgressMap): boolean {
+  try {
+    window.localStorage.setItem(studyProgressStorageKey(profileId), JSON.stringify(progress));
+  } catch {
+    return false;
+  }
+
   window.dispatchEvent(new CustomEvent(STUDY_PROGRESS_EVENT, { detail: { profileId } }));
+  return true;
 }
 
 export function updateStudyTopicProgress(

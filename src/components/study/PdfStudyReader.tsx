@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { useI18n } from "@/lib/i18n/useI18n";
+import { resolveRestorePage, resolveVisiblePage } from "@/lib/studyReaderPosition";
 import {
   applyThemePreference,
   getCurrentTheme,
@@ -17,7 +18,8 @@ type Props = {
   pdfUrl: string;
   title: string;
   initialPage: number;
-  onPageChange: (page: number) => void;
+  /** Devuelve false si no se pudo guardar la página. */
+  onPageChange: (page: number) => boolean | void;
   children?: ReactNode;
   fullscreenActions?: ReactNode;
   settingsActions?: ReactNode;
@@ -30,10 +32,10 @@ type PdfPageProps = {
   zoom: number;
   darkMode: boolean;
   trackingEnabled: boolean;
-  onVisible: (page: number) => void;
+  onVisibilityChange: (page: number, visible: boolean) => void;
 };
 
-function PdfPage({ document, pageNumber, title, zoom, darkMode, trackingEnabled, onVisible }: PdfPageProps) {
+function PdfPage({ document, pageNumber, title, zoom, darkMode, trackingEnabled, onVisibilityChange }: PdfPageProps) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [shouldRender, setShouldRender] = useState(false);
@@ -57,13 +59,16 @@ function PdfPage({ document, pageNumber, title, zoom, darkMode, trackingEnabled,
     if (!element) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && entry.intersectionRatio >= 0.3) onVisible(pageNumber);
+        onVisibilityChange(pageNumber, entry.isIntersecting && entry.intersectionRatio >= 0.15);
       },
-      { threshold: [0.3, 0.5, 0.7] },
+      { threshold: [0.15, 0.5, 0.75] },
     );
     observer.observe(element);
-    return () => observer.disconnect();
-  }, [onVisible, pageNumber, trackingEnabled]);
+    return () => {
+      observer.disconnect();
+      onVisibilityChange(pageNumber, false);
+    };
+  }, [onVisibilityChange, pageNumber, trackingEnabled]);
 
   useEffect(() => {
     if (!shouldRender) return;
@@ -174,8 +179,10 @@ export function PdfStudyReader({ pdfUrl, title, initialPage, onPageChange, child
   const containerRef = useRef<HTMLElement>(null);
   const initialPageRef = useRef(initialPage);
   const visiblePageRef = useRef(Math.max(1, initialPage));
+  const visiblePagesRef = useRef<Set<number>>(new Set());
   const [document, setDocument] = useState<PdfDocument | null>(null);
   const [page, setPage] = useState(Math.max(1, initialPage));
+  const [saveFailed, setSaveFailed] = useState(false);
   const [zoom, setZoom] = useState(100);
   const [trackingEnabled, setTrackingEnabled] = useState(false);
   const [error, setError] = useState(false);
@@ -234,23 +241,45 @@ export function PdfStudyReader({ pdfUrl, title, initialPage, onPageChange, child
     let cancelled = false;
     let loadingTask: ReturnType<(typeof import("pdfjs-dist"))["getDocument"]> | null = null;
 
+    /**
+     * Lleva la vista a la página guardada y solo entonces empieza a seguir el
+     * scroll. Si la página todavía no está en el DOM se reintenta: antes se
+     * lanzaba una sola vez y, si el lienzo aún no existía, el lector se quedaba
+     * en la primera página y la guardaba encima de la buena.
+     */
+    function restorePage(pageNumber: number, attempt = 0) {
+      if (cancelled) return;
+      const element = window.document.getElementById(`pdf-page-${pageNumber}`);
+      if (element) {
+        element.scrollIntoView({ block: "start" });
+        window.setTimeout(() => {
+          if (!cancelled) setTrackingEnabled(true);
+        }, 300);
+        return;
+      }
+      if (attempt >= 60) {
+        setTrackingEnabled(true);
+        return;
+      }
+      requestAnimationFrame(() => restorePage(pageNumber, attempt + 1));
+    }
+
     async function loadDocument() {
       try {
         setError(false);
         setTrackingEnabled(false);
+        visiblePagesRef.current.clear();
         const pdfjs = await import("pdfjs-dist");
         pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString();
         loadingTask = pdfjs.getDocument(pdfUrl);
         const loadedDocument = await loadingTask.promise;
         if (cancelled) return;
-        const savedPage = Math.min(Math.max(1, initialPageRef.current), loadedDocument.numPages);
+        const savedPage = resolveRestorePage(initialPageRef.current, loadedDocument.numPages);
         setDocument(loadedDocument);
         setPage(savedPage);
+        visiblePageRef.current = savedPage;
 
-        requestAnimationFrame(() => requestAnimationFrame(() => {
-          window.document.getElementById(`pdf-page-${savedPage}`)?.scrollIntoView({ block: "start" });
-          setTrackingEnabled(true);
-        }));
+        requestAnimationFrame(() => restorePage(savedPage));
       } catch {
         if (!cancelled) setError(true);
       }
@@ -263,11 +292,16 @@ export function PdfStudyReader({ pdfUrl, title, initialPage, onPageChange, child
     };
   }, [pdfUrl]);
 
-  const handleVisiblePage = useCallback((visiblePage: number) => {
-    if (visiblePageRef.current === visiblePage) return;
-    visiblePageRef.current = visiblePage;
-    setPage(visiblePage);
-    onPageChange(visiblePage);
+  const handleVisibilityChange = useCallback((pageNumber: number, visible: boolean) => {
+    if (visible) visiblePagesRef.current.add(pageNumber);
+    else visiblePagesRef.current.delete(pageNumber);
+
+    const currentPage = resolveVisiblePage(visiblePagesRef.current);
+    if (currentPage === null || currentPage === visiblePageRef.current) return;
+
+    visiblePageRef.current = currentPage;
+    setPage(currentPage);
+    if (onPageChange(currentPage) === false) setSaveFailed(true);
   }, [onPageChange]);
 
   async function toggleFullscreen() {
@@ -323,6 +357,12 @@ export function PdfStudyReader({ pdfUrl, title, initialPage, onPageChange, child
         </div>
       </div>
 
+      {saveFailed ? (
+        <p role="alert" className="border-b border-danger/30 bg-danger-muted px-3 py-2 text-xs leading-5 text-danger">
+          {t("study.pageSaveFailed")}
+        </p>
+      ) : null}
+
       {error ? (
         <div className="flex min-h-[60vh] items-center justify-center p-6 text-center">
           <div className="max-w-md">
@@ -333,7 +373,7 @@ export function PdfStudyReader({ pdfUrl, title, initialPage, onPageChange, child
       ) : document ? (
         <div className="pdf-reader-pages space-y-4 bg-surface-muted p-3 sm:p-4">
           {Array.from({ length: document.numPages }, (_, index) => (
-            <PdfPage key={index + 1} document={document} pageNumber={index + 1} title={title} zoom={zoom} darkMode={isDark} trackingEnabled={trackingEnabled} onVisible={handleVisiblePage} />
+            <PdfPage key={index + 1} document={document} pageNumber={index + 1} title={title} zoom={zoom} darkMode={isDark} trackingEnabled={trackingEnabled} onVisibilityChange={handleVisibilityChange} />
           ))}
         </div>
       ) : (
