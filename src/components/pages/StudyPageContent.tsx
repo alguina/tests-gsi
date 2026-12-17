@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo } from "react";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { useProfile } from "@/components/profile/ProfileProvider";
+import { StudyPlanTrackCompact } from "@/components/progress/StudyPlanTrackCompact";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -15,9 +16,13 @@ import {
 } from "@/lib/studyProgress";
 import { useStudyProgress } from "@/lib/useStudyProgress";
 
-type Props = { topics: readonly TemaOficial[] };
+type Props = {
+  topics: readonly TemaOficial[];
+  /** Temas con al menos una pregunta respondida (datos del servidor). */
+  topicsWithActivity: readonly string[];
+};
 
-export function StudyPageContent({ topics }: Props) {
+export function StudyPageContent({ topics, topicsWithActivity }: Props) {
   const { t } = useI18n();
   const { profile, isHydrated } = useProfile();
   const progress = useStudyProgress(profile?.id);
@@ -42,6 +47,8 @@ export function StudyPageContent({ topics }: Props) {
         description={t("study.description")}
         actions={<Button href="/study/plan" variant="secondary">{t("study.openPlan")}</Button>}
       />
+
+      <StudyPlanTrackCompact topicsWithActivity={topicsWithActivity} />
 
       <div className="mb-6 grid gap-3 sm:grid-cols-3">
         <Card variant="stat" as="div">

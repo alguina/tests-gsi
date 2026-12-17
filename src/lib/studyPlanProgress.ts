@@ -205,3 +205,69 @@ export function computePlanTrack({
     actualFraction: totalTopics ? clamp01(actualTopics / totalTopics) : 0,
   };
 }
+
+export type PlanWeekStatus = "upcoming" | "current" | "done" | "missed";
+
+export type PlanWeekProgress = PlanWeekSchedule & {
+  status: PlanWeekStatus;
+  /** Temas de esta semana ya marcados como completados. */
+  completedTopics: number;
+  /** Temas de la semana que el plan da por hechos hoy (la semana entera si ya pasó). */
+  expectedTopics: number;
+  /** Temas de la semana que aún no están completados. */
+  pendingTopics: number;
+};
+
+/**
+ * Avance semana a semana del calendario: qué pedía el plan en cada tramo y qué
+ * hay hecho de verdad. La semana en curso se compara con el objetivo de hoy,
+ * interpolado por días, no con el total de la semana.
+ */
+export function computeWeekProgress({
+  today,
+  coveredTopicCodes,
+  schedule = buildFirstPassSchedule(),
+}: {
+  today: string;
+  coveredTopicCodes: readonly string[];
+  schedule?: PlanWeekSchedule[];
+}): PlanWeekProgress[] {
+  const todayDay = toDayNumber(today);
+  const covered = new Set(coveredTopicCodes);
+
+  return schedule.map((item) => {
+    const start = toDayNumber(item.week.startDate);
+    const end = toDayNumber(item.week.endDate);
+    const total = item.topics.length;
+    const completedTopics = item.topics.filter((code) => covered.has(code)).length;
+
+    const status: PlanWeekStatus =
+      todayDay < start
+        ? "upcoming"
+        : todayDay > end
+          ? completedTopics >= total
+            ? "done"
+            : "missed"
+          : "current";
+
+    const expectedTopics =
+      status === "upcoming"
+        ? 0
+        : status === "current"
+          ? round1(
+              Math.min(
+                total,
+                Math.max(0, expectedTopicsByDate(today, schedule) - (item.firstTopicIndex - 1)),
+              ),
+            )
+          : total;
+
+    return {
+      ...item,
+      status,
+      completedTopics,
+      expectedTopics,
+      pendingTopics: Math.max(0, total - completedTopics),
+    };
+  });
+}
