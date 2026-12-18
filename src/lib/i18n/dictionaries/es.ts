@@ -80,6 +80,8 @@ export const es: Dictionary = {
   "study.markInProgress": "Volver a poner en curso",
   "study.openShort": "Esquema de repaso",
   "study.openPreguntas": "Preguntas de examen",
+  "study.reset": "Reiniciar tema",
+  "study.resetConfirm": "¿Reiniciar este tema? Volverá a sin empezar y a la página 1. No se tocan los tests ni el progreso de otros temas.",
   "study.topicTest": "Test del tema",
   "study.testMetricsNote": "El resultado del test del tema se guarda en una métrica separada y no cuenta en las estadísticas generales de entrenamiento.",
   "study.topicNavigation": "Navegación entre temas",

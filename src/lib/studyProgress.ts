@@ -79,6 +79,16 @@ export function saveStudyProgress(profileId: string, progress: StudyProgressMap)
   return true;
 }
 
+/**
+ * Deja un tema como no empezado, en la pagina 1, sin tocar el resto de temas
+ * del perfil ni nada fuera del progreso de lectura.
+ */
+export function resetStudyTopicProgress(progress: StudyProgressMap, key: string): StudyProgressMap {
+  const next = { ...progress };
+  delete next[key];
+  return next;
+}
+
 export function updateStudyTopicProgress(
   progress: StudyProgressMap,
   key: string,

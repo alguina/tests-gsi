@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { useProfile } from "@/components/profile/ProfileProvider";
 import { PdfStudyReader } from "@/components/study/PdfStudyReader";
@@ -11,6 +11,7 @@ import { useI18n } from "@/lib/i18n/useI18n";
 import type { TemaOficial } from "@/lib/officialTopics";
 import {
   getStudyProgress,
+  resetStudyTopicProgress,
   saveStudyProgress,
   studyPdfPath,
   topicKey,
@@ -55,6 +56,7 @@ export function StudyTopicPageContent({ topic, nextTopic, hasQuestions }: Props)
   const { profile, isHydrated } = useProfile();
   const key = topicKey(topic);
   const progress = useStudyProgress(profile?.id);
+  const [readerNonce, setReaderNonce] = useState(0);
   const current = progress[key];
   const page = current?.page ?? 1;
   const status = current?.status ?? "not-started";
@@ -75,6 +77,12 @@ export function StudyTopicPageContent({ topic, nextTopic, hasQuestions }: Props)
 
   const saveVisiblePage = useCallback((nextPage: number) => persist({ page: nextPage }), [persist]);
   const toggleCompleted = useCallback(() => persist({ status: status === "completed" ? "in-progress" : "completed" }), [persist, status]);
+  const resetTopic = useCallback(() => {
+    if (!profile?.id) return;
+    if (typeof window !== "undefined" && !window.confirm(t("study.resetConfirm"))) return;
+    saveStudyProgress(profile.id, resetStudyTopicProgress(getStudyProgress(profile.id), key));
+    setReaderNonce((value) => value + 1);
+  }, [key, profile, t]);
 
   return (
     <PageContainer width="full" innerClassName="gap-4 sm:gap-8">
@@ -101,6 +109,7 @@ export function StudyTopicPageContent({ topic, nextTopic, hasQuestions }: Props)
             <div className="grid gap-2 sm:grid-cols-3">
               <Button href={studyPdfPath(topic, "short")} variant="secondary">{t("study.openShort")}</Button>
               <Button href={studyPdfPath(topic, "preguntas")} variant="secondary">{t("study.openPreguntas")}</Button>
+              <Button variant="subtle" onClick={resetTopic}>{t("study.reset")}</Button>
               {hasQuestions && (<Button href={`/test?mode=official-topic&topic=${key}&count=10`} variant="secondary">{t("study.topicTest")}</Button>)}
             </div>
           </div>
@@ -110,6 +119,7 @@ export function StudyTopicPageContent({ topic, nextTopic, hasQuestions }: Props)
 
       {profile ? (
         <PdfStudyReader
+          key={`${key}-${readerNonce}`}
           pdfUrl={longPdfUrl}
           title={`${key} ${topic.titulo}`}
           initialPage={page}
