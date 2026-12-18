@@ -17,11 +17,16 @@ export function topicKey(topic: Pick<TemaOficial, "bloque" | "tema">): string {
   return `${topic.bloque}.${topic.tema}`;
 }
 
+export type StudyPdfEdition = "long" | "short" | "preguntas";
+
 export function studyPdfPath(
   topic: Pick<TemaOficial, "bloque" | "tema">,
-  edition: "long" | "short",
+  edition: StudyPdfEdition,
 ): string {
   const number = String(topic.tema).padStart(2, "0");
+  if (edition === "preguntas") {
+    return `/study/preguntas/${topic.bloque}_${number}_Preguntas.pdf`;
+  }
   const suffix = edition === "long" ? "larga" : "corta";
   return `/study/${edition}/${topic.bloque}_${number}_Version_${suffix}.pdf`;
 }
