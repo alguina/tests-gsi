@@ -21,7 +21,7 @@ describe("study progress", () => {
 
   it("includes the new lesson once and updates the unchanged exam calendar", () => {
     expect(FIRST_PASS_WEEKS.filter(w => w.topics.includes("II.17"))).toHaveLength(1);
-    expect(PLAN_MILESTONES.map(m => m.completed)).toEqual([10, 31, 52, 58]);
+    expect(PLAN_MILESTONES.map(m => m.completed)).toEqual([3, 8, 18, 33, 43, 53, 58]);
   });
 
   it("resets one topic to not started without touching the others", () => {

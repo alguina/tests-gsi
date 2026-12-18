@@ -127,7 +127,7 @@ export function StudyPlanPageContent() {
 
       <section>
         <h2 className="text-lg font-semibold text-text-primary">{t("studyPlan.milestones")}</h2>
-        <div className="mt-4 grid gap-3 sm:grid-cols-4">
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {PLAN_MILESTONES.map((milestone) => (
             <Card key={milestone.date} variant="stat" as="div">
               <p className="text-xs uppercase tracking-wide text-text-muted">{milestone.date}</p>
