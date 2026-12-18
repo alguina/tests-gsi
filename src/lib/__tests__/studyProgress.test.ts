@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FIRST_PASS_WEEKS, PLAN_MILESTONES } from "@/lib/studyPlan";
-import { parseStudyProgress, studyProgressStorageKey, studyPdfPath, updateStudyTopicProgress } from "@/lib/studyProgress";
+import { parseStudyProgress, resetStudyTopicProgress, studyProgressStorageKey, studyPdfPath, updateStudyTopicProgress } from "@/lib/studyProgress";
 import { isGeneralTrainingMode, TEST_MODE_OFFICIAL_TOPIC } from "@/lib/testSession";
 
 describe("study progress", () => {
@@ -22,6 +22,14 @@ describe("study progress", () => {
   it("includes the new lesson once and updates the unchanged exam calendar", () => {
     expect(FIRST_PASS_WEEKS.filter(w => w.topics.includes("II.17"))).toHaveLength(1);
     expect(PLAN_MILESTONES.map(m => m.completed)).toEqual([10, 31, 52, 58]);
+  });
+
+  it("resets one topic to not started without touching the others", () => {
+    const saved = parseStudyProgress('{"I.1":{"status":"completed","page":9},"I.2":{"status":"in-progress","page":3}}');
+    const next = resetStudyTopicProgress(saved, "I.1");
+    expect(next["I.1"]).toBeUndefined();
+    expect(next["I.2"]).toEqual({ status: "in-progress", page: 3, updatedAt: expect.any(String) });
+    expect(Object.keys(next)).toEqual(["I.2"]);
   });
 
   it("normalizes stored progress", () => {
