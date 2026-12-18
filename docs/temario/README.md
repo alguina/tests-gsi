@@ -33,7 +33,7 @@ El [anexo IX, apartado 4 del BOE-A-2026-24839](https://www.boe.es/buscar/doc.php
 | [III.7](III/III7.md) | 26 y 3 páginas | Planificación, técnicas, datos, hardware, procedimientos y cierre. Preparatic 096, temario básico ISTQB 4.0.1 y familia 29119. Pregunta 68 del proyecto y GSI-L 2022, pregunta 53. [Práctica de particiones, fronteras, combinaciones y conciliación](III/III7.py). |
 | [III.8](III/III8.md) | 24 y 3 páginas | Sustitución, recepción, instalación, migración, revisión y mantenimiento. Preparatic 095, 101 y 102. GSI-L 2022, preguntas 53 y 54. Procesos IAS y MSI de Métrica 3, alcance de los tipos de mantenimiento y distinción del aditivo en 14764 de 2022. |
 
-El bloque II reúne los 17 temas en los tomos de [estudio](../../public/study/GSI_A2_Bloque_II_Estudio.pdf) de 466 páginas y [repaso](../../public/study/GSI_A2_Bloque_II_Repaso.pdf) de 58. Los dos tienen índice interno, marcadores de tema y retorno al índice desde cada página de contenido.
+Los tomos por bloque (estudio y repaso) ya no se publican en la app: desde diciembre de 2026 el material de cada tema es el temario de OpoCima (temario, esquema de repaso y preguntas de examen).
 
 Los capítulos incluyen casos propios resueltos, cuatro preguntas con explicación y enlaces a las fuentes técnicas. La versión de repaso está escrita aparte. El resto de los PDF anteriores sigue accesible. Quedan por revisar III.9–III.15 y IV.1–IV.16. Se compila cada tomo cuando se dispone de todos los capítulos del bloque.
 
