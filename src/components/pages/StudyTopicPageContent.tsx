@@ -98,8 +98,9 @@ export function StudyTopicPageContent({ topic, nextTopic, hasQuestions }: Props)
                 <span className="text-sm text-text-muted">{t("study.savedAutomatically", { page })}</span>
               </div>
             </div>
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid gap-2 sm:grid-cols-3">
               <Button href={studyPdfPath(topic, "short")} variant="secondary">{t("study.openShort")}</Button>
+              <Button href={studyPdfPath(topic, "preguntas")} variant="secondary">{t("study.openPreguntas")}</Button>
               {hasQuestions && (<Button href={`/test?mode=official-topic&topic=${key}&count=10`} variant="secondary">{t("study.topicTest")}</Button>)}
             </div>
           </div>
@@ -117,6 +118,7 @@ export function StudyTopicPageContent({ topic, nextTopic, hasQuestions }: Props)
           settingsActions={(
             <div className="grid gap-2">
               <Button href={studyPdfPath(topic, "short")} variant="secondary" fullWidth>{t("study.openShort")}</Button>
+              <Button href={studyPdfPath(topic, "preguntas")} variant="secondary" fullWidth>{t("study.openPreguntas")}</Button>
               {hasQuestions && (<Button href={`/test?mode=official-topic&topic=${key}&count=10`} variant="secondary" fullWidth>{t("study.topicTest")}</Button>)}
             </div>
           )}
