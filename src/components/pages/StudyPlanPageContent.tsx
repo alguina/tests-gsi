@@ -173,10 +173,16 @@ export function StudyPlanPageContent() {
         <p className="mt-2 text-sm leading-6 text-text-secondary">{t("studyPlan.secondPassHelp")}</p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           {SECOND_PASS_WEEKS.map((week) => (
-            <Card key={week.dates} padding="sm">
-              <p className="text-xs font-medium text-text-muted">{week.dates}</p>
-              <p className="mt-1 font-semibold text-text-primary">{week.topics}</p>
-              <p className="mt-2 text-sm text-text-secondary">{t("studyPlan.secondPassPractice")}</p>
+            <Card key={week.startDate} padding="sm">
+              <p className="text-xs font-medium text-text-muted">
+                {formatExamWeekDates(week.startDate, week.endDate, locale)}
+              </p>
+              <p className="mt-1 font-semibold text-text-primary">
+                {t(`studyPlan.secondPassWeek.${week.content}`)}
+              </p>
+              <p className="mt-2 text-sm text-text-secondary">
+                {t(week.content === "travel" ? "studyPlan.secondPassTravelPractice" : "studyPlan.secondPassPractice")}
+              </p>
             </Card>
           ))}
         </div>

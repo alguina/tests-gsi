@@ -30,21 +30,21 @@ export const FIRST_PASS_WEEKS: readonly StudyPlanWeek[] = [
 ] as const;
 
 export const SECOND_PASS_WEEKS = [
-  { dates: "8–14 mar", topics: "Bloque I" },
-  { dates: "15–21 mar", topics: "Bloque II" },
-  { dates: "22–28 mar", topics: "Bloque III" },
-  { dates: "29 mar–4 abr", topics: "Bloque IV" },
+  { startDate: "2027-03-08", endDate: "2027-03-14", content: "blockI" },
+  { startDate: "2027-03-15", endDate: "2027-03-21", content: "blockII" },
+  { startDate: "2027-03-22", endDate: "2027-03-28", content: "travel" },
+  { startDate: "2027-03-29", endDate: "2027-04-04", content: "blockIII" },
+  { startDate: "2027-04-05", endDate: "2027-04-11", content: "blockIV" },
 ] as const;
 
 export type ExamPhaseWeekContent = "intensive" | "consolidation" | "taper";
 
 /** Fase final provisional: cubre hasta el 31 de mayo mientras se confirma el examen. */
 export const EXAM_PHASE_WEEKS = [
-  { startDate: "2027-04-05", endDate: "2027-04-11", content: "intensive" },
   { startDate: "2027-04-12", endDate: "2027-04-18", content: "intensive" },
   { startDate: "2027-04-19", endDate: "2027-04-25", content: "intensive" },
   { startDate: "2027-04-26", endDate: "2027-05-02", content: "intensive" },
-  { startDate: "2027-05-03", endDate: "2027-05-09", content: "consolidation" },
+  { startDate: "2027-05-03", endDate: "2027-05-09", content: "intensive" },
   { startDate: "2027-05-10", endDate: "2027-05-16", content: "consolidation" },
   { startDate: "2027-05-17", endDate: "2027-05-23", content: "consolidation" },
   { startDate: "2027-05-24", endDate: "2027-05-31", content: "taper" },
