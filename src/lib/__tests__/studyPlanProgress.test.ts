@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FIRST_PASS_WEEKS, PLAN_MILESTONES } from "@/lib/studyPlan";
+import { EXAM_PHASE_WEEKS, FIRST_PASS_WEEKS, PLAN_MILESTONES } from "@/lib/studyPlan";
 import { TEMARIO_OFICIAL } from "@/lib/officialTopics";
 import {
   buildFirstPassSchedule,
@@ -129,6 +129,23 @@ describe("calendario de la primera vuelta", () => {
     expect(planDateForTopics(3)).toBe("2026-12-20");
     expect(planDateForTopics(10)).toBe("2026-12-30");
     expect(planDateForTopics(58)).toBe("2027-03-07");
+  });
+});
+
+describe("fase final del calendario", () => {
+  it("cubre semanas consecutivas hasta el 31 de mayo sin huecos", () => {
+    expect(EXAM_PHASE_WEEKS).toHaveLength(8);
+    expect(EXAM_PHASE_WEEKS[0].startDate).toBe("2027-04-05");
+    expect(EXAM_PHASE_WEEKS.at(-1)?.endDate).toBe("2027-05-31");
+    expect(EXAM_PHASE_WEEKS.filter((week) => week.content === "intensive")).toHaveLength(4);
+    expect(EXAM_PHASE_WEEKS.filter((week) => week.content === "consolidation")).toHaveLength(3);
+    expect(EXAM_PHASE_WEEKS.filter((week) => week.content === "taper")).toHaveLength(1);
+
+    for (let index = 1; index < EXAM_PHASE_WEEKS.length; index += 1) {
+      const previousEnd = Date.parse(`${EXAM_PHASE_WEEKS[index - 1].endDate}T00:00:00Z`);
+      const currentStart = Date.parse(`${EXAM_PHASE_WEEKS[index].startDate}T00:00:00Z`);
+      expect(currentStart - previousEnd).toBe(86_400_000);
+    }
   });
 });
 

@@ -36,6 +36,20 @@ export const SECOND_PASS_WEEKS = [
   { dates: "29 mar–4 abr", topics: "Bloque IV" },
 ] as const;
 
+export type ExamPhaseWeekContent = "intensive" | "consolidation" | "taper";
+
+/** Fase final provisional: cubre hasta el 31 de mayo mientras se confirma el examen. */
+export const EXAM_PHASE_WEEKS = [
+  { startDate: "2027-04-05", endDate: "2027-04-11", content: "intensive" },
+  { startDate: "2027-04-12", endDate: "2027-04-18", content: "intensive" },
+  { startDate: "2027-04-19", endDate: "2027-04-25", content: "intensive" },
+  { startDate: "2027-04-26", endDate: "2027-05-02", content: "intensive" },
+  { startDate: "2027-05-03", endDate: "2027-05-09", content: "consolidation" },
+  { startDate: "2027-05-10", endDate: "2027-05-16", content: "consolidation" },
+  { startDate: "2027-05-17", endDate: "2027-05-23", content: "consolidation" },
+  { startDate: "2027-05-24", endDate: "2027-05-31", content: "taper" },
+] as const;
+
 /** Puntos de control: 3 ya hechos y 5 temas por semana hasta cerrar los 58. */
 export const PLAN_MILESTONES = [
   { date: "18 dic", completed: 3 },
