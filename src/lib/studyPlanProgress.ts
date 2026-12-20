@@ -216,6 +216,10 @@ export type PlanWeekProgress = PlanWeekSchedule & {
   completedTopics: number;
   /** Temas de la semana que el plan da por hechos hoy (la semana entera si ya pasó). */
   expectedTopics: number;
+  /** Temas que se repasan en D+7: los de la semana anterior. */
+  reviewD7Topics: string[];
+  /** Temas que se repasan en D+30: los de cuatro semanas antes. */
+  reviewD30Topics: string[];
   /** Temas de la semana que aún no están completados. */
   pendingTopics: number;
 };
@@ -237,7 +241,7 @@ export function computeWeekProgress({
   const todayDay = toDayNumber(today);
   const covered = new Set(coveredTopicCodes);
 
-  return schedule.map((item) => {
+  return schedule.map((item, index) => {
     const start = toDayNumber(item.week.startDate);
     const end = toDayNumber(item.week.endDate);
     const total = item.topics.length;
@@ -275,7 +279,35 @@ export function computeWeekProgress({
       isCurrent,
       completedTopics,
       expectedTopics,
+      reviewD7Topics: schedule[index - 1]?.topics ?? [],
+      // Index 5 is the fifth planned week (index 1 is week 1 because index 0
+      // is the pre-plan baseline). Do not treat that baseline as week -3.
+      reviewD30Topics: index >= 5 ? schedule[index - 4]?.topics ?? [] : [],
       pendingTopics: Math.max(0, total - completedTopics),
     };
   });
+}
+
+/**
+ * Muestra rangos solo si todos los códigos son consecutivos dentro del mismo
+ * bloque. Las semanas que cruzan bloques se enumeran para no sugerir un rango
+ * continuo que mezcle numeraciones distintas.
+ */
+export function formatReviewTopicCodes(codes: readonly string[]): string {
+  if (codes.length === 0) return "—";
+
+  const parsed = codes.map((code) => {
+    const match = SINGLE_PATTERN.exec(code);
+    return match ? { block: match[1], number: Number(match[2]) } : null;
+  });
+  const first = parsed[0];
+  if (!first || codes.length === 1) return codes.join(", ");
+
+  const consecutiveSameBlock = parsed.every(
+    (topic, index) => topic?.block === first.block && topic.number === first.number + index,
+  );
+  if (!consecutiveSameBlock) return codes.join(", ");
+
+  const last = parsed[parsed.length - 1]!;
+  return `${first.block}.${first.number}–${last.block}.${last.number}`;
 }

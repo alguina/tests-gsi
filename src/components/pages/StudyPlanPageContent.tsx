@@ -8,10 +8,11 @@ import { Card } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { usePlanTrackCoverage, useToday } from "@/components/progress/usePlanTrack";
 import { useI18n } from "@/lib/i18n/useI18n";
-import { PLAN_MILESTONES, SECOND_PASS_WEEKS } from "@/lib/studyPlan";
+import { EXAM_PHASE_WEEKS, PLAN_MILESTONES, SECOND_PASS_WEEKS } from "@/lib/studyPlan";
 import {
   buildFirstPassSchedule,
   computeWeekProgress,
+  formatReviewTopicCodes,
   type PlanWeekStatus,
 } from "@/lib/studyPlanProgress";
 
@@ -21,6 +22,26 @@ const WEEK_BADGE: Record<PlanWeekStatus, BadgeVariant> = {
   missed: "danger",
   upcoming: "neutral",
 };
+
+function formatExamWeekDates(startDate: string, endDate: string, locale: string): string {
+  const language = locale === "es" ? "es-ES" : "en-US";
+  const start = new Date(`${startDate}T00:00:00Z`);
+  const end = new Date(`${endDate}T00:00:00Z`);
+  const monthFormat = new Intl.DateTimeFormat(language, { month: "short", timeZone: "UTC" });
+  const dayFormat = new Intl.DateTimeFormat(language, { day: "numeric", timeZone: "UTC" });
+  const startMonth = monthFormat.format(start);
+  const endMonth = monthFormat.format(end);
+  const startDay = dayFormat.format(start);
+  const endDay = dayFormat.format(end);
+
+  return locale === "es"
+    ? startMonth === endMonth
+      ? `${startDay}–${endDay} ${startMonth}`
+      : `${startDay} ${startMonth}–${endDay} ${endMonth}`
+    : startMonth === endMonth
+      ? `${startMonth} ${startDay}–${endDay}`
+      : `${startMonth} ${startDay}–${endMonth} ${endDay}`;
+}
 
 export function StudyPlanPageContent() {
   const { t, locale } = useI18n();
@@ -93,9 +114,19 @@ export function StudyPlanPageContent() {
                   ) : null}
                 </div>
                 <p className="text-sm font-semibold text-accent">{item.week.topics}</p>
-                <p className="text-sm text-text-secondary">
-                  {t(item.week.practice === "holiday" ? "studyPlan.practiceHoliday" : "studyPlan.practiceNormal")}
-                </p>
+                <div>
+                  <p className="text-sm text-text-secondary">
+                    {t(item.week.practice === "holiday" ? "studyPlan.practiceHoliday" : "studyPlan.practiceNormal")}
+                  </p>
+                  {week ? (
+                    <p className="mt-1 text-xs leading-5 text-text-muted">
+                      {t("studyPlan.reviewTopics", {
+                        d7: formatReviewTopicCodes(week.reviewD7Topics),
+                        d30: formatReviewTopicCodes(week.reviewD30Topics),
+                      })}
+                    </p>
+                  ) : null}
+                </div>
                 <div className="space-y-1">
                   {week ? (
                     <>
@@ -151,11 +182,26 @@ export function StudyPlanPageContent() {
         </div>
       </section>
 
-      <section className="grid gap-4 lg:grid-cols-2">
+      <section>
         <Card>
           <h2 className="text-lg font-semibold text-text-primary">{t("studyPlan.examPhase")}</h2>
           <p className="mt-2 text-sm leading-6 text-text-secondary">{t("studyPlan.examPhaseHelp")}</p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {EXAM_PHASE_WEEKS.map((week) => (
+              <Card key={week.startDate} padding="sm" variant="default">
+                <p className="text-xs font-medium text-text-muted">
+                  {formatExamWeekDates(week.startDate, week.endDate, locale)}
+                </p>
+                <p className="mt-1 text-sm leading-5 text-text-secondary">
+                  {t(`studyPlan.examPhaseWeek.${week.content}`)}
+                </p>
+              </Card>
+            ))}
+          </div>
         </Card>
+      </section>
+
+      <section>
         <Card>
           <h2 className="text-lg font-semibold text-text-primary">{t("studyPlan.cadence")}</h2>
           <p className="mt-2 text-sm leading-6 text-text-secondary">{t("studyPlan.cadenceHelp")}</p>
