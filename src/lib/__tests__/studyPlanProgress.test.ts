@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EXAM_PHASE_WEEKS, FIRST_PASS_WEEKS, PLAN_MILESTONES } from "@/lib/studyPlan";
+import { EXAM_PHASE_WEEKS, FIRST_PASS_WEEKS, PLAN_MILESTONES, SECOND_PASS_WEEKS } from "@/lib/studyPlan";
 import { TEMARIO_OFICIAL } from "@/lib/officialTopics";
 import {
   buildFirstPassSchedule,
@@ -132,20 +132,39 @@ describe("calendario de la primera vuelta", () => {
   });
 });
 
-describe("fase final del calendario", () => {
-  it("cubre semanas consecutivas hasta el 31 de mayo sin huecos", () => {
-    expect(EXAM_PHASE_WEEKS).toHaveLength(8);
-    expect(EXAM_PHASE_WEEKS[0].startDate).toBe("2027-04-05");
-    expect(EXAM_PHASE_WEEKS.at(-1)?.endDate).toBe("2027-05-31");
-    expect(EXAM_PHASE_WEEKS.filter((week) => week.content === "intensive")).toHaveLength(4);
-    expect(EXAM_PHASE_WEEKS.filter((week) => week.content === "consolidation")).toHaveLength(3);
-    expect(EXAM_PHASE_WEEKS.filter((week) => week.content === "taper")).toHaveLength(1);
+describe("segunda vuelta y fase final del calendario", () => {
+  it("cubre la segunda vuelta de 5 semanas, incluido el viaje, en tramos consecutivos", () => {
+    expect(SECOND_PASS_WEEKS).toHaveLength(5);
+    expect(SECOND_PASS_WEEKS.map((week) => week.content)).toEqual([
+      "blockI",
+      "blockII",
+      "travel",
+      "blockIII",
+      "blockIV",
+    ]);
+    expect(SECOND_PASS_WEEKS[0].startDate).toBe("2027-03-08");
+    expect(SECOND_PASS_WEEKS.at(-1)?.endDate).toBe("2027-04-11");
+    expect(SECOND_PASS_WEEKS[2]).toMatchObject({
+      startDate: "2027-03-22",
+      endDate: "2027-03-28",
+      content: "travel",
+    });
 
-    for (let index = 1; index < EXAM_PHASE_WEEKS.length; index += 1) {
-      const previousEnd = Date.parse(`${EXAM_PHASE_WEEKS[index - 1].endDate}T00:00:00Z`);
-      const currentStart = Date.parse(`${EXAM_PHASE_WEEKS[index].startDate}T00:00:00Z`);
+    const ranges = [...FIRST_PASS_WEEKS, ...SECOND_PASS_WEEKS, ...EXAM_PHASE_WEEKS];
+    for (let index = 1; index < ranges.length; index += 1) {
+      const previousEnd = Date.parse(`${ranges[index - 1].endDate}T00:00:00Z`);
+      const currentStart = Date.parse(`${ranges[index].startDate}T00:00:00Z`);
       expect(currentStart - previousEnd).toBe(86_400_000);
     }
+  });
+
+  it("cubre la fase de examen del 12 de abril al 31 de mayo con 4+2+1 semanas", () => {
+    expect(EXAM_PHASE_WEEKS).toHaveLength(7);
+    expect(EXAM_PHASE_WEEKS[0].startDate).toBe("2027-04-12");
+    expect(EXAM_PHASE_WEEKS.at(-1)?.endDate).toBe("2027-05-31");
+    expect(EXAM_PHASE_WEEKS.filter((week) => week.content === "intensive")).toHaveLength(4);
+    expect(EXAM_PHASE_WEEKS.filter((week) => week.content === "consolidation")).toHaveLength(2);
+    expect(EXAM_PHASE_WEEKS.filter((week) => week.content === "taper")).toHaveLength(1);
   });
 });
 
