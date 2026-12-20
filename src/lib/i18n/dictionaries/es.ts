@@ -829,6 +829,64 @@ export const es: Dictionary = {
   "common.more": "+ {count} más",
   "common.configure": "Configurar",
   "common.start": "Empezar",
+  "nav.errorNotebook": "Cuaderno de errores",
+  "progressSection.errorNotebookDescription":
+    "Tus fallos reales por tema, con nota y repaso solo de lo que sigue pendiente.",
+
+  "errorNotebook.eyebrow": "Progreso",
+  "errorNotebook.title": "Cuaderno de errores",
+  "errorNotebook.description":
+    "Las preguntas que has fallado en los tests guardados, agrupadas por tema. Una pregunta pasa a dominada cuando aciertas dos veces seguidas desde el último fallo.",
+  "errorNotebook.pending": "Pendientes",
+  "errorNotebook.dominatedThisWeek": "Dominadas esta semana",
+  "errorNotebook.excludedNotice":
+    "{count} fallos no aparecen aquí: son preguntas sin tema oficial validado y la app no las sirve en los tests.",
+  "errorNotebook.reviewTitle": "Repasar mis fallos",
+  "errorNotebook.reviewDescription":
+    "Un test solo con las preguntas pendientes, de la que más has fallado a la que menos.",
+  "errorNotebook.reviewStart": "Repasar mis fallos",
+  "errorNotebook.reviewAll": "Todas ({count})",
+  "errorNotebook.reviewOrder":
+    "Cada test guardado actualiza el cuaderno: al acertar dos veces seguidas, la pregunta sale de pendientes.",
+  "errorNotebook.reviewCapNote":
+    "El test admite hasta {cap} preguntas: entrarán las {cap} más falladas de las {count} pendientes.",
+  "errorNotebook.noPending":
+    "No te quedan fallos pendientes. Lo que has fallado está dominado o ya no tiene tema oficial.",
+  "errorNotebook.noDominated":
+    "Todavía no hay ninguna dominada. Hacen falta dos aciertos seguidos después de fallar.",
+  "errorNotebook.noDataTitle": "Todavía no hay fallos que estudiar",
+  "errorNotebook.noDataDescription":
+    "En cuanto termines un test con fallos, aparecerán aquí agrupados por tema.",
+  "errorNotebook.goToTrain": "Ir a Entrenar",
+  "errorNotebook.tabPending": "Pendientes ({count})",
+  "errorNotebook.tabDominated": "Dominadas ({count})",
+  "errorNotebook.groupCount": "{count} en este tema",
+  "errorNotebook.failedTimes": "Fallada {count}×",
+  "errorNotebook.lastFailed": "último fallo {date}",
+  "errorNotebook.dominatedOn": "dominada el {date}",
+  "errorNotebook.streak": "{count} de 2 aciertos seguidos",
+  "errorNotebook.yourAnswer": "Tu respuesta",
+  "errorNotebook.correctAnswer": "Correcta",
+  "errorNotebook.noAnswer": "sin respuesta",
+  "errorNotebook.showMore": "Ver enunciado completo",
+  "errorNotebook.showLess": "Ver menos",
+  "errorNotebook.badgePending": "Pendiente",
+  "errorNotebook.badgeDominated": "Dominada",
+  "errorNotebook.questionUnavailable": "Esta pregunta ya no está en el banco.",
+  "errorNotebook.noteAdd": "Añadir nota: por qué fallé",
+  "errorNotebook.noteEdit": "Editar nota",
+  "errorNotebook.notePlaceholder":
+    "Por qué fallé, qué confundí, qué tengo que recordar...",
+  "errorNotebook.noteSave": "Guardar nota",
+  "errorNotebook.noteSaving": "Guardando...",
+  "errorNotebook.noteSaved": "Nota guardada",
+  "errorNotebook.noteSaveFailed": "No se pudo guardar la nota",
+  "errorNotebook.notesUnavailable":
+    "No se han podido cargar tus notas en esta visita. No edites notas ahora: se podrían pisar.",
+  "errorNotebook.loadError":
+    "No se pudo leer tu historial de fallos. Vuelve a intentarlo en un momento.",
+  "errorNotebook.openFromTrain": "Ver el cuaderno de errores",
+
   "common.emptyState": "Sin datos",
 };
 

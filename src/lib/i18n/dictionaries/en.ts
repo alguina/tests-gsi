@@ -828,6 +828,64 @@ export const en: Dictionary = {
   "common.more": "+ {count} more",
   "common.configure": "Configure",
   "common.start": "Start",
+  "nav.errorNotebook": "Error notebook",
+  "progressSection.errorNotebookDescription":
+    "Your real mistakes by topic, with a note and a review of what is still pending.",
+
+  "errorNotebook.eyebrow": "Progress",
+  "errorNotebook.title": "Error notebook",
+  "errorNotebook.description":
+    "The questions you have failed in saved tests, grouped by topic. A question becomes mastered when you get it right twice in a row after failing it.",
+  "errorNotebook.pending": "Pending",
+  "errorNotebook.dominatedThisWeek": "Mastered this week",
+  "errorNotebook.excludedNotice":
+    "{count} mistakes are not listed here: their questions have no validated official topic, so the app does not serve them in tests.",
+  "errorNotebook.reviewTitle": "Review my mistakes",
+  "errorNotebook.reviewDescription":
+    "A test made only of the pending questions, from the one you failed most to the least.",
+  "errorNotebook.reviewStart": "Review my mistakes",
+  "errorNotebook.reviewAll": "All ({count})",
+  "errorNotebook.reviewOrder":
+    "Every saved test updates the notebook: two correct answers in a row take the question out of pending.",
+  "errorNotebook.reviewCapNote":
+    "A test takes up to {cap} questions: it will include the {cap} you failed most out of {count} pending.",
+  "errorNotebook.noPending":
+    "No pending mistakes left. What you failed is either mastered or no longer has an official topic.",
+  "errorNotebook.noDominated":
+    "Nothing mastered yet. It takes two correct answers in a row after failing.",
+  "errorNotebook.noDataTitle": "No mistakes to study yet",
+  "errorNotebook.noDataDescription":
+    "As soon as you finish a test with mistakes, they will show up here grouped by topic.",
+  "errorNotebook.goToTrain": "Go to Train",
+  "errorNotebook.tabPending": "Pending ({count})",
+  "errorNotebook.tabDominated": "Mastered ({count})",
+  "errorNotebook.groupCount": "{count} in this topic",
+  "errorNotebook.failedTimes": "Failed {count}×",
+  "errorNotebook.lastFailed": "last failed {date}",
+  "errorNotebook.dominatedOn": "mastered on {date}",
+  "errorNotebook.streak": "{count} of 2 correct in a row",
+  "errorNotebook.yourAnswer": "Your answer",
+  "errorNotebook.correctAnswer": "Correct",
+  "errorNotebook.noAnswer": "no answer",
+  "errorNotebook.showMore": "Show full question",
+  "errorNotebook.showLess": "Show less",
+  "errorNotebook.badgePending": "Pending",
+  "errorNotebook.badgeDominated": "Mastered",
+  "errorNotebook.questionUnavailable": "This question is no longer in the bank.",
+  "errorNotebook.noteAdd": "Add note: why I failed",
+  "errorNotebook.noteEdit": "Edit note",
+  "errorNotebook.notePlaceholder":
+    "Why I failed, what I mixed up, what I need to remember...",
+  "errorNotebook.noteSave": "Save note",
+  "errorNotebook.noteSaving": "Saving...",
+  "errorNotebook.noteSaved": "Note saved",
+  "errorNotebook.noteSaveFailed": "Could not save the note",
+  "errorNotebook.notesUnavailable":
+    "Your notes could not be loaded on this visit. Do not edit notes now: they could be overwritten.",
+  "errorNotebook.loadError":
+    "Your mistake history could not be read. Try again in a moment.",
+  "errorNotebook.openFromTrain": "Open the error notebook",
+
   "common.emptyState": "No data",
 };
 

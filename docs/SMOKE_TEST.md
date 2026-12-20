@@ -44,6 +44,17 @@ Run after major changes or before deploy.
 - [ ] Mark reviewed persists
 - [ ] Exclude from tests sets `is_active = false`
 
+## Error notebook (`/error-notebook`)
+
+- [ ] Lists only real failures from saved tests, grouped by official topic
+- [ ] Pending and mastered counters match the list tabs
+- [ ] A question with two correct answers in a row after failing moves to Mastered
+- [ ] A new failure sends a mastered question back to Pending
+- [ ] "Review my mistakes" starts a test with only pending questions, most failed first
+- [ ] Note saved on an error persists after reload and is per profile
+- [ ] Notice appears when failures are left out for having no validated topic
+- [ ] Empty state appears for a profile with no saved failures
+
 ## Automated tests
 
 ```bash

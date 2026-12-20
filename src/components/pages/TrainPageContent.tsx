@@ -273,9 +273,14 @@ export function TrainPageContent({
           }
           action={
             failedCount !== null && failedCount > 0 ? (
-              <Button onClick={handleStartFailedTest}>
-                {t("training.startMistakes")}
-              </Button>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <Button onClick={handleStartFailedTest}>
+                  {t("training.startMistakes")}
+                </Button>
+                <Button href="/error-notebook" variant="secondary">
+                  {t("errorNotebook.openFromTrain")}
+                </Button>
+              </div>
             ) : undefined
           }
         />
