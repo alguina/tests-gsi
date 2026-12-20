@@ -12,6 +12,8 @@ import { logServerEvent } from "@/lib/server/logger";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { getReliableOfficialTopic } from "@/lib/officialTopics";
 import { esPreguntaDeEstudio } from "@/lib/questionEligibility";
+import { selectPendingReviewIds } from "@/lib/errorNotebook";
+import { loadNotebookEntries } from "@/lib/errorNotebookServer";
 
 export const TEST_QUESTION_COUNTS = [10, 25, 50, 100] as const;
 export const FAILED_QUESTION_COUNTS = [10, 25, "all"] as const;
@@ -516,62 +518,11 @@ export async function selectFailedQuestionIds(
   userId: string,
   limit: number,
 ): Promise<string[]> {
-  const supabase = createServerSupabaseClient();
-
-  const { data, error } = await supabase
-    .from("attempts")
-    .select("question_id, is_correct, is_blank, answered_at, test_sessions!inner(mode)")
-    .eq("user_id", userId)
-    .neq("test_sessions.mode", TEST_MODE_OFFICIAL_TOPIC)
-    .order("answered_at", { ascending: false });
-
-  if (error) {
-    throw new Error(`Failed to load failed questions: ${error.message}`);
-  }
-
-  const stats = new Map<
-    string,
-    { failCount: number; lastFailedAt: string; latestIsCorrect: boolean }
-  >();
-
-  for (const attempt of data ?? []) {
-    const questionId = attempt.question_id as string;
-    const current = stats.get(questionId) ?? {
-      failCount: 0,
-      lastFailedAt: "",
-      latestIsCorrect: false,
-    };
-
-    if (!stats.has(questionId)) {
-      current.latestIsCorrect = attempt.is_correct === true;
-    }
-
-    if (!attempt.is_blank && !attempt.is_correct) {
-      current.failCount += 1;
-      if (!current.lastFailedAt) {
-        current.lastFailedAt = attempt.answered_at as string;
-      }
-    }
-
-    stats.set(questionId, current);
-  }
-
-  return [...stats.entries()]
-    .filter(
-      ([questionId, value]) =>
-        value.failCount > 0 &&
-        !value.latestIsCorrect &&
-        esPreguntaDeEstudio(questionId),
-    )
-    .sort((left, right) => {
-      if (right[1].failCount !== left[1].failCount) {
-        return right[1].failCount - left[1].failCount;
-      }
-
-      return right[1].lastFailedAt.localeCompare(left[1].lastFailedAt);
-    })
-    .slice(0, limit)
-    .map(([questionId]) => questionId);
+  // Una sola regla de "fallo pendiente" en toda la app: la del cuaderno de
+  // errores. Así el contador de inicio, Entrenar > Fallos y el cuaderno no
+  // pueden dar números distintos.
+  const entries = await loadNotebookEntries(userId);
+  return selectPendingReviewIds(entries, limit);
 }
 
 export async function startFailedQuestionsSession(

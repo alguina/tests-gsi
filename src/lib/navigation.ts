@@ -26,7 +26,7 @@ export const PRIMARY_NAV_SECTIONS: NavSection[] = [
     id: "progress",
     href: "/progress",
     labelKey: "nav.progress",
-    matchPaths: ["/dashboard", "/history", "/review-topics"],
+    matchPaths: ["/dashboard", "/history", "/review-topics", "/error-notebook"],
   },
   {
     id: "more",
@@ -79,6 +79,11 @@ export const PROGRESS_SECTION_LINKS: NavLinkItem[] = [
     href: "/review-topics",
     labelKey: "nav.reviewTopics",
     descriptionKey: "progressSection.topicsDescription",
+  },
+  {
+    href: "/error-notebook",
+    labelKey: "nav.errorNotebook",
+    descriptionKey: "progressSection.errorNotebookDescription",
   },
   {
     href: "/temario-oficial",
