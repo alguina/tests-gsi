@@ -6,6 +6,7 @@ import {
   computePlanTrack,
   computeWeekProgress,
   expectedTopicsByDate,
+  formatReviewTopicCodes,
   ON_TRACK_TOLERANCE_DAYS,
   parseTopicCodes,
   planDateForTopics,
@@ -265,6 +266,31 @@ describe("avance semana a semana del calendario", () => {
     expect(weeks[0].completedTopics).toBe(2);
     expect(weeks[0].expectedTopics).toBe(3);
     expect(weeks[0].pendingTopics).toBe(1);
+  });
+
+  it("asigna los repasos D+7 y D+30 a las semanas 1, 2, 5 y 11", () => {
+    const weeks = computeWeekProgress({ today: "2027-03-07", coveredTopicCodes: allCodes });
+
+    // Semana 1 (21–27 dic): D+7 usa el tramo previo; D+30 todavía no existe.
+    expect(weeks[1].reviewD7Topics).toEqual(["I.1", "I.2", "I.3"]);
+    expect(weeks[1].reviewD30Topics).toEqual([]);
+    // Semana 2: D+7 es la semana 1 y D+30 todavía no existe.
+    expect(weeks[2].reviewD7Topics).toEqual(["I.4", "I.5", "I.6", "I.7", "I.8"]);
+    expect(weeks[2].reviewD30Topics).toEqual([]);
+    // Semana 5: D+7 mira la 4 y D+30 la 1.
+    expect(weeks[5].reviewD7Topics).toEqual(["II.9", "II.10", "II.11", "II.12", "II.13"]);
+    expect(weeks[5].reviewD30Topics).toEqual(["I.4", "I.5", "I.6", "I.7", "I.8"]);
+    // Semana 11: D+7 mira la 10 y D+30 la 7.
+    expect(weeks[11].reviewD7Topics).toEqual(["IV.7", "IV.8", "IV.9", "IV.10", "IV.11"]);
+    expect(weeks[11].reviewD30Topics).toEqual(["III.7", "III.8", "III.9", "III.10", "III.11"]);
+  });
+
+  it("formatea listas vacías y semanas que cruzan bloques sin sugerir rangos", () => {
+    expect(formatReviewTopicCodes([])).toBe("—");
+    expect(formatReviewTopicCodes(["I.4", "I.5", "I.6"])).toBe("I.4–I.6");
+    expect(formatReviewTopicCodes(["I.9", "I.10", "II.1", "II.2", "II.3"])).toBe(
+      "I.9, I.10, II.1, II.2, II.3",
+    );
   });
 
   it("las semanas futuras no piden nada y no cuentan temas de otros tramos", () => {

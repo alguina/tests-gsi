@@ -125,6 +125,7 @@ export const en: Dictionary = {
   "studyPlan.weeklyWork": "Weekly work",
   "studyPlan.practiceNormal": "Mon–Fri: one topic a day (3 h reading in OpoCima + 1 h topic test and D+1 review). Saturday: 2 h partial practical case + 2 h D+7 and D+30 review. Sunday off.",
   "studyPlan.practiceHoliday": "Reduced holiday week: reading and topic tests. Keep reviews; the practical case is optional.",
+  "studyPlan.reviewTopics": "D+7 review: {d7} · D+30 review: {d30}",
   "studyPlan.milestones": "Checkpoints",
   "studyPlan.secondPass": "Second pass · 8 Mar – 4 Apr",
   "studyPlan.secondPassHelp": "One block per week. Do not reread everything: use the short edition, mistake log and weak sections.",

@@ -12,6 +12,7 @@ import { PLAN_MILESTONES, SECOND_PASS_WEEKS } from "@/lib/studyPlan";
 import {
   buildFirstPassSchedule,
   computeWeekProgress,
+  formatReviewTopicCodes,
   type PlanWeekStatus,
 } from "@/lib/studyPlanProgress";
 
@@ -93,9 +94,19 @@ export function StudyPlanPageContent() {
                   ) : null}
                 </div>
                 <p className="text-sm font-semibold text-accent">{item.week.topics}</p>
-                <p className="text-sm text-text-secondary">
-                  {t(item.week.practice === "holiday" ? "studyPlan.practiceHoliday" : "studyPlan.practiceNormal")}
-                </p>
+                <div>
+                  <p className="text-sm text-text-secondary">
+                    {t(item.week.practice === "holiday" ? "studyPlan.practiceHoliday" : "studyPlan.practiceNormal")}
+                  </p>
+                  {week ? (
+                    <p className="mt-1 text-xs leading-5 text-text-muted">
+                      {t("studyPlan.reviewTopics", {
+                        d7: formatReviewTopicCodes(week.reviewD7Topics),
+                        d30: formatReviewTopicCodes(week.reviewD30Topics),
+                      })}
+                    </p>
+                  ) : null}
+                </div>
                 <div className="space-y-1">
                   {week ? (
                     <>
