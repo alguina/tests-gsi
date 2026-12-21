@@ -217,7 +217,7 @@ function toRow(key: string, progress: StudyTopicProgress): StudyProgressRow {
   };
 }
 
-function fromRow(row: StudyProgressRow): StudyTopicProgress {
+export function studyProgressFromRow(row: StudyProgressRow): StudyTopicProgress {
   return {
     status: row.status === "completed" ? "completed" : "in-progress",
     page: Math.max(1, Math.trunc(Number(row.page)) || 1),
@@ -255,7 +255,7 @@ export function mergeStudyProgressRows(
 
     if (!localEntry) {
       if (!remoteRow || remoteRow.status === "not-started") continue;
-      merged[key] = fromRow(remoteRow);
+      merged[key] = studyProgressFromRow(remoteRow);
       continue;
     }
 
@@ -282,13 +282,13 @@ export function mergeStudyProgressRows(
     }
 
     if (order < 0) {
-      merged[key] = fromRow(remoteRow);
+      merged[key] = studyProgressFromRow(remoteRow);
       continue;
     }
 
     merged[key] = isNewer(localEntry.updatedAt, remoteRow.updated_at)
       ? localEntry
-      : fromRow(remoteRow);
+      : studyProgressFromRow(remoteRow);
   }
 
   return { merged, toPush };
