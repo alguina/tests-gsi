@@ -257,6 +257,19 @@ export function OfflinePageContent() {
 
       <Card as="section" className="mt-6">
         <h2 className="text-base font-medium tracking-tight text-text-primary">
+          {t("offline.capabilitiesTitle")}
+        </h2>
+        <ul className="mt-3 space-y-2 text-sm leading-6 text-text-secondary">
+          <li>{t("offline.capabilityRandom")}</li>
+          <li>{t("offline.capabilityTopic")}</li>
+          <li>{t("offline.capabilitySimulation")}</li>
+          <li>{t("offline.capabilityMistakes")}</li>
+          <li>{t("offline.capabilityHistory")}</li>
+        </ul>
+      </Card>
+
+      <Card as="section" className="mt-6">
+        <h2 className="text-base font-medium tracking-tight text-text-primary">
           {t("offline.queueTitle")}
         </h2>
         <p className="mt-2 text-sm text-text-secondary">

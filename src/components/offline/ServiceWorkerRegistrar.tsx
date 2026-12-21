@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { syncOfflineQueueOnce } from "@/lib/offline/sync";
+import { handleOfflineNavigationFallback } from "@/lib/offline/navigationFallback";
 
 export const OFFLINE_SYNCED_EVENT = "gsi-a2:offline-synced";
 
@@ -18,6 +19,16 @@ export function ServiceWorkerRegistrar() {
     }
 
     let cancelled = false;
+
+    function handleServiceWorkerMessage(event: MessageEvent) {
+      handleOfflineNavigationFallback(
+        event.data,
+        window.location.origin,
+        (href) => window.location.assign(href),
+      );
+    }
+
+    navigator.serviceWorker.addEventListener("message", handleServiceWorkerMessage);
 
     void navigator.serviceWorker
       .register("/sw.js", { scope: "/" })
@@ -38,6 +49,7 @@ export function ServiceWorkerRegistrar() {
 
     return () => {
       cancelled = true;
+      navigator.serviceWorker.removeEventListener("message", handleServiceWorkerMessage);
       window.removeEventListener("online", syncNow);
     };
   }, []);
