@@ -49,7 +49,7 @@ export type OfflinePackResult = {
   explanations: number;
   bankBytes: number;
   pdfs: { count: number; bytes: number; failed: string[] };
-  pages: { count: number; failed: string[] };
+  pages: { count: number; failed: string[]; assets: number };
   cache: CacheMeasurement;
   storage: { usageBytes: number; quotaBytes: number } | null;
 };
@@ -251,7 +251,7 @@ export async function downloadOfflinePack(
     explanations: bank.explanations,
     bankBytes: bank.bytes,
     pdfs: { count: pdfs.done, bytes: pdfs.bytes, failed: pdfs.failed },
-    pages: { count: pages.done, failed: pages.failed },
+    pages: { count: pages.done, failed: pages.failed, assets: pages.assets },
     cache,
     storage: await readStorageEstimate(),
   };
