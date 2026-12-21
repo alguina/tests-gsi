@@ -11,7 +11,7 @@ import {
 import { logServerEvent } from "@/lib/server/logger";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { getReliableOfficialTopic } from "@/lib/officialTopics";
-import { esPreguntaDeEstudio } from "@/lib/questionEligibility";
+import { getServedQuestionIds } from "@/lib/questionEligibility";
 import { visibleOptions } from "@/lib/answerOptions";
 import { selectPendingReviewIds } from "@/lib/errorNotebook";
 import { loadNotebookEntries } from "@/lib/errorNotebookServer";
@@ -194,31 +194,6 @@ async function persistSessionQuestions(
   if (error) {
     throw new Error(`Failed to save session questions: ${error.message}`);
   }
-}
-
-/** Muestra aleatoria maxima que se pide a la base para filtrar por el banco de estudio. */
-const STUDY_SAMPLE_MAX = 1000;
-/** El banco servible es ~24% del total, asi que se pide varias veces el tamano del test. */
-const STUDY_SAMPLE_FACTOR = 6;
-
-function studySampleSize(limit: number): number {
-  return Math.min(STUDY_SAMPLE_MAX, Math.max(limit * STUDY_SAMPLE_FACTOR, 60));
-}
-
-async function fetchRandomQuestionSample(
-  limit: number,
-): Promise<DbQuestionRow[]> {
-  const supabase = createServerSupabaseClient();
-
-  const { data, error } = await supabase.rpc("get_random_questions", {
-    question_limit: limit,
-  });
-
-  if (error) {
-    throw new Error(`Failed to fetch questions: ${error.message}`);
-  }
-
-  return (data ?? []) as DbQuestionRow[];
 }
 
 export async function startRandomTestSession(
@@ -598,13 +573,15 @@ function shuffleInPlace<T>(items: T[]): T[] {
 async function collectPlayableQuestions(
   ids: string[],
   limit: number,
+  batchSize = 30,
 ): Promise<TestQuestion[]> {
   if (limit <= 0) return [];
   const supabase = createServerSupabaseClient();
   const collected: TestQuestion[] = [];
+  const size = Math.max(1, Math.trunc(batchSize));
 
-  for (let offset = 0; offset < ids.length && collected.length < limit; offset += 30) {
-    const slice = ids.slice(offset, offset + 30);
+  for (let offset = 0; offset < ids.length && collected.length < limit; offset += size) {
+    const slice = ids.slice(offset, offset + size);
     const { data, error } = await supabase.from("questions").select("id")
       .in("id", slice).eq("is_active", true);
     if (error) throw new Error(`Failed to fetch questions: ${error.message}`);
@@ -830,6 +807,23 @@ export async function startExamSimulationSession(
   };
 }
 
+/** Tanda de ids por consulta en el test aleatorio: 100 ids caben de sobra en la URL. */
+const RANDOM_QUESTION_BATCH = 100;
+
+/**
+ * Preguntas de un test aleatorio (Entrenar > Aleatorio y simulacro de examen).
+ *
+ * Antes se pedian a la base con la funcion `get_random_questions`, que hace
+ * `order by random()` sobre las 77.961 filas del banco: en produccion pasaba del
+ * limite de tiempo y devolvia timeout, asi que el test no llegaba a cargar.
+ *
+ * Ahora se eligen en la propia app: se barajan los ids del banco servible (las
+ * preguntas distintas de confianza alta del mapa de temas, el mismo conjunto que
+ * usan los tests por tema y el modo sin conexion) y se piden a la base solo las
+ * que hacen falta, en tandas cortas. El muestreo es uniforme sobre ese banco, que
+ * es el mismo que veia la funcion, asi que el reparto por bloques no cambia; las
+ * preguntas se construyen y se corrigen igual que en el resto de modos.
+ */
 export async function fetchRandomTestQuestions(
   limit: number,
 ): Promise<TestQuestion[]> {
@@ -837,66 +831,26 @@ export async function fetchRandomTestQuestions(
     throw new Error("INVALID_QUESTION_COUNT");
   }
 
-  const supabase = createServerSupabaseClient();
+  // slice() para no barajar la lista cacheada del banco.
+  const candidates = shuffleInPlace(getServedQuestionIds().slice());
+  // Se miran como mucho unos cientos de candidatos (4 veces lo pedido, minimo
+  // 300): basta para llenar el test y no encadena consultas si la base viniera
+  // casi vacia.
+  const questions = await collectPlayableQuestions(
+    candidates.slice(0, Math.max(limit * 4, 300)),
+    limit,
+    RANDOM_QUESTION_BATCH,
+  );
 
-  // Solo se sirven preguntas del programa A2 con confianza alta: se pide una
-  // muestra mayor y se filtra antes de montar el test.
-  const elegibles = (
-    await fetchRandomQuestionSample(studySampleSize(limit))
-  ).filter((question) => esPreguntaDeEstudio(question.id));
-
-  if (elegibles.length < limit) {
-    const refuerzo = await fetchRandomQuestionSample(STUDY_SAMPLE_MAX);
-    const vistos = new Set(elegibles.map((question) => question.id));
-
-    for (const question of refuerzo) {
-      if (vistos.has(question.id) || !esPreguntaDeEstudio(question.id)) {
-        continue;
-      }
-      elegibles.push(question);
-      vistos.add(question.id);
-    }
-  }
-
-  if (!elegibles.length) {
+  if (!questions.length) {
     throw new Error("NO_QUESTIONS_AVAILABLE");
   }
 
-  if (elegibles.length < limit) {
-    throw new Error(`INSUFFICIENT_QUESTIONS:${elegibles.length}`);
+  if (questions.length < limit) {
+    throw new Error(`INSUFFICIENT_QUESTIONS:${questions.length}`);
   }
 
-  const questionRows = elegibles.slice(0, limit);
-
-  const questionIds = questionRows.map((question) => question.id);
-
-  const { data: answers, error: answersError } = await supabase
-    .from("answers")
-    .select("id, question_id, letter, text, is_correct")
-    .in("question_id", questionIds);
-
-  if (answersError) {
-    throw new Error(`Failed to fetch answers: ${answersError.message}`);
-  }
-
-  const answersByQuestionId = groupAnswersByQuestionId(
-    (answers ?? []) as DbAnswerRow[],
-  );
-
-  return questionRows
-    .map((question) => {
-      const official = getReliableOfficialTopic(question.id);
-      return {
-        id: question.id,
-        text: question.text,
-        block: official?.titulo ?? null,
-        topic: official ? `${official.bloque}.${official.tema}` : null,
-        year: question.year,
-        exam: question.exam,
-        answers: answersByQuestionId.get(question.id) ?? [],
-      };
-    })
-    .filter((question) => question.answers.length > 0);
+  return questions;
 }
 
 export async function submitTestSession(
