@@ -130,3 +130,24 @@ export function getResumenBanco(): ResumenBanco {
 export function getDisponibilidadPorTema(): Record<string, DisponibilidadTema> {
   return getDisponibilidadBanco().porTema;
 }
+
+let cacheIdsServidas: string[] | null = null;
+
+/**
+ * Ids representativos de las preguntas distintas que la app sirve de verdad.
+ *
+ * Es exactamente el mismo conjunto que reparten los tests por tema
+ * (`getOfficialTopicQuestionIds`) y el que suma el cubo "estudio" de
+ * `getDisponibilidadBanco`: un id por pregunta, sin las copias que deja el
+ * importar el mismo examen varios anos. Cualquier modo que tenga que elegir
+ * preguntas al azar debe salir de aqui, no de una consulta a la base.
+ */
+export function getServedQuestionIds(): string[] {
+  if (!cacheIdsServidas) {
+    cacheIdsServidas = DISTINCT_QUESTION_IDS.filter((questionId) =>
+      esPreguntaDeEstudio(questionId),
+    );
+  }
+
+  return cacheIdsServidas;
+}
