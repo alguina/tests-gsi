@@ -6,6 +6,7 @@ import {
   getStudyProgress,
   isNewer,
   mergeStudyProgressRows,
+  studyProgressFromRow,
   writeStudyProgressCache,
   type StudyProgressChange,
   type StudyProgressMap,
@@ -181,10 +182,6 @@ async function syncOnce(profileId: string): Promise<StudyProgressSyncResult> {
   const local = getStudyProgress(profileId);
   const { merged, toPush } = mergeStudyProgressRows(local, remote);
 
-  if (JSON.stringify(merged) !== JSON.stringify(local)) {
-    writeStudyProgressCache(profileId, merged);
-  }
-
   // Lo que se manda: lo que el navegador tiene por delante de la base, mas los
   // cambios que quedaron en la cola (los reinicios solo viven ahi).
   const candidates = new Map<string, StudyProgressRow>();
@@ -218,6 +215,20 @@ async function syncOnce(profileId: string): Promise<StudyProgressSyncResult> {
     }
 
     pushed = rows.length;
+
+    // Lo que se acaba de subir es lo que vale aqui tambien: un reinicio borra el
+    // tema del navegador en el mismo paso, sin esperar a la siguiente vuelta.
+    for (const row of rows) {
+      if (row.status === "not-started") {
+        delete merged[row.topic_key];
+      } else {
+        merged[row.topic_key] = studyProgressFromRow(row);
+      }
+    }
+  }
+
+  if (JSON.stringify(merged) !== JSON.stringify(local)) {
+    writeStudyProgressCache(profileId, merged);
   }
 
   // La cola se vacia cuando la base ya tiene la decision (subida o descartada
