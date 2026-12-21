@@ -91,14 +91,26 @@ describe("test aleatorio sin la funcion get_random_questions", () => {
     expect(state.rpcCalls).toBe(0);
   });
 
-  it("reparte por bloques como el banco: salen preguntas de varios bloques", async () => {
-    const questions = await fetchRandomTestQuestions(50);
-    const blocks = new Set(
-      questions.map((question) => getOfficialTopic(question.id)!.bloque),
-    );
+  it("reparte por bloques en proporcion a los temas del programa, no a partes iguales", async () => {
+    const questions = await fetchRandomTestQuestions(10);
+    const perBlock: Record<string, number> = {};
 
-    expect(questions).toHaveLength(50);
-    expect(blocks.size).toBeGreaterThanOrEqual(2);
+    for (const question of questions) {
+      const bloque = getOfficialTopic(question.id)!.bloque;
+      perBlock[bloque] = (perBlock[bloque] ?? 0) + 1;
+    }
+
+    // Anexo IX, punto 4: 10/17/15/16 temas de 58.
+    expect(perBlock).toEqual({ I: 2, II: 3, III: 2, IV: 3 });
+  });
+
+  it("sale mezclado: los bloques no van agrupados", async () => {
+    const questions = await fetchRandomTestQuestions(100);
+    const blocks = questions.map((question) => getOfficialTopic(question.id)!.bloque);
+    const changes = blocks.filter((bloque, index) => index > 0 && bloque !== blocks[index - 1]);
+
+    expect(blocks).toHaveLength(100);
+    expect(changes.length).toBeGreaterThan(50);
   });
 
   it("no repite el mismo test dos veces seguidas", async () => {

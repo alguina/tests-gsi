@@ -10,8 +10,9 @@ import {
 } from "@/lib/questionExplanations";
 import { logServerEvent } from "@/lib/server/logger";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { getReliableOfficialTopic } from "@/lib/officialTopics";
+import { getReliableOfficialTopic, TEMARIO_OFICIAL } from "@/lib/officialTopics";
 import { getServedQuestionIds } from "@/lib/questionEligibility";
+import { allocateQuotas, type RepartoBloques } from "@/lib/randomTestSelection";
 import { visibleOptions } from "@/lib/answerOptions";
 import { selectPendingReviewIds } from "@/lib/errorNotebook";
 import { loadNotebookEntries } from "@/lib/errorNotebookServer";
@@ -811,18 +812,65 @@ export async function startExamSimulationSession(
 const RANDOM_QUESTION_BATCH = 100;
 
 /**
+ * Temas del programa por bloque, tal como los fija el anexo IX de la
+ * convocatoria (BOE-A-2026-24839): 10 + 17 + 15 + 16 = 58.
+ */
+function temasPorBloque(): RepartoBloques {
+  const weights: RepartoBloques = {};
+
+  for (const tema of TEMARIO_OFICIAL) {
+    weights[tema.bloque] = (weights[tema.bloque] ?? 0) + 1;
+  }
+
+  return weights;
+}
+
+let cacheIdsPorBloque: Map<string, string[]> | null = null;
+
+/** Banco servible repartido por bloque del programa (una vez por proceso). */
+function getServedIdsByBlock(): Map<string, string[]> {
+  if (cacheIdsPorBloque) {
+    return cacheIdsPorBloque;
+  }
+
+  const porBloque = new Map<string, string[]>();
+
+  for (const questionId of getServedQuestionIds()) {
+    const bloque = getReliableOfficialTopic(questionId)?.bloque;
+
+    if (!bloque) {
+      continue;
+    }
+
+    const lista = porBloque.get(bloque);
+
+    if (lista) {
+      lista.push(questionId);
+    } else {
+      porBloque.set(bloque, [questionId]);
+    }
+  }
+
+  cacheIdsPorBloque = porBloque;
+  return porBloque;
+}
+
+/**
  * Preguntas de un test aleatorio (Entrenar > Aleatorio y simulacro de examen).
  *
  * Antes se pedian a la base con la funcion `get_random_questions`, que hace
  * `order by random()` sobre las 77.961 filas del banco: en produccion pasaba del
  * limite de tiempo y devolvia timeout, asi que el test no llegaba a cargar.
  *
- * Ahora se eligen en la propia app: se barajan los ids del banco servible (las
- * preguntas distintas de confianza alta del mapa de temas, el mismo conjunto que
- * usan los tests por tema y el modo sin conexion) y se piden a la base solo las
- * que hacen falta, en tandas cortas. El muestreo es uniforme sobre ese banco, que
- * es el mismo que veia la funcion, asi que el reparto por bloques no cambia; las
- * preguntas se construyen y se corrigen igual que en el resto de modos.
+ * Ahora se eligen en la propia app sobre el banco servible (las preguntas
+ * distintas de confianza alta del mapa de temas, el mismo conjunto que usan los
+ * tests por tema y el modo sin conexion) y se piden a la base solo las que hacen
+ * falta, en tandas cortas.
+ *
+ * El reparto no es a partes iguales entre bloques: va en proporcion a los temas
+ * que la convocatoria asigna a cada bloque (anexo IX, punto 4: 10/17/15/16 de
+ * 58), que es el unico reparto por bloques que fija el BOE. Ver
+ * `randomTestSelection`.
  */
 export async function fetchRandomTestQuestions(
   limit: number,
@@ -831,26 +879,72 @@ export async function fetchRandomTestQuestions(
     throw new Error("INVALID_QUESTION_COUNT");
   }
 
-  // slice() para no barajar la lista cacheada del banco.
-  const candidates = shuffleInPlace(getServedQuestionIds().slice());
-  // Se miran como mucho unos cientos de candidatos (4 veces lo pedido, minimo
-  // 300): basta para llenar el test y no encadena consultas si la base viniera
-  // casi vacia.
-  const questions = await collectPlayableQuestions(
-    candidates.slice(0, Math.max(limit * 4, 300)),
-    limit,
-    RANDOM_QUESTION_BATCH,
-  );
+  const poolByBlock = getServedIdsByBlock();
+  const available: RepartoBloques = {};
 
-  if (!questions.length) {
+  for (const [bloque, ids] of poolByBlock) {
+    available[bloque] = ids.length;
+  }
+
+  const quotas = allocateQuotas(limit, temasPorBloque(), available);
+  const picked: TestQuestion[] = [];
+  const pickedIds = new Set<string>();
+
+  for (const [bloque, quota] of Object.entries(quotas)) {
+    if (quota <= 0) {
+      continue;
+    }
+
+    const candidates = shuffleInPlace([...(poolByBlock.get(bloque) ?? [])]);
+    const batch = await collectPlayableQuestions(
+      candidates.slice(0, Math.max(quota * 3, 30)),
+      quota,
+      RANDOM_QUESTION_BATCH,
+    );
+
+    for (const question of batch) {
+      if (pickedIds.has(question.id) || picked.length >= limit) {
+        continue;
+      }
+
+      pickedIds.add(question.id);
+      picked.push(question);
+    }
+  }
+
+  if (!picked.length) {
     throw new Error("NO_QUESTIONS_AVAILABLE");
   }
 
-  if (questions.length < limit) {
-    throw new Error(`INSUFFICIENT_QUESTIONS:${questions.length}`);
+  // Si algun bloque se ha quedado corto (filas inactivas o sin opciones
+  // validas), el resto del test se completa con lo que quede del banco.
+  if (picked.length < limit) {
+    const remaining = shuffleInPlace(
+      getServedQuestionIds().filter((questionId) => !pickedIds.has(questionId)),
+    );
+    const missing = limit - picked.length;
+    const fill = await collectPlayableQuestions(
+      remaining.slice(0, Math.max(missing * 4, 100)),
+      missing,
+      RANDOM_QUESTION_BATCH,
+    );
+
+    for (const question of fill) {
+      if (pickedIds.has(question.id) || picked.length >= limit) {
+        continue;
+      }
+
+      pickedIds.add(question.id);
+      picked.push(question);
+    }
   }
 
-  return questions;
+  if (picked.length < limit) {
+    throw new Error(`INSUFFICIENT_QUESTIONS:${picked.length}`);
+  }
+
+  // El test sale mezclado: los bloques no van agrupados.
+  return shuffleInPlace(picked);
 }
 
 export async function submitTestSession(
