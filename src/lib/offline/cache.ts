@@ -88,13 +88,42 @@ export async function measureCaches(): Promise<CacheMeasurement> {
   return result;
 }
 
+const BUILD_ASSET_PATTERN = /\/_next\/static\/[A-Za-z0-9._\-\/~%]+/g;
+
+/**
+ * Guarda el HTML de una pantalla y devuelve su texto, para poder sacar de ahi
+ * los ficheros del build (JS, CSS) que esa pantalla necesita.
+ */
+async function cachePage(url: string): Promise<string> {
+  const cache = await caches.open(OFFLINE_CACHE_PAGES);
+  const response = await fetch(url, {
+    cache: "no-store",
+    credentials: "same-origin",
+    headers: { "x-offline-warm": "1" },
+  });
+
+  if (!response.ok) {
+    throw new Error(`DOWNLOAD_FAILED:${url}:${response.status}`);
+  }
+
+  const html = await response.clone().text();
+  await cache.put(new Request(url), response);
+
+  return html;
+}
+
+/**
+ * Guarda las pantallas y, ademas, los ficheros del build que referencian: sin
+ * ellos el HTML guardado se abre sin estilos ni JavaScript.
+ */
 export async function warmRoutes(
   routes: string[],
   onEach: (done: number, total: number) => void,
   concurrency = 3,
-): Promise<{ done: number; failed: string[] }> {
+): Promise<{ done: number; failed: string[]; assets: number }> {
   let done = 0;
   const failed: string[] = [];
+  const assets = new Set<string>();
   const queue = [...routes];
 
   async function worker() {
@@ -103,7 +132,10 @@ export async function warmRoutes(
       if (!route) return;
 
       try {
-        await putInCache(OFFLINE_CACHE_PAGES, route);
+        const html = await cachePage(route);
+        for (const match of html.match(BUILD_ASSET_PATTERN) ?? []) {
+          assets.add(match.replaceAll("\\/", "/"));
+        }
       } catch {
         failed.push(route);
       } finally {
@@ -117,7 +149,31 @@ export async function warmRoutes(
     Array.from({ length: Math.min(concurrency, routes.length || 1) }, worker),
   );
 
-  return { done, failed };
+  const assetQueue = [...assets];
+  const total = routes.length + assetQueue.length;
+  let stored = 0;
+
+  async function assetWorker() {
+    for (;;) {
+      const asset = assetQueue.shift();
+      if (!asset) return;
+
+      try {
+        await putInCache(OFFLINE_CACHE_ASSETS, asset);
+      } catch {
+        failed.push(asset);
+      } finally {
+        stored += 1;
+        onEach(done + stored, total);
+      }
+    }
+  }
+
+  await Promise.all(
+    Array.from({ length: Math.min(4, assetQueue.length || 1) }, assetWorker),
+  );
+
+  return { done, failed, assets: assets.size };
 }
 
 export async function cachePdfs(
