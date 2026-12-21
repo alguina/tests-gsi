@@ -900,5 +900,60 @@ export const es: Dictionary = {
   "errorNotebook.openFromTrain": "Ver el cuaderno de errores",
 
   "common.emptyState": "Sin datos",
+
+  "nav.offline": "Sin conexión",
+  "moreSection.offlineDescription":
+    "Descarga el temario y las preguntas para abrir la app, leer y hacer test sin cobertura.",
+
+  "offline.eyebrow": "Sin conexión",
+  "offline.title": "Modo sin conexión",
+  "offline.description":
+    "Guarda en este dispositivo lo necesario para abrir la app, leer el temario y hacer test sin red. Lo que hagas sin cobertura se sube solo cuando vuelvas a tener conexión.",
+  "offline.readyTitle": "Descargado en este dispositivo",
+  "offline.readyBody":
+    "Puedes abrir la app, leer los PDFs del temario y hacer test sin red. Los resultados y el avance de lectura se quedan aquí hasta que vuelva la conexión.",
+  "offline.notReadyTitle": "Todavía no está descargado",
+  "offline.notReadyBody":
+    "La descarga guarda las pantallas de la app, los 174 PDFs del temario y el banco de preguntas jugables con sus explicaciones. Tarda un rato y se hace una sola vez.",
+  "offline.badgeReady": "Listo sin conexión",
+  "offline.badgeEmpty": "Sin descargar",
+  "offline.statQuestions": "Preguntas guardadas",
+  "offline.statExplanations": "Explicaciones guardadas",
+  "offline.statPdfs": "PDFs del temario",
+  "offline.statPages": "Pantallas guardadas",
+  "offline.statBank": "Peso del banco (datos)",
+  "offline.statDownloadedAt": "Descargado el",
+  "offline.measured":
+    "Ocupa {size} de datos guardados por la app. El navegador usa {usage} en total para este sitio, contando código y datos internos.",
+  "offline.download": "Descargar para usar sin conexión",
+  "offline.update": "Actualizar la descarga",
+  "offline.remove": "Borrar la descarga",
+  "offline.downloading": "Descargando…",
+  "offline.error": "La descarga no ha terminado: {detail}",
+  "offline.unsupported":
+    "Este navegador no permite guardar la app para usarla sin conexión. En el iPhone, ábrela en Safari y añádela a la pantalla de inicio.",
+  "offline.phaseManifest": "Preparando la descarga…",
+  "offline.phasePages": "Guardando pantallas: {done} de {total}",
+  "offline.phasePdfs": "Guardando PDFs del temario: {done} de {total}",
+  "offline.phaseBank": "Guardando preguntas: {done} de {total}",
+  "offline.queueTitle": "Resultados sin subir",
+  "offline.queuePending":
+    "Hay {count} resultados guardados en este dispositivo esperando conexión. Se suben solos, sin duplicarse.",
+  "offline.queueEmpty":
+    "No hay nada pendiente: todo lo que has hecho está subido.",
+  "offline.syncNow": "Subir ahora",
+  "offline.syncDone": "Subidos {count} resultados.",
+  "offline.syncNothing": "No había nada pendiente de subir.",
+  "offline.howTitle": "Cómo funciona en cada aparato",
+  "offline.howMac": "En el Mac no hay que instalar nada: abre la misma web y funciona igual sin red.",
+  "offline.howIphone":
+    "En el iPhone, con la app añadida a la pantalla de inicio, la copia se rellena sola al descargarla aquí.",
+  "offline.howLimits":
+    "Sin red no hay estadísticas al día ni sincronización hasta que vuelvas a tener cobertura. Si el iPhone pasa semanas sin abrir la app, iOS puede borrar la copia: se vuelve a descargar sola al abrirla con conexión.",
+
+  "test.offlineSaved":
+    "Hecho sin conexión. El resultado se guarda en este dispositivo y se sube solo cuando vuelva la red.",
+  "test.offlineStartFailed":
+    "Sin conexión no se puede preparar ese test. Descarga el modo sin conexión en Más → Sin conexión, o elige un test aleatorio o por tema.",
 };
 

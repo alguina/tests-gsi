@@ -22,6 +22,11 @@ import { Card } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { mapTestError, mapTestErrorCode } from "@/lib/testErrors";
+import { isOfflinePackReady } from "@/lib/offline/prepare";
+import {
+  startOfflineTestSession,
+  submitOfflineTestSession,
+} from "@/lib/offline/session";
 import {
   AUTOSAVE_DEBOUNCE_MS,
   clearLocalDraftCache,
@@ -119,6 +124,10 @@ function findPreviousUnansweredIndex(
   return [...indices].reverse().find((index) => index < fromIndex) ?? null;
 }
 
+function isOfflineNow(): boolean {
+  return typeof navigator !== "undefined" && !navigator.onLine;
+}
+
 export function TestPageContent({
   autoStart,
   resumeSessionId,
@@ -145,6 +154,9 @@ export function TestPageContent({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
   const [isOffline, setIsOffline] = useState(false);
+  const [isOfflineSession, setIsOfflineSession] = useState(false);
+  const [offlineNotice, setOfflineNotice] = useState<string | null>(null);
+  const offlineStartedAtRef = useRef<string>(new Date().toISOString());
   const [reviewUnansweredMode, setReviewUnansweredMode] = useState(false);
   const [unansweredNotice, setUnansweredNotice] = useState<string | null>(null);
   const [activeSession, setActiveSession] = useState<InProgressSession | null>(
@@ -207,6 +219,38 @@ export function TestPageContent({
       try {
         let started;
 
+        if (isOfflineNow()) {
+          if (
+            (config.mode === "random" || config.mode === "official-topic") &&
+            typeof config.count === "number" &&
+            profileId &&
+            (await isOfflinePackReady())
+          ) {
+            const offlineStarted = await startOfflineTestSession({
+              mode: config.mode,
+              count: config.count,
+              topics: config.topics,
+              userId: profileId,
+            });
+
+            offlineStartedAtRef.current = offlineStarted.startedAt;
+            setIsOfflineSession(true);
+            setOfflineNotice(null);
+            applyStartedSession({
+              sessionId: offlineStarted.sessionId,
+              questions: offlineStarted.questions,
+              mode: offlineStarted.mode,
+              draft: offlineStarted.draft,
+            });
+            return;
+          }
+
+          setLoadError(t("test.offlineStartFailed"));
+          return;
+        }
+
+        setIsOfflineSession(false);
+
         if (config.mode === "official-topic" && config.topics?.length && typeof config.count === "number") {
           started = await startOfficialTopicTest(config.topics, config.count, profileId);
         } else if (config.mode === "failed") {
@@ -252,6 +296,11 @@ export function TestPageContent({
 
   const requestStart = useCallback(
     async (config: TestAutoStart) => {
+      if (isOfflineNow()) {
+        await executeStart(config);
+        return;
+      }
+
       const inProgress = await loadInProgressSession(profileId);
 
       if (inProgress) {
@@ -375,6 +424,13 @@ export function TestPageContent({
 
     writeLocalDraftCache(sessionId, draft);
 
+    if (isOfflineSession) {
+      // Sin red no hay servidor al que guardar el borrador: queda la copia
+      // local, que es la que se usaria al volver a abrir el test.
+      setSaveStatus("saved");
+      return;
+    }
+
     const timer = window.setTimeout(() => {
       setSaveStatus("saving");
       void saveTestDraftAction(sessionId, draft, profileId).then((saved) => {
@@ -387,6 +443,7 @@ export function TestPageContent({
     currentIndex,
     draftStartedAt,
     draftConfig,
+    isOfflineSession,
     phase,
     profileId,
     questions,
@@ -536,6 +593,33 @@ export function TestPageContent({
     setSubmitError(null);
 
     try {
+      if (isOfflineSession) {
+        if (!profileId) {
+          setSubmitError(t("test.offlineStartFailed"));
+          return;
+        }
+
+        const offlineSubmit = await submitOfflineTestSession({
+          sessionId,
+          mode: sessionMode,
+          title: null,
+          questions,
+          selections: responsesToSelections(questions, responses),
+          userId: profileId,
+          startedAt: offlineStartedAtRef.current,
+        });
+
+        setResult(offlineSubmit.result);
+        clearLocalDraftCache(sessionId);
+        setOfflineNotice(
+          offlineSubmit.queued
+            ? t("test.offlineSaved")
+            : t("test.offlineSaved"),
+        );
+        setPhase("results");
+        return;
+      }
+
       const submission = await submitTest(
         sessionId,
         questions,
@@ -731,7 +815,7 @@ export function TestPageContent({
 
             {isOffline ? (
               <p className="mt-2 text-sm text-warning" role="status">
-                {t("test.offlineWarning")}
+                {isOfflineSession ? t("test.offlineSaved") : t("test.offlineWarning")}
               </p>
             ) : null}
 
@@ -891,7 +975,14 @@ export function TestPageContent({
       ) : null}
 
       {phase === "results" && result ? (
-        <TestResultsContent result={result} onRestart={handleRestart} />
+        <>
+          {offlineNotice ? (
+            <Card tone="warning" padding="sm" className="mb-4 shadow-none">
+              <p className="text-sm">{offlineNotice}</p>
+            </Card>
+          ) : null}
+          <TestResultsContent result={result} onRestart={handleRestart} />
+        </>
       ) : null}
     </PageContainer>
   );

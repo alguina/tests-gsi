@@ -899,5 +899,59 @@ export const en: Dictionary = {
   "errorNotebook.openFromTrain": "Open the error notebook",
 
   "common.emptyState": "No data",
+
+  "nav.offline": "Offline",
+  "moreSection.offlineDescription":
+    "Download the syllabus and the questions so you can open the app, read and take tests with no signal.",
+
+  "offline.eyebrow": "Offline",
+  "offline.title": "Offline mode",
+  "offline.description":
+    "Stores what you need on this device to open the app, read the syllabus and take tests with no network. Anything you do offline uploads by itself once you are back online.",
+  "offline.readyTitle": "Downloaded on this device",
+  "offline.readyBody":
+    "You can open the app, read the syllabus PDFs and take tests with no network. Results and reading progress stay here until the connection comes back.",
+  "offline.notReadyTitle": "Not downloaded yet",
+  "offline.notReadyBody":
+    "The download stores the app screens, the 174 syllabus PDFs and the playable question bank with its explanations. It takes a while and only happens once.",
+  "offline.badgeReady": "Ready offline",
+  "offline.badgeEmpty": "Not downloaded",
+  "offline.statQuestions": "Questions stored",
+  "offline.statExplanations": "Explanations stored",
+  "offline.statPdfs": "Syllabus PDFs",
+  "offline.statPages": "Screens stored",
+  "offline.statBank": "Bank size (data)",
+  "offline.statDownloadedAt": "Downloaded on",
+  "offline.measured":
+    "Takes {size} of data stored by the app. The browser uses {usage} in total for this site, including code and internal data.",
+  "offline.download": "Download for offline use",
+  "offline.update": "Update the download",
+  "offline.remove": "Delete the download",
+  "offline.downloading": "Downloading…",
+  "offline.error": "The download did not finish: {detail}",
+  "offline.unsupported":
+    "This browser cannot store the app for offline use. On iPhone, open it in Safari and add it to the home screen.",
+  "offline.phaseManifest": "Preparing the download…",
+  "offline.phasePages": "Storing screens: {done} of {total}",
+  "offline.phasePdfs": "Storing syllabus PDFs: {done} of {total}",
+  "offline.phaseBank": "Storing questions: {done} of {total}",
+  "offline.queueTitle": "Results not uploaded",
+  "offline.queuePending":
+    "{count} results are stored on this device waiting for a connection. They upload by themselves, without duplicates.",
+  "offline.queueEmpty": "Nothing pending: everything you have done is uploaded.",
+  "offline.syncNow": "Upload now",
+  "offline.syncDone": "Uploaded {count} results.",
+  "offline.syncNothing": "There was nothing pending.",
+  "offline.howTitle": "How it works on each device",
+  "offline.howMac": "On the Mac there is nothing to install: open the same site and it works the same with no network.",
+  "offline.howIphone":
+    "On the iPhone, with the app added to the home screen, the copy fills itself in when you download it here.",
+  "offline.howLimits":
+    "With no network there are no up-to-date stats and no syncing until you have signal again. If the iPhone goes weeks without opening the app, iOS may clear the copy: it downloads itself again when you open it online.",
+
+  "test.offlineSaved":
+    "Taken offline. The result is stored on this device and uploads by itself when the network is back.",
+  "test.offlineStartFailed":
+    "That test cannot be prepared offline. Download offline mode in More → Offline, or pick a random or topic test.",
 };
 
