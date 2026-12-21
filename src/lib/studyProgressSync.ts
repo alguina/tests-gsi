@@ -2,7 +2,9 @@
 
 import {
   backupStudyProgressOnce,
+  compareAdvance,
   getStudyProgress,
+  isNewer,
   mergeStudyProgressRows,
   writeStudyProgressCache,
   type StudyProgressChange,
@@ -24,9 +26,14 @@ import { createBrowserSupabaseClient } from "@/lib/supabase/client";
  * y el iPhone ven lo mismo. La copia del navegador (localStorage) sigue siendo
  * la que pinta la pantalla y la que funciona sin conexion:
  *
- * - al guardar, el cambio se encola en IndexedDB y se sube en cuanto hay red;
- * - al abrir la app (y al volver la red) se sube lo pendiente, se lee la base y
- *   se junta con lo local: gana el avance mas avanzado de cada tema.
+ * - al guardar, el cambio se encola en IndexedDB (sobrevive a cerrar la app);
+ * - al abrir la app, al volver la red y al volver a la pestana se lee la base,
+ *   se junta con lo local (gana el avance mas avanzado de cada tema) y se sube
+ *   solo lo que va por delante de la base.
+ *
+ * Lo que se sube se compara antes con la base: un aparato que estuvo sin
+ * conexion no puede pisar con su pagina vieja una pagina mas avanzada que otro
+ * aparato ya habia subido.
  *
  * Si la tabla no existe todavia o la red falla, no se pierde nada: lo local se
  * queda como esta y lo pendiente sigue en la cola para el siguiente intento.
@@ -34,7 +41,7 @@ import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 
 const TABLE = "study_progress";
 const DEVICE_ID_KEY = "gsi-a2:device-id";
-const FLUSH_DELAY_MS = 1500;
+const FLUSH_DELAY_MS = 2000;
 
 export type StudyProgressSyncStatus = "synced" | "offline" | "unavailable" | "skipped";
 
@@ -80,6 +87,24 @@ function toDatabaseRows(
   }));
 }
 
+/**
+ * Si un cambio local debe subirse o si la base ya tiene algo mejor. Un reinicio
+ * guardado en la base solo se pisa con un cambio posterior.
+ */
+export function shouldPush(change: StudyProgressRow, remote: StudyProgressRow | undefined): boolean {
+  if (!remote) return true;
+
+  if (change.status === "not-started" || remote.status === "not-started") {
+    return isNewer(change.updated_at, remote.updated_at);
+  }
+
+  const order = compareAdvance(change, remote);
+  if (order > 0) return true;
+  if (order < 0) return false;
+
+  return isNewer(change.updated_at, remote.updated_at);
+}
+
 /** Guarda en la cola los cambios de un guardado local y programa la subida. */
 export async function enqueueStudyProgressChanges(
   profileId: string,
@@ -102,78 +127,42 @@ export async function enqueueStudyProgressChanges(
     return;
   }
 
-  scheduleFlush();
+  scheduleSync(profileId);
 }
 
-let flushTimer: ReturnType<typeof setTimeout> | null = null;
+const syncTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
-function scheduleFlush(): void {
+function scheduleSync(profileId: string): void {
   if (typeof window === "undefined") return;
 
-  if (flushTimer) clearTimeout(flushTimer);
-  flushTimer = setTimeout(() => {
-    flushTimer = null;
-    void flushStudyProgressQueue().catch(() => undefined);
-  }, FLUSH_DELAY_MS);
-}
+  const previous = syncTimers.get(profileId);
+  if (previous) clearTimeout(previous);
 
-/**
- * Sube lo que haya en la cola. Lo que falla se queda en la cola: subir dos
- * veces la misma fila no hace nada, porque todo va con upsert por (perfil, tema).
- */
-export async function flushStudyProgressQueue(): Promise<{ pushed: number; pending: number }> {
-  const queue = await listProgressQueue().catch(() => []);
-
-  if (!queue.length) return { pushed: 0, pending: 0 };
-  if (!isOnline()) return { pushed: 0, pending: queue.length };
-
-  let supabase;
-
-  try {
-    supabase = createBrowserSupabaseClient();
-  } catch {
-    return { pushed: 0, pending: queue.length };
-  }
-
-  const deviceId = getStudyDeviceId();
-  const rows = queue.map((item) => ({
-    user_id: item.profileId,
-    topic_key: item.topicKey,
-    status: item.status,
-    page: item.page,
-    updated_at: item.updatedAt,
-    device_id: deviceId || null,
-  }));
-
-  const { error } = await supabase.from(TABLE).upsert(rows, { onConflict: "user_id,topic_key" });
-
-  if (error) return { pushed: 0, pending: queue.length };
-
-  await removeProgressRows(queue.map((item) => item.id)).catch(() => undefined);
-
-  return { pushed: rows.length, pending: await countProgressQueue().catch(() => 0) };
+  syncTimers.set(
+    profileId,
+    setTimeout(() => {
+      syncTimers.delete(profileId);
+      void syncStudyProgressOnce(profileId).catch(() => undefined);
+    }, FLUSH_DELAY_MS),
+  );
 }
 
 async function syncOnce(profileId: string): Promise<StudyProgressSyncResult> {
   backupStudyProgressOnce(profileId);
 
-  if (!isOnline()) {
-    return {
-      status: "offline",
-      pulled: 0,
-      pushed: 0,
-      pending: await countProgressQueue().catch(() => 0),
-    };
-  }
+  const queued = await listProgressQueue().catch(() => []);
+  const pending = queued.length;
 
-  const flushed = await flushStudyProgressQueue();
+  if (!isOnline()) {
+    return { status: "offline", pulled: 0, pushed: 0, pending };
+  }
 
   let supabase;
 
   try {
     supabase = createBrowserSupabaseClient();
   } catch {
-    return { status: "unavailable", pulled: 0, pushed: flushed.pushed, pending: flushed.pending };
+    return { status: "unavailable", pulled: 0, pushed: 0, pending };
   }
 
   const { data, error } = await supabase
@@ -182,10 +171,13 @@ async function syncOnce(profileId: string): Promise<StudyProgressSyncResult> {
     .eq("user_id", profileId);
 
   if (error) {
-    return { status: "unavailable", pulled: 0, pushed: flushed.pushed, pending: flushed.pending };
+    return { status: "unavailable", pulled: 0, pushed: 0, pending };
   }
 
   const remote = (data ?? []) as StudyProgressRow[];
+  const remoteByKey = new Map<string, StudyProgressRow>();
+  for (const row of remote) remoteByKey.set(row.topic_key, row);
+
   const local = getStudyProgress(profileId);
   const { merged, toPush } = mergeStudyProgressRows(local, remote);
 
@@ -193,22 +185,52 @@ async function syncOnce(profileId: string): Promise<StudyProgressSyncResult> {
     writeStudyProgressCache(profileId, merged);
   }
 
-  let pushed = flushed.pushed;
+  // Lo que se manda: lo que el navegador tiene por delante de la base, mas los
+  // cambios que quedaron en la cola (los reinicios solo viven ahi).
+  const candidates = new Map<string, StudyProgressRow>();
+  for (const item of queued) {
+    candidates.set(item.topicKey, {
+      topic_key: item.topicKey,
+      status: item.status,
+      page: item.page,
+      updated_at: item.updatedAt,
+    });
+  }
+  for (const row of toPush) {
+    candidates.set(row.topic_key, row);
+  }
 
-  if (toPush.length) {
+  const rows = [...candidates.values()].filter((row) => shouldPush(row, remoteByKey.get(row.topic_key)));
+  const settledIds = queued
+    .filter((item) => candidates.has(item.topicKey))
+    .map((item) => item.id);
+
+  let pushed = 0;
+
+  if (rows.length) {
     const deviceId = getStudyDeviceId();
     const { error: pushError } = await supabase
       .from(TABLE)
-      .upsert(toDatabaseRows(profileId, toPush, deviceId), { onConflict: "user_id,topic_key" });
+      .upsert(toDatabaseRows(profileId, rows, deviceId), { onConflict: "user_id,topic_key" });
 
-    if (!pushError) pushed += toPush.length;
+    if (pushError) {
+      return { status: "unavailable", pulled: remote.length, pushed: 0, pending };
+    }
+
+    pushed = rows.length;
+  }
+
+  // La cola se vacia cuando la base ya tiene la decision (subida o descartada
+  // por estar por detras de lo que ya habia).
+  if (settledIds.length) {
+    await removeProgressRows(settledIds).catch(() => undefined);
   }
 
   return {
     status: "synced",
     pulled: remote.length,
     pushed,
-    pending: await countProgressQueue().catch(() => 0),
+    pending: await countProgressQueue().catch(() => Math.max(0, pending - settledIds.length)),
   };
 }
 

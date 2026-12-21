@@ -132,3 +132,37 @@ describe("que hay que subir de un guardado local", () => {
     expect(diffStudyProgress(previous, next)).toEqual([]);
   });
 });
+
+describe("que se puede subir sin pisar lo que ya hay en la base", () => {
+  it("un aparato que estuvo sin conexion no pisa una pagina mas avanzada", async () => {
+    const { shouldPush } = await import("@/lib/studyProgressSync");
+
+    const older = row("I.4", "in-progress", 10, "2026-12-21T23:00:00.000Z");
+    const fromBase = row("I.4", "in-progress", 40, "2026-12-21T22:00:00.000Z");
+
+    expect(shouldPush(older, fromBase)).toBe(false);
+    expect(shouldPush(fromBase, older)).toBe(true);
+  });
+
+  it("completado en la base no se pisa con una pagina mas alta en curso", async () => {
+    const { shouldPush } = await import("@/lib/studyProgressSync");
+
+    expect(shouldPush(row("I.4", "in-progress", 60, "2026-12-21T23:00:00.000Z"), row("I.4", "completed", 20, "2026-12-21T22:00:00.000Z"))).toBe(false);
+  });
+
+  it("un reinicio manda solo si es posterior a lo que hay en la base", async () => {
+    const { shouldPush } = await import("@/lib/studyProgressSync");
+
+    const reset = row("I.4", "not-started", 1, "2026-12-21T23:00:00.000Z");
+    const fromBase = row("I.4", "completed", 31, "2026-12-21T22:00:00.000Z");
+
+    expect(shouldPush(reset, fromBase)).toBe(true);
+    expect(shouldPush({ ...reset, updated_at: "2026-12-21T21:00:00.000Z" }, fromBase)).toBe(false);
+  });
+
+  it("un tema que la base no tiene se sube siempre", async () => {
+    const { shouldPush } = await import("@/lib/studyProgressSync");
+
+    expect(shouldPush(row("I.4", "in-progress", 1, "2026-12-21T23:00:00.000Z"), undefined)).toBe(true);
+  });
+});
