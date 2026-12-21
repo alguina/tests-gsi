@@ -20,6 +20,7 @@ const PDFS_CACHE = `gsi-offline-pdfs-${VERSION}`;
 const ASSETS_CACHE = `gsi-offline-assets-${VERSION}`;
 const KEEP = new Set([PAGES_CACHE, PDFS_CACHE, ASSETS_CACHE]);
 const OFFLINE_FALLBACK = "/offline";
+const OFFLINE_NAVIGATION_FALLBACK_TYPE = "gsi-a2:offline-navigation-fallback";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -103,6 +104,20 @@ async function cacheFirst(request, cacheName) {
   return response;
 }
 
+async function notifyClientToNavigate(event, request) {
+  if (!event.clientId) return;
+
+  const client = await self.clients.get(event.clientId);
+  if (!client) return;
+
+  const target = new URL(request.url);
+  target.searchParams.delete("_rsc");
+  client.postMessage({
+    type: OFFLINE_NAVIGATION_FALLBACK_TYPE,
+    href: `${target.pathname}${target.search}${target.hash}`,
+  });
+}
+
 self.addEventListener("fetch", (event) => {
   const { request } = event;
 
@@ -154,8 +169,9 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Navegacion interna del router de Next: si falla, la app recarga la pagina
-  // entera y esa recarga si sale del cache.
+  // Navegacion interna del router de Next: la respuesta RSC no se cachea.
+  // Si falla una navegacion (no una precarga), avisamos a la pagina para que
+  // la repita como navegacion completa, que si puede salir de la cache HTML.
   const isRouterData =
     request.headers.get("RSC") === "1" ||
     request.headers.get("Next-Router-Prefetch") === "1" ||
@@ -167,6 +183,19 @@ self.addEventListener("fetch", (event) => {
         try {
           return await fetch(request);
         } catch {
+          const isPrefetch = request.headers.get("Next-Router-Prefetch") === "1";
+          const isNavigation =
+            request.headers.get("RSC") === "1" ||
+            url.searchParams.has("_rsc");
+
+          if (!isPrefetch && isNavigation) {
+            try {
+              await notifyClientToNavigate(event, request);
+            } catch {
+              // If notifying the page fails, still let Next handle the request error.
+            }
+          }
+
           return Response.error();
         }
       })(),

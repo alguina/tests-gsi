@@ -909,6 +909,13 @@ export const es: Dictionary = {
   "offline.title": "Modo sin conexión",
   "offline.description":
     "Guarda en este dispositivo lo necesario para abrir la app, leer el temario y hacer test sin red. Lo que hagas sin cobertura se sube solo cuando vuelvas a tener conexión.",
+  "offline.capabilitiesTitle": "Qué funciona sin conexión, con la descarga hecha",
+  "offline.capabilityRandom": "Test aleatorio: sí.",
+  "offline.capabilityTopic": "Test por tema: sí.",
+  "offline.capabilitySimulation": "Simulacro de examen: no.",
+  "offline.capabilityMistakes": "Repaso de fallos: no.",
+  "offline.capabilityHistory":
+    "Historial al día: no. Los resultados se actualizan al volver la conexión.",
   "offline.readyTitle": "Descargado en este dispositivo",
   "offline.readyBody":
     "Puedes abrir la app, leer los PDFs del temario y hacer test sin red. Los resultados y el avance de lectura se quedan aquí hasta que vuelva la conexión.",

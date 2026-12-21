@@ -908,6 +908,13 @@ export const en: Dictionary = {
   "offline.title": "Offline mode",
   "offline.description":
     "Stores what you need on this device to open the app, read the syllabus and take tests with no network. Anything you do offline uploads by itself once you are back online.",
+  "offline.capabilitiesTitle": "What works offline, once downloaded",
+  "offline.capabilityRandom": "Random test: yes.",
+  "offline.capabilityTopic": "Topic test: yes.",
+  "offline.capabilitySimulation": "Exam simulation: no.",
+  "offline.capabilityMistakes": "Review mistakes: no.",
+  "offline.capabilityHistory":
+    "Up-to-date history: no. Results update when the connection returns.",
   "offline.readyTitle": "Downloaded on this device",
   "offline.readyBody":
     "You can open the app, read the syllabus PDFs and take tests with no network. Results and reading progress stay here until the connection comes back.",
