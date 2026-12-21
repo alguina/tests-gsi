@@ -50,6 +50,19 @@ export const EXAM_PHASE_WEEKS = [
   { startDate: "2027-05-24", endDate: "2027-05-31", content: "taper" },
 ] as const;
 
+/**
+ * Franja real de estudio: de 8:30 a 12:00, 3,5 h por la mañana.
+ *
+ * La lectura del tema cabe dentro de la franja; el test del tema y el repaso
+ * van en el móvil, en los huecos del día, y no ocupan franja ni suman un
+ * bloque largo seguido.
+ */
+export const DAILY_STUDY_WINDOW = {
+  start: "8:30",
+  end: "12:00",
+  hours: 3.5,
+} as const;
+
 /** Puntos de control: 3 ya hechos y 5 temas por semana hasta cerrar los 58. */
 export const PLAN_MILESTONES = [
   { date: "18 dic", completed: 3 },

@@ -8,7 +8,7 @@ import { Card } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { usePlanTrackCoverage, useToday } from "@/components/progress/usePlanTrack";
 import { useI18n } from "@/lib/i18n/useI18n";
-import { EXAM_PHASE_WEEKS, PLAN_MILESTONES, SECOND_PASS_WEEKS } from "@/lib/studyPlan";
+import { DAILY_STUDY_WINDOW, EXAM_PHASE_WEEKS, PLAN_MILESTONES, SECOND_PASS_WEEKS } from "@/lib/studyPlan";
 import {
   buildFirstPassSchedule,
   computeWeekProgress,
@@ -63,8 +63,22 @@ export function StudyPlanPageContent() {
       <PageHeader backLink={{ href: "/study", label: t("study.back") }} eyebrow={t("studyPlan.eyebrow")} title={t("studyPlan.title")} description={t("studyPlan.description")} />
 
       <Card tone="muted">
+        <p className="text-xs font-medium uppercase tracking-[0.12em] text-text-muted">
+          {t("studyPlan.windowTitle", { start: DAILY_STUDY_WINDOW.start, end: DAILY_STUDY_WINDOW.end })}
+        </p>
+        <p className="mt-1 text-sm leading-6 text-text-primary">{t("studyPlan.windowReading")}</p>
+        <p className="mt-1 text-sm leading-6 text-text-secondary">{t("studyPlan.windowMobile")}</p>
+      </Card>
+
+      <Card tone="muted">
         <p className="text-sm leading-6 text-text-secondary">{t("studyPlan.assumptions")}</p>
         <p className="mt-2 text-sm font-medium text-text-primary">{t("studyPlan.target")}</p>
+      </Card>
+
+      <Card>
+        <h2 className="text-lg font-semibold text-text-primary">{t("studyPlan.priorityTitle")}</h2>
+        <p className="mt-2 text-sm leading-6 text-text-primary">{t("studyPlan.priorityBody")}</p>
+        <p className="mt-2 text-sm leading-6 text-text-secondary">{t("studyPlan.prioritySupuesto")}</p>
       </Card>
 
       <section>
