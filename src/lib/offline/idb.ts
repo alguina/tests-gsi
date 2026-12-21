@@ -1,0 +1,235 @@
+"use client";
+
+import type {
+  OfflineBankMeta,
+  OfflineQuestion,
+  OfflineSessionUpload,
+} from "@/lib/offline/types";
+
+/**
+ * Acceso a IndexedDB sin dependencias.
+ *
+ * Tres almacenes: `questions` (banco jugable con sus opciones y explicacion),
+ * `queue` (sesiones hechas sin red pendientes de subir) y `meta` (version y
+ * recuentos de la copia descargada).
+ */
+
+const DB_NAME = "gsi-a2-offline";
+const DB_VERSION = 1;
+
+export const STORE_QUESTIONS = "questions";
+export const STORE_QUEUE = "queue";
+export const STORE_META = "meta";
+
+export const META_BANK = "bank";
+
+let dbPromise: Promise<IDBDatabase> | null = null;
+
+export function isIndexedDbAvailable(): boolean {
+  return typeof window !== "undefined" && typeof window.indexedDB !== "undefined";
+}
+
+export function openOfflineDb(): Promise<IDBDatabase> {
+  if (dbPromise) {
+    return dbPromise;
+  }
+
+  dbPromise = new Promise<IDBDatabase>((resolve, reject) => {
+    const request = window.indexedDB.open(DB_NAME, DB_VERSION);
+
+    request.onupgradeneeded = () => {
+      const db = request.result;
+
+      if (!db.objectStoreNames.contains(STORE_QUESTIONS)) {
+        const store = db.createObjectStore(STORE_QUESTIONS, { keyPath: "id" });
+        store.createIndex("topic", "topic", { unique: false });
+      }
+
+      if (!db.objectStoreNames.contains(STORE_QUEUE)) {
+        db.createObjectStore(STORE_QUEUE, { keyPath: "id" });
+      }
+
+      if (!db.objectStoreNames.contains(STORE_META)) {
+        db.createObjectStore(STORE_META, { keyPath: "key" });
+      }
+    };
+
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error ?? new Error("IDB_OPEN_FAILED"));
+  });
+
+  return dbPromise;
+}
+
+function requestToPromise<T>(request: IDBRequest<T>): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error ?? new Error("IDB_REQUEST_FAILED"));
+  });
+}
+
+function transactionDone(transaction: IDBTransaction): Promise<void> {
+  return new Promise<void>((resolve, reject) => {
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = () =>
+      reject(transaction.error ?? new Error("IDB_TRANSACTION_FAILED"));
+    transaction.onabort = () =>
+      reject(transaction.error ?? new Error("IDB_TRANSACTION_ABORTED"));
+  });
+}
+
+export async function putQuestions(items: OfflineQuestion[]): Promise<void> {
+  if (!items.length) return;
+
+  const db = await openOfflineDb();
+  const transaction = db.transaction(STORE_QUESTIONS, "readwrite");
+  const store = transaction.objectStore(STORE_QUESTIONS);
+
+  for (const item of items) {
+    store.put(item);
+  }
+
+  await transactionDone(transaction);
+}
+
+export async function countQuestions(): Promise<number> {
+  const db = await openOfflineDb();
+  const transaction = db.transaction(STORE_QUESTIONS, "readonly");
+  const store = transaction.objectStore(STORE_QUESTIONS);
+  return requestToPromise(store.count());
+}
+
+export async function getQuestion(id: string): Promise<OfflineQuestion | null> {
+  const db = await openOfflineDb();
+  const transaction = db.transaction(STORE_QUESTIONS, "readonly");
+  const store = transaction.objectStore(STORE_QUESTIONS);
+  const value = await requestToPromise<OfflineQuestion | undefined>(store.get(id));
+  return value ?? null;
+}
+
+export async function getQuestionsByIds(
+  ids: string[],
+): Promise<OfflineQuestion[]> {
+  if (!ids.length) return [];
+
+  const db = await openOfflineDb();
+  const transaction = db.transaction(STORE_QUESTIONS, "readonly");
+  const store = transaction.objectStore(STORE_QUESTIONS);
+  const values = await Promise.all(
+    ids.map((id) => requestToPromise<OfflineQuestion | undefined>(store.get(id))),
+  );
+
+  return values.filter((value): value is OfflineQuestion => Boolean(value));
+}
+
+export async function listQuestionKeys(): Promise<string[]> {
+  const db = await openOfflineDb();
+  const transaction = db.transaction(STORE_QUESTIONS, "readonly");
+  const store = transaction.objectStore(STORE_QUESTIONS);
+  const keys = await requestToPromise<IDBValidKey[]>(store.getAllKeys());
+  return keys.map((key) => String(key));
+}
+
+export async function listQuestionKeysByTopic(
+  topic: string,
+): Promise<string[]> {
+  const db = await openOfflineDb();
+  const transaction = db.transaction(STORE_QUESTIONS, "readonly");
+  const store = transaction.objectStore(STORE_QUESTIONS);
+  const keys = await requestToPromise<IDBValidKey[]>(
+    store.index("topic").getAllKeys(topic),
+  );
+  return keys.map((key) => String(key));
+}
+
+export async function clearQuestions(): Promise<void> {
+  const db = await openOfflineDb();
+  const transaction = db.transaction(STORE_QUESTIONS, "readwrite");
+  transaction.objectStore(STORE_QUESTIONS).clear();
+  await transactionDone(transaction);
+}
+
+export async function deleteQuestions(ids: string[]): Promise<void> {
+  if (!ids.length) return;
+
+  const db = await openOfflineDb();
+  const transaction = db.transaction(STORE_QUESTIONS, "readwrite");
+  const store = transaction.objectStore(STORE_QUESTIONS);
+
+  for (const id of ids) {
+    store.delete(id);
+  }
+
+  await transactionDone(transaction);
+}
+
+export async function getMeta<T>(key: string): Promise<T | null> {
+  const db = await openOfflineDb();
+  const transaction = db.transaction(STORE_META, "readonly");
+  const store = transaction.objectStore(STORE_META);
+  const row = await requestToPromise<{ key: string; value: T } | undefined>(
+    store.get(key),
+  );
+  return row?.value ?? null;
+}
+
+export async function setMeta<T>(key: string, value: T): Promise<void> {
+  const db = await openOfflineDb();
+  const transaction = db.transaction(STORE_META, "readwrite");
+  transaction.objectStore(STORE_META).put({ key, value });
+  await transactionDone(transaction);
+}
+
+export async function deleteMeta(key: string): Promise<void> {
+  const db = await openOfflineDb();
+  const transaction = db.transaction(STORE_META, "readwrite");
+  transaction.objectStore(STORE_META).delete(key);
+  await transactionDone(transaction);
+}
+
+export async function getBankMeta(): Promise<OfflineBankMeta | null> {
+  return getMeta<OfflineBankMeta>(META_BANK);
+}
+
+export async function enqueueSession(upload: OfflineSessionUpload): Promise<void> {
+  const db = await openOfflineDb();
+  const transaction = db.transaction(STORE_QUEUE, "readwrite");
+  transaction.objectStore(STORE_QUEUE).put(upload);
+  await transactionDone(transaction);
+}
+
+export async function listQueue(): Promise<OfflineSessionUpload[]> {
+  const db = await openOfflineDb();
+  const transaction = db.transaction(STORE_QUEUE, "readonly");
+  const store = transaction.objectStore(STORE_QUEUE);
+  const rows = await requestToPromise<OfflineSessionUpload[]>(store.getAll());
+  return rows.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+}
+
+export async function countQueue(): Promise<number> {
+  const db = await openOfflineDb();
+  const transaction = db.transaction(STORE_QUEUE, "readonly");
+  return requestToPromise(transaction.objectStore(STORE_QUEUE).count());
+}
+
+export async function removeQueueItem(id: string): Promise<void> {
+  const db = await openOfflineDb();
+  const transaction = db.transaction(STORE_QUEUE, "readwrite");
+  transaction.objectStore(STORE_QUEUE).delete(id);
+  await transactionDone(transaction);
+}
+
+export async function resetOfflineDb(): Promise<void> {
+  if (dbPromise) {
+    const db = await dbPromise;
+    db.close();
+    dbPromise = null;
+  }
+
+  await new Promise<void>((resolve, reject) => {
+    const request = window.indexedDB.deleteDatabase(DB_NAME);
+    request.onsuccess = () => resolve();
+    request.onerror = () => reject(request.error ?? new Error("IDB_DELETE_FAILED"));
+    request.onblocked = () => resolve();
+  });
+}

@@ -99,6 +99,11 @@ export const PROGRESS_SECTION_LINKS: NavLinkItem[] = [
 
 export const MORE_SECTION_LINKS: NavLinkItem[] = [
   {
+    href: "/offline",
+    labelKey: "nav.offline",
+    descriptionKey: "moreSection.offlineDescription",
+  },
+  {
     href: "/export",
     labelKey: "nav.export",
     descriptionKey: "moreSection.exportDescription",

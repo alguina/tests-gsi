@@ -16,6 +16,7 @@ import { SelectableOption } from "@/components/ui/SelectableOption";
 import { StatCard } from "@/components/ui/StatCard";
 import { useI18n } from "@/lib/i18n/useI18n";
 import type { QuestionExplanation } from "@/lib/questionExplanations";
+import { getOfflineExplanations } from "@/lib/offline/session";
 import { normalizeNetScoreTo100 } from "@/lib/stats/userMetrics";
 import { cn } from "@/lib/ui/cn";
 import { typography } from "@/lib/ui/tokens";
@@ -60,12 +61,30 @@ export function TestResultsContent({
     );
 
   useEffect(() => {
-    void loadQuestionReviewState(questionIds, profile?.id).then((state) => {
-      setBookmarks(state.bookmarks);
-      setNotes(state.notes);
-      setDraftNotes(state.notes);
-    });
-    void loadQuestionExplanationsAction(questionIds).then(setExplanations);
+    void loadQuestionReviewState(questionIds, profile?.id)
+      .then((state) => {
+        setBookmarks(state.bookmarks);
+        setNotes(state.notes);
+        setDraftNotes(state.notes);
+      })
+      .catch(() => undefined);
+
+    // Sin red la accion del servidor no responde: se usa la copia guardada en
+    // el dispositivo para que "Ver explicacion" siga abriendose.
+    void loadQuestionExplanationsAction(questionIds)
+      .then(async (loaded) => {
+        if (loaded && Object.keys(loaded).length) {
+          setExplanations(loaded);
+          return;
+        }
+
+        const offline = await getOfflineExplanations(questionIds).catch(() => ({}));
+        setExplanations(offline as unknown as Record<string, QuestionExplanation>);
+      })
+      .catch(async () => {
+        const offline = await getOfflineExplanations(questionIds).catch(() => ({}));
+        setExplanations(offline as unknown as Record<string, QuestionExplanation>);
+      });
   }, [profile?.id, questionIds]);
 
   const filteredQuestions = useMemo(() => {
