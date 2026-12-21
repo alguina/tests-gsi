@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { SelectableOption } from "@/components/ui/SelectableOption";
+import { QuestionReportButton } from "@/components/questions/QuestionReportButton";
 import { StatCard } from "@/components/ui/StatCard";
 import { useI18n } from "@/lib/i18n/useI18n";
 import type { QuestionExplanation } from "@/lib/questionExplanations";
@@ -381,6 +382,13 @@ function QuestionCorrectionCard({
             </Button>
           ) : null}
         </div>
+
+        <QuestionReportButton
+          questionId={question.questionId}
+          questionText={question.text}
+          options={question.answers}
+          selectedLetter={question.selectedLetter}
+        />
 
         {isExplanationOpen && explanation ? (
           <div className="space-y-2 rounded-md border border-border-subtle bg-surface-muted/60 p-3">

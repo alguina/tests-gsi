@@ -37,7 +37,9 @@ export function ServiceWorkerRegistrar() {
 
     function syncNow() {
       void syncOfflineQueueOnce().then((result) => {
-        if (cancelled || result.uploaded === 0) return;
+        if (cancelled || (result.uploaded === 0 && result.reportsUploaded === 0)) {
+          return;
+        }
         window.dispatchEvent(
           new CustomEvent(OFFLINE_SYNCED_EVENT, { detail: result }),
         );

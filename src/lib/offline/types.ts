@@ -108,7 +108,7 @@ export type OfflineSessionUpload = {
   }[];
 };
 
-export const OFFLINE_BANK_VERSION = "2026-12-21.1";
+export const OFFLINE_BANK_VERSION = "2026-12-21.2";
 export const OFFLINE_CACHE_PAGES = "gsi-offline-pages-v1";
 export const OFFLINE_CACHE_ASSETS = "gsi-offline-assets-v1";
 export const OFFLINE_CACHE_PDFS = "gsi-offline-pdfs-v1";

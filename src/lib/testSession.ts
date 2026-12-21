@@ -12,6 +12,7 @@ import { logServerEvent } from "@/lib/server/logger";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { getReliableOfficialTopic } from "@/lib/officialTopics";
 import { esPreguntaDeEstudio } from "@/lib/questionEligibility";
+import { visibleOptions } from "@/lib/answerOptions";
 import { selectPendingReviewIds } from "@/lib/errorNotebook";
 import { loadNotebookEntries } from "@/lib/errorNotebookServer";
 
@@ -1365,8 +1366,10 @@ function groupAnswersByQuestionId(
   for (const [questionId, questionAnswers] of grouped) {
     grouped.set(
       questionId,
-      questionAnswers.sort((left, right) =>
-        left.letter.localeCompare(right.letter),
+      visibleOptions(
+        questionAnswers.sort((left, right) =>
+          left.letter.localeCompare(right.letter),
+        ),
       ),
     );
   }

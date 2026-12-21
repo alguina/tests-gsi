@@ -15,7 +15,7 @@ import {
   type OfflineStatus,
 } from "@/lib/offline/prepare";
 import { syncOfflineQueueOnce } from "@/lib/offline/sync";
-import { countQueue } from "@/lib/offline/idb";
+import { countQueue, countReports } from "@/lib/offline/idb";
 
 function formatBytes(bytes: number, locale: string): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return "0 MB";
@@ -55,12 +55,13 @@ export function OfflinePageContent() {
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
-    const [next, queued] = await Promise.all([
+    const [next, queued, reports] = await Promise.all([
       getOfflineStatus(),
       countQueue().catch(() => 0),
+      countReports().catch(() => 0),
     ]);
     setStatus(next);
-    setPending(queued);
+    setPending(queued + reports);
   }, []);
 
   useEffect(() => {
@@ -112,7 +113,9 @@ export function OfflinePageContent() {
       setSyncMessage(
         sync.uploaded > 0
           ? t("offline.syncDone", { count: sync.uploaded })
-          : t("offline.syncNothing"),
+          : sync.reportsUploaded > 0
+            ? t("offline.syncReportsDone", { count: sync.reportsUploaded })
+            : t("offline.syncNothing"),
       );
       await refresh();
     } finally {

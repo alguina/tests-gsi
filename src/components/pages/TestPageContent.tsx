@@ -17,6 +17,8 @@ import { PageContainer } from "@/components/layout/PageContainer";
 import { useProfile } from "@/components/profile/ProfileProvider";
 import { TestResultsContent } from "@/components/pages/TestResultsContent";
 import { SelectableOption } from "@/components/ui/SelectableOption";
+import { QuestionReportButton } from "@/components/questions/QuestionReportButton";
+import { visibleOptions } from "@/lib/answerOptions";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -873,7 +875,7 @@ export function TestPageContent({
             ) : null}
 
             <ul className="mt-6 space-y-2.5">
-              {currentQuestion.answers.map((answer) => {
+              {visibleOptions(currentQuestion.answers).map((answer) => {
                 const isSelected =
                   responses[currentQuestion.id] === answer.letter;
 
@@ -904,6 +906,14 @@ export function TestPageContent({
             >
               {t("test.leaveBlank")}
             </Button>
+
+            <QuestionReportButton
+              className="mt-3"
+              questionId={currentQuestion.id}
+              questionText={currentQuestion.text}
+              options={currentQuestion.answers}
+              selectedLetter={responses[currentQuestion.id] ?? null}
+            />
 
             {isLastQuestion && !reviewUnansweredMode ? (
               <div className="mt-4 space-y-3">

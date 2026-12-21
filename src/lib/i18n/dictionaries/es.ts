@@ -962,5 +962,24 @@ export const es: Dictionary = {
     "Hecho sin conexión. El resultado se guarda en este dispositivo y se sube solo cuando vuelva la red.",
   "test.offlineStartFailed":
     "Sin conexión no se puede preparar ese test. Descarga el modo sin conexión en Más → Sin conexión, o elige un test aleatorio o por tema.",
+  "report.button": "Reportar",
+  "report.title": "Reportar esta pregunta",
+  "report.help":
+    "Se guarda con el enunciado, el tema y el motivo para revisarla después contra el temario.",
+  "report.reasonLabel": "Motivo",
+  "report.reasonWrongAnswer": "Respuesta incorrecta",
+  "report.reasonBrokenOption": "Opción vacía o rota",
+  "report.reasonWrongTopic": "Tema equivocado",
+  "report.reasonBadWording": "Enunciado mal",
+  "report.reasonOther": "Otra",
+  "report.noteLabel": "Nota (opcional)",
+  "report.notePlaceholder": "Detalle que ayude a revisarla",
+  "report.submit": "Enviar reporte",
+  "report.sending": "Guardando…",
+  "report.cancel": "Cancelar",
+  "report.sent": "Reporte guardado.",
+  "report.sentPending": "Reporte guardado. Se sube solo cuando vuelva la conexión.",
+  "report.error": "No se ha podido guardar el reporte.",
+  "offline.syncReportsDone": "Subidos {count} reportes de preguntas.",
 };
 

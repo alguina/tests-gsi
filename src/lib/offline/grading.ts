@@ -6,6 +6,7 @@ import type {
   TestSelection,
 } from "@/lib/testSession";
 import type { OfflineQuestion, OfflineSessionUpload } from "@/lib/offline/types";
+import { visibleOptions } from "@/lib/answerOptions";
 
 /**
  * Correccion de un test hecho sin red.
@@ -37,13 +38,15 @@ export function toTestQuestion(question: OfflineQuestion): TestQuestion {
     topic: question.topic,
     year: question.year,
     exam: question.exam,
-    answers: question.answers.map(
-      (answer): TestAnswer => ({
-        id: answer.id,
-        letter: answer.letter,
-        text: answer.text,
-        isCorrect: answer.isCorrect,
-      }),
+    answers: visibleOptions(
+      question.answers.map(
+        (answer): TestAnswer => ({
+          id: answer.id,
+          letter: answer.letter,
+          text: answer.text,
+          isCorrect: answer.isCorrect,
+        }),
+      ),
     ),
   };
 }
