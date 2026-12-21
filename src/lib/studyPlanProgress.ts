@@ -11,7 +11,10 @@ const MS_PER_DAY = 86_400_000;
 const RANGE_PATTERN = /^([IVX]+)\.(\d+)\s*[–—-]\s*(?:([IVX]+)\.)?(\d+)$/;
 const SINGLE_PATTERN = /^([IVX]+)\.(\d+)$/;
 
-/** Días de margen antes de considerar que va adelantado o atrasado. */
+/**
+ * Días de plan de margen antes de considerar que va adelantado o atrasado.
+ * Se cuentan de lunes a viernes: el fin de semana no suma ni resta.
+ */
 export const ON_TRACK_TOLERANCE_DAYS = 2;
 
 export type PlanWeekSchedule = {
@@ -92,6 +95,37 @@ function toIsoDate(dayNumber: number): string {
   return new Date(dayNumber * MS_PER_DAY).toISOString().slice(0, 10);
 }
 
+/**
+ * ¿Cuenta este día para el plan? De lunes a viernes sí; sábado y domingo no:
+ * el plan no pide nada en fin de semana y por eso no deja deuda.
+ */
+function isStudyDay(dayNumber: number): boolean {
+  const weekday = new Date(dayNumber * MS_PER_DAY).getUTCDay();
+  return weekday >= 1 && weekday <= 5;
+}
+
+/** Días de plan entre dos fechas, ambas incluidas. */
+function countStudyDays(fromDay: number, toDay: number): number {
+  let count = 0;
+  for (let day = fromDay; day <= toDay; day += 1) {
+    if (isStudyDay(day)) count += 1;
+  }
+  return count;
+}
+
+/**
+ * Distancia en días de plan: cuántos días de lunes a viernes hay de una fecha a
+ * otra. Positivo si `to` es posterior. Así un fin de semana no convierte dos
+ * días de trabajo en cuatro de retraso.
+ */
+function studyDayDistance(fromIso: string, toIso: string): number {
+  const from = toDayNumber(fromIso);
+  const to = toDayNumber(toIso);
+  if (to === from) return 0;
+  if (to > from) return countStudyDays(from + 1, to);
+  return -countStudyDays(to + 1, from);
+}
+
 /** Fecha de hoy (YYYY-MM-DD) en el reloj del navegador. */
 export function localIsoDate(date: Date = new Date()): string {
   const year = date.getFullYear();
@@ -102,7 +136,8 @@ export function localIsoDate(date: Date = new Date()): string {
 
 /**
  * Temas que el plan da por hechos al final del día indicado. Dentro del tramo
- * en curso avanza por días, así que el objetivo de hoy no salta de golpe.
+ * en curso avanza por días de lunes a viernes, así que el objetivo de hoy no
+ * salta de golpe y el fin de semana no pide nada.
  */
 export function expectedTopicsByDate(
   isoDate: string,
@@ -124,8 +159,12 @@ export function expectedTopicsByDate(
       done += item.topics.length;
       continue;
     }
-    const span = end - start + 1;
-    const elapsed = Math.min(span, Math.max(0, today - start + 1));
+    const cappedToday = Math.min(today, end);
+    const studyDays = countStudyDays(start, end);
+    // Un tramo sin días de lunes a viernes (no ocurre hoy) se reparte por días
+    // naturales para no dividir entre cero.
+    const span = studyDays > 0 ? studyDays : end - start + 1;
+    const elapsed = studyDays > 0 ? countStudyDays(start, cappedToday) : cappedToday - start + 1;
     return done + (item.topics.length * elapsed) / span;
   }
 
@@ -180,7 +219,7 @@ export function computePlanTrack({
   const actualTopics = covered.size;
   const expectedTopics = Math.min(totalTopics, expectedTopicsByDate(today, schedule));
   const expectedDateForActual = planDateForTopics(actualTopics, schedule);
-  const dayDifference = toDayNumber(today) - toDayNumber(expectedDateForActual);
+  const dayDifference = studyDayDistance(expectedDateForActual, today);
   const todayDay = toDayNumber(today);
 
   let status: PlanTrackStatus;

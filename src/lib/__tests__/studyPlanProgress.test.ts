@@ -102,32 +102,49 @@ describe("calendario de la primera vuelta", () => {
   });
 
   it("el indicador cuadra con los hitos del calendario", () => {
-    const milestones: [string, number][] = [
-      ["2026-12-27", 8],
-      ["2027-01-10", 18],
-      ["2027-01-31", 33],
-      ["2027-02-14", 43],
-      ["2027-02-28", 53],
-      ["2027-03-07", 58],
+    // El hito se cumple el domingo que cierra cada tramo, pero el plan lo pide
+    // el viernes: el fin de semana no cuenta.
+    const milestones: [string, string, number][] = [
+      ["2026-12-27", "2026-12-25", 8],
+      ["2027-01-10", "2027-01-08", 18],
+      ["2027-01-31", "2027-01-29", 33],
+      ["2027-02-14", "2027-02-12", 43],
+      ["2027-02-28", "2027-02-26", 53],
+      // El último hito cierra la primera vuelta: la cuenta devuelve el fin del plan.
+      ["2027-03-07", "2027-03-07", 58],
     ];
-    milestones.forEach(([date, completed]) => {
-      expect(expectedTopicsByDate(date)).toBe(completed);
-      expect(planDateForTopics(completed)).toBe(date);
+    milestones.forEach(([weekEnd, lastStudyDay, completed]) => {
+      expect(expectedTopicsByDate(weekEnd)).toBe(completed);
+      expect(planDateForTopics(completed)).toBe(lastStudyDay);
     });
   });
 
-  it("avanza dentro de la semana en curso", () => {
-    const wednesday = expectedTopicsByDate("2026-12-16");
-    const friday = expectedTopicsByDate("2026-12-18");
-    expect(wednesday).toBeGreaterThan(0);
-    expect(wednesday).toBeLessThan(friday);
-    expect(friday).toBeLessThan(3);
+  it("avanza de lunes a viernes dentro de la semana en curso", () => {
+    // El primer tramo son 3 temas en cuatro días de plan (mar 15 – vie 18).
+    expect(expectedTopicsByDate("2026-12-16")).toBe(1.5);
+    expect(expectedTopicsByDate("2026-12-18")).toBe(3);
+    // El fin de semana no pide nada: sábado y domingo se quedan donde acabó el viernes.
+    expect(expectedTopicsByDate("2026-12-19")).toBe(3);
+    expect(expectedTopicsByDate("2026-12-20")).toBe(3);
+  });
+
+  it("el fin de semana no deja deuda: el lunes no arranca atrasado", () => {
+    // Sábado 26: los 5 temas de la semana hechos el viernes.
+    const saturday = computePlanTrack({ today: "2026-12-26", coveredTopicCodes: firstTopics(8) });
+    expect(saturday.status).toBe("on-track");
+    expect(saturday.expectedTopics).toBe(8);
+
+    // Lunes 28 por la mañana, con los mismos 8 temas: el plan pide el de hoy,
+    // no cuatro días de retraso por el fin de semana.
+    const monday = computePlanTrack({ today: "2026-12-28", coveredTopicCodes: firstTopics(8) });
+    expect(monday.status).toBe("on-track");
+    expect(monday.dayDifference).toBe(1);
   });
 
   it("invierte la cuenta: qué día tocaba el avance actual", () => {
     expect(planDateForTopics(0)).toBe("2026-12-15");
-    expect(planDateForTopics(3)).toBe("2026-12-20");
-    expect(planDateForTopics(10)).toBe("2026-12-30");
+    expect(planDateForTopics(3)).toBe("2026-12-18");
+    expect(planDateForTopics(10)).toBe("2026-12-29");
     expect(planDateForTopics(58)).toBe("2027-03-07");
   });
 });
@@ -179,7 +196,7 @@ describe("indicador on track", () => {
   });
 
   it("en plazo: unos días de adelanto, dentro del margen", () => {
-    const track = computePlanTrack({ today: "2027-01-29", coveredTopicCodes: firstTopics(33) });
+    const track = computePlanTrack({ today: "2027-01-27", coveredTopicCodes: firstTopics(33) });
     expect(track.status).toBe("on-track");
     expect(track.dayDifference).toBe(-ON_TRACK_TOLERANCE_DAYS);
     expect(track.actualFraction).toBeGreaterThan(track.expectedFraction);
@@ -271,8 +288,8 @@ describe("avance semana a semana del calendario", () => {
     expect(weeks[0].isCurrent).toBe(true);
     expect(weeks[0].completedTopics).toBe(1);
     expect(weeks[0].pendingTopics).toBe(2);
-    // 17 dic es el tercer día de un tramo de seis: el plan pide 1,5 de los 3 temas.
-    expect(weeks[0].expectedTopics).toBe(1.5);
+    // 17 dic es el tercer día de plan de un tramo de cuatro: el plan pide 2,3 de los 3 temas.
+    expect(weeks[0].expectedTopics).toBe(2.3);
     expect(weeks[1].status).toBe("upcoming");
     expect(weeks[1].expectedTopics).toBe(0);
     expect(weeks.filter((week) => week.isCurrent)).toHaveLength(1);
@@ -351,7 +368,7 @@ describe("avance semana a semana del calendario", () => {
     expect(weeks[0].status).toBe("done");
     expect(weeks[0].isCurrent).toBe(true);
     // Sigue diciendo lo que el plan pide hoy, no el total de la semana.
-    expect(weeks[0].expectedTopics).toBe(1.5);
+    expect(weeks[0].expectedTopics).toBe(2.3);
     expect(weeks[1].status).toBe("upcoming");
     expect(weeks[1].completedTopics).toBe(1);
   });
