@@ -4,24 +4,27 @@ import type {
   OfflineBankMeta,
   OfflineQuestion,
   OfflineSessionUpload,
+  OfflineStudyProgressRow,
 } from "@/lib/offline/types";
 import type { QuestionReportQueueItem } from "@/lib/questionReports";
 
 /**
  * Acceso a IndexedDB sin dependencias.
  *
- * Cuatro almacenes: `questions` (banco jugable con sus opciones y explicacion),
+ * Cinco almacenes: `questions` (banco jugable con sus opciones y explicacion),
  * `queue` (sesiones hechas sin red pendientes de subir), `reports` (avisos de
- * preguntas mal, tambien pendientes de subir) y `meta` (version y recuentos de
- * la copia descargada).
+ * preguntas mal, tambien pendientes de subir), `progress` (cambios de avance de
+ * lectura pendientes de subir) y `meta` (version y recuentos de la copia
+ * descargada).
  */
 
 const DB_NAME = "gsi-a2-offline";
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 
 export const STORE_QUESTIONS = "questions";
 export const STORE_QUEUE = "queue";
 export const STORE_REPORTS = "reports";
+export const STORE_PROGRESS = "progress";
 export const STORE_META = "meta";
 
 export const META_BANK = "bank";
@@ -54,6 +57,10 @@ export function openOfflineDb(): Promise<IDBDatabase> {
 
       if (!db.objectStoreNames.contains(STORE_REPORTS)) {
         db.createObjectStore(STORE_REPORTS, { keyPath: "id" });
+      }
+
+      if (!db.objectStoreNames.contains(STORE_PROGRESS)) {
+        db.createObjectStore(STORE_PROGRESS, { keyPath: "id" });
       }
 
       if (!db.objectStoreNames.contains(STORE_META)) {
@@ -253,6 +260,50 @@ export async function removeReport(id: string): Promise<void> {
   const db = await openOfflineDb();
   const transaction = db.transaction(STORE_REPORTS, "readwrite");
   transaction.objectStore(STORE_REPORTS).delete(id);
+  await transactionDone(transaction);
+}
+
+export async function enqueueProgressRows(
+  items: OfflineStudyProgressRow[],
+): Promise<void> {
+  if (!items.length) return;
+
+  const db = await openOfflineDb();
+  const transaction = db.transaction(STORE_PROGRESS, "readwrite");
+  const store = transaction.objectStore(STORE_PROGRESS);
+
+  for (const item of items) {
+    store.put(item);
+  }
+
+  await transactionDone(transaction);
+}
+
+export async function listProgressQueue(): Promise<OfflineStudyProgressRow[]> {
+  const db = await openOfflineDb();
+  const transaction = db.transaction(STORE_PROGRESS, "readonly");
+  const store = transaction.objectStore(STORE_PROGRESS);
+  const rows = await requestToPromise<OfflineStudyProgressRow[]>(store.getAll());
+  return rows.sort((a, b) => a.id.localeCompare(b.id));
+}
+
+export async function countProgressQueue(): Promise<number> {
+  const db = await openOfflineDb();
+  const transaction = db.transaction(STORE_PROGRESS, "readonly");
+  return requestToPromise(transaction.objectStore(STORE_PROGRESS).count());
+}
+
+export async function removeProgressRows(ids: string[]): Promise<void> {
+  if (!ids.length) return;
+
+  const db = await openOfflineDb();
+  const transaction = db.transaction(STORE_PROGRESS, "readwrite");
+  const store = transaction.objectStore(STORE_PROGRESS);
+
+  for (const id of ids) {
+    store.delete(id);
+  }
+
   await transactionDone(transaction);
 }
 

@@ -10,8 +10,10 @@
  *   IndexedDB;
  * - las sesiones hechas sin red, en una cola, hasta que vuelve la conexion.
  *
- * El estado de lectura de cada tema NO entra aqui: vive en localStorage desde
- * antes y no se toca, para que sincronizar no pueda pisarlo.
+ * El estado de lectura de cada tema vive en localStorage (la copia que pinta la
+ * pantalla y que funciona sin conexion) y ademas viaja a la base por perfil,
+ * para que el Mac y el iPhone vean el mismo avance. Los cambios pendientes de
+ * subir se guardan aqui, en su propia cola.
  */
 
 export type OfflineAnswer = {
@@ -106,6 +108,16 @@ export type OfflineSessionUpload = {
     is_blank: boolean;
     answered_at: string;
   }[];
+};
+
+/** Un cambio de avance de lectura pendiente de subir. */
+export type OfflineStudyProgressRow = {
+  id: string;
+  profileId: string;
+  topicKey: string;
+  status: "not-started" | "in-progress" | "completed";
+  page: number;
+  updatedAt: string;
 };
 
 export const OFFLINE_BANK_VERSION = "2026-12-21.2";
