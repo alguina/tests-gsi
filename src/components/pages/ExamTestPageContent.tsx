@@ -12,6 +12,8 @@ import { PageContainer } from "@/components/layout/PageContainer";
 import { ExamResultsContent } from "@/components/pages/ExamResultsContent";
 import { useProfile } from "@/components/profile/ProfileProvider";
 import { SelectableOption } from "@/components/ui/SelectableOption";
+import { QuestionReportButton } from "@/components/questions/QuestionReportButton";
+import { visibleOptions } from "@/lib/answerOptions";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -515,7 +517,7 @@ export function ExamTestPageContent({
                 {currentQuestion.text}
               </p>
               <div className="mt-6 space-y-2.5">
-                {currentQuestion.answers.map((answer) => (
+                {visibleOptions(currentQuestion.answers).map((answer) => (
                   <SelectableOption
                     key={answer.id}
                     selected={responses[currentQuestion.id] === answer.letter}
@@ -530,6 +532,13 @@ export function ExamTestPageContent({
                   </SelectableOption>
                 ))}
               </div>
+              <QuestionReportButton
+                className="mt-3"
+                questionId={currentQuestion.id}
+                questionText={currentQuestion.text}
+                options={currentQuestion.answers}
+                selectedLetter={responses[currentQuestion.id] ?? null}
+              />
               <div className="mt-6 flex flex-wrap gap-3">
                 <Button variant="secondary" onClick={handleLeaveBlank}>
                   {t("test.leaveBlank")}

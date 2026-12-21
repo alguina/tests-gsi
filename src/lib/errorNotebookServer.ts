@@ -5,6 +5,7 @@ import {
   type NotebookSummary,
 } from "@/lib/errorNotebook";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { isPlaceholderOptionText } from "@/lib/answerOptions";
 
 /**
  * Carga del cuaderno de errores desde los datos guardados.
@@ -167,6 +168,10 @@ async function loadQuestionDetails(
       const detail = details.get(row.question_id);
 
       if (!detail || !row.letter) {
+        continue;
+      }
+
+      if (isPlaceholderOptionText(row.text)) {
         continue;
       }
 

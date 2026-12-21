@@ -960,5 +960,24 @@ export const en: Dictionary = {
     "Taken offline. The result is stored on this device and uploads by itself when the network is back.",
   "test.offlineStartFailed":
     "That test cannot be prepared offline. Download offline mode in More → Offline, or pick a random or topic test.",
+  "report.button": "Report",
+  "report.title": "Report this question",
+  "report.help":
+    "It is saved with the wording, the topic and the reason so it can be checked against the syllabus later.",
+  "report.reasonLabel": "Reason",
+  "report.reasonWrongAnswer": "Wrong answer",
+  "report.reasonBrokenOption": "Empty or broken option",
+  "report.reasonWrongTopic": "Wrong topic",
+  "report.reasonBadWording": "Bad wording",
+  "report.reasonOther": "Other",
+  "report.noteLabel": "Note (optional)",
+  "report.notePlaceholder": "Anything that helps review it",
+  "report.submit": "Send report",
+  "report.sending": "Saving…",
+  "report.cancel": "Cancel",
+  "report.sent": "Report saved.",
+  "report.sentPending": "Report saved. It uploads on its own when the connection is back.",
+  "report.error": "The report could not be saved.",
+  "offline.syncReportsDone": "Uploaded {count} question reports.",
 };
 

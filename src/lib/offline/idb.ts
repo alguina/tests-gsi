@@ -5,20 +5,23 @@ import type {
   OfflineQuestion,
   OfflineSessionUpload,
 } from "@/lib/offline/types";
+import type { QuestionReportQueueItem } from "@/lib/questionReports";
 
 /**
  * Acceso a IndexedDB sin dependencias.
  *
- * Tres almacenes: `questions` (banco jugable con sus opciones y explicacion),
- * `queue` (sesiones hechas sin red pendientes de subir) y `meta` (version y
- * recuentos de la copia descargada).
+ * Cuatro almacenes: `questions` (banco jugable con sus opciones y explicacion),
+ * `queue` (sesiones hechas sin red pendientes de subir), `reports` (avisos de
+ * preguntas mal, tambien pendientes de subir) y `meta` (version y recuentos de
+ * la copia descargada).
  */
 
 const DB_NAME = "gsi-a2-offline";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 export const STORE_QUESTIONS = "questions";
 export const STORE_QUEUE = "queue";
+export const STORE_REPORTS = "reports";
 export const STORE_META = "meta";
 
 export const META_BANK = "bank";
@@ -47,6 +50,10 @@ export function openOfflineDb(): Promise<IDBDatabase> {
 
       if (!db.objectStoreNames.contains(STORE_QUEUE)) {
         db.createObjectStore(STORE_QUEUE, { keyPath: "id" });
+      }
+
+      if (!db.objectStoreNames.contains(STORE_REPORTS)) {
+        db.createObjectStore(STORE_REPORTS, { keyPath: "id" });
       }
 
       if (!db.objectStoreNames.contains(STORE_META)) {
@@ -216,6 +223,36 @@ export async function removeQueueItem(id: string): Promise<void> {
   const db = await openOfflineDb();
   const transaction = db.transaction(STORE_QUEUE, "readwrite");
   transaction.objectStore(STORE_QUEUE).delete(id);
+  await transactionDone(transaction);
+}
+
+export async function enqueueReport(
+  report: QuestionReportQueueItem,
+): Promise<void> {
+  const db = await openOfflineDb();
+  const transaction = db.transaction(STORE_REPORTS, "readwrite");
+  transaction.objectStore(STORE_REPORTS).put(report);
+  await transactionDone(transaction);
+}
+
+export async function listReports(): Promise<QuestionReportQueueItem[]> {
+  const db = await openOfflineDb();
+  const transaction = db.transaction(STORE_REPORTS, "readonly");
+  const store = transaction.objectStore(STORE_REPORTS);
+  const rows = await requestToPromise<QuestionReportQueueItem[]>(store.getAll());
+  return rows.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+}
+
+export async function countReports(): Promise<number> {
+  const db = await openOfflineDb();
+  const transaction = db.transaction(STORE_REPORTS, "readonly");
+  return requestToPromise(transaction.objectStore(STORE_REPORTS).count());
+}
+
+export async function removeReport(id: string): Promise<void> {
+  const db = await openOfflineDb();
+  const transaction = db.transaction(STORE_REPORTS, "readwrite");
+  transaction.objectStore(STORE_REPORTS).delete(id);
   await transactionDone(transaction);
 }
 

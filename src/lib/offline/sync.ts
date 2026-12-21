@@ -2,6 +2,7 @@
 
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import { countQueue, listQueue, removeQueueItem } from "@/lib/offline/idb";
+import { flushReportQueue } from "@/lib/questionReports";
 
 /**
  * Subida de las sesiones hechas sin red.
@@ -10,6 +11,8 @@ import { countQueue, listQueue, removeQueueItem } from "@/lib/offline/idb";
  * misma sesion no duplica nada: todo va con upsert sobre ese id y sobre
  * (sesion, pregunta). Si la conexion se corta a medias, la sesion se queda en
  * la cola y el siguiente intento la termina.
+ *
+ * Los reportes de preguntas viajan en la misma pasada, en su propia cola.
  */
 
 export type SyncResult = {
@@ -17,17 +20,36 @@ export type SyncResult = {
   failed: number;
   pending: number;
   skipped: boolean;
+  reportsUploaded: number;
+  reportsPending: number;
 };
 
 export async function flushOfflineQueue(): Promise<SyncResult> {
   const pending = await countQueue().catch(() => 0);
 
   if (typeof navigator !== "undefined" && !navigator.onLine) {
-    return { uploaded: 0, failed: 0, pending, skipped: true };
+    const reports = await flushReportQueue();
+    return {
+      uploaded: 0,
+      failed: 0,
+      pending,
+      skipped: true,
+      reportsUploaded: 0,
+      reportsPending: reports.pending,
+    };
   }
 
+  const reports = await flushReportQueue();
+
   if (pending === 0) {
-    return { uploaded: 0, failed: 0, pending: 0, skipped: false };
+    return {
+      uploaded: 0,
+      failed: 0,
+      pending: 0,
+      skipped: reports.skipped,
+      reportsUploaded: reports.uploaded,
+      reportsPending: reports.pending,
+    };
   }
 
   let supabase;
@@ -35,7 +57,14 @@ export async function flushOfflineQueue(): Promise<SyncResult> {
   try {
     supabase = createBrowserSupabaseClient();
   } catch {
-    return { uploaded: 0, failed: 0, pending, skipped: true };
+    return {
+      uploaded: 0,
+      failed: 0,
+      pending,
+      skipped: true,
+      reportsUploaded: reports.uploaded,
+      reportsPending: reports.pending,
+    };
   }
 
   const queue = await listQueue();
@@ -86,6 +115,8 @@ export async function flushOfflineQueue(): Promise<SyncResult> {
     failed,
     pending: await countQueue().catch(() => pending - uploaded),
     skipped: false,
+    reportsUploaded: reports.uploaded,
+    reportsPending: reports.pending,
   };
 }
 

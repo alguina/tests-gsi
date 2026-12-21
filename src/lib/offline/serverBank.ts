@@ -8,6 +8,7 @@ import type {
   OfflineQuestion,
 } from "@/lib/offline/types";
 import { OFFLINE_BANK_VERSION } from "@/lib/offline/types";
+import { visibleOptions } from "@/lib/answerOptions";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 /**
@@ -172,12 +173,14 @@ export async function loadOfflineBankPage(
     const row = rowsById.get(id);
     if (!row) continue;
 
-    const answers = (row.answers ?? []).map((answer) => ({
-      id: answer.id,
-      letter: answer.letter,
-      text: answer.text,
-      isCorrect: answer.is_correct,
-    }));
+    const answers = visibleOptions(
+      (row.answers ?? []).map((answer) => ({
+        id: answer.id,
+        letter: answer.letter,
+        text: answer.text,
+        isCorrect: answer.is_correct,
+      })),
+    );
 
     if (answers.length < 2 || !answers.some((answer) => answer.isCorrect)) {
       continue;
