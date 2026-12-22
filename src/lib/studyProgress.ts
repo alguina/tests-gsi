@@ -186,12 +186,6 @@ export type StudyProgressRow = {
 
 export type StudyProgressChange = StudyProgressRow;
 
-function statusRank(status: StudyTopicStatus): number {
-  if (status === "completed") return 2;
-  if (status === "in-progress") return 1;
-  return 0;
-}
-
 function timeOf(value: string): number {
   const time = Date.parse(value);
   return Number.isFinite(time) ? time : 0;
@@ -199,13 +193,6 @@ function timeOf(value: string): number {
 
 export function isNewer(candidate: string, reference: string): boolean {
   return timeOf(candidate) > timeOf(reference);
-}
-
-/** Cual de los dos avances esta mas avanzado: completado manda, luego la pagina. */
-export function compareAdvance(a: StudyProgressRow, b: StudyProgressRow): number {
-  const rank = statusRank(a.status) - statusRank(b.status);
-  if (rank !== 0) return rank;
-  return a.page - b.page;
 }
 
 function toRow(key: string, progress: StudyTopicProgress): StudyProgressRow {
@@ -226,19 +213,26 @@ export function studyProgressFromRow(row: StudyProgressRow): StudyTopicProgress 
 }
 
 /**
+ * Como se junta el avance del navegador con el de la base.
+ *
+ * - `migration`: el primer aparato que abre la app siembra la base con lo que
+ *   tiene. El otro aparato solo rellena los temas que falten y no pisa nunca un
+ *   valor que ya este en la base, asi que lo del Mac manda (instruccion de Alex:
+ *   "que lo valido sea lo del Mac").
+ * - `normal`: a partir de ahi manda la fecha del ultimo cambio.
+ */
+export type StudyProgressMergeMode = "migration" | "normal";
+
+/**
  * Junta lo que tiene este navegador con lo que hay en la base, tema por tema.
  *
- * Gana el avance mas avanzado (completado antes que en curso, y dentro de eso
- * la pagina mas alta), que es el criterio de Alex: lo valido es lo del Mac, y
- * lo del iPhone solo rellena los temas que en el Mac no existan. Un reinicio
- * hecho en otro aparato manda solo si es posterior al avance local.
- *
  * Devuelve el mapa que debe quedar en el navegador y las filas que hay que
- * subir porque el navegador va por delante de la base.
+ * subir porque la base todavia no las tiene.
  */
 export function mergeStudyProgressRows(
   local: StudyProgressMap,
   remote: StudyProgressRow[],
+  mode: StudyProgressMergeMode = "normal",
 ): { merged: StudyProgressMap; toPush: StudyProgressRow[] } {
   const remoteByKey = new Map<string, StudyProgressRow>();
   for (const row of remote) {
@@ -253,42 +247,49 @@ export function mergeStudyProgressRows(
     const localEntry = local[key];
     const remoteRow = remoteByKey.get(key);
 
-    if (!localEntry) {
-      if (!remoteRow || remoteRow.status === "not-started") continue;
-      merged[key] = studyProgressFromRow(remoteRow);
+    if (mode === "migration") {
+      if (remoteRow) {
+        // Lo que ya hay en la base no se toca: ni se pisa ni se rellena.
+        if (remoteRow.status !== "not-started") {
+          merged[key] = studyProgressFromRow(remoteRow);
+        }
+        continue;
+      }
+
+      if (localEntry) {
+        merged[key] = localEntry;
+        toPush.push(toRow(key, localEntry));
+      }
+
       continue;
     }
 
     if (!remoteRow) {
+      if (localEntry) {
+        merged[key] = localEntry;
+        toPush.push(toRow(key, localEntry));
+      }
+
+      continue;
+    }
+
+    if (!localEntry) {
+      if (remoteRow.status !== "not-started") {
+        merged[key] = studyProgressFromRow(remoteRow);
+      }
+
+      continue;
+    }
+
+    if (isNewer(localEntry.updatedAt, remoteRow.updated_at)) {
       merged[key] = localEntry;
       toPush.push(toRow(key, localEntry));
       continue;
     }
 
-    if (remoteRow.status === "not-started") {
-      if (isNewer(remoteRow.updated_at, localEntry.updatedAt)) continue;
-      merged[key] = localEntry;
-      toPush.push(toRow(key, localEntry));
-      continue;
-    }
-
-    const localRow = toRow(key, localEntry);
-    const order = compareAdvance(localRow, remoteRow);
-
-    if (order > 0) {
-      merged[key] = localEntry;
-      toPush.push(localRow);
-      continue;
-    }
-
-    if (order < 0) {
+    if (remoteRow.status !== "not-started") {
       merged[key] = studyProgressFromRow(remoteRow);
-      continue;
     }
-
-    merged[key] = isNewer(localEntry.updatedAt, remoteRow.updated_at)
-      ? localEntry
-      : studyProgressFromRow(remoteRow);
   }
 
   return { merged, toPush };

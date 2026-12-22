@@ -4,8 +4,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
  * Prueba de ida y vuelta de la sincronizacion del avance, sin red y sin
  * IndexedDB de verdad: se sustituyen la base y las colas por dobles en memoria.
  *
- * Lo que se comprueba es el recorrido completo: lo que hay en el navegador se
- * junta con lo de la base, se sube lo que va por delante y se vacia la cola.
+ * Lo que se comprueba es el recorrido completo con dos aparatos que discrepan:
+ * el primero que abre la app siembra la base y el otro solo rellena huecos, y a
+ * partir de ahi manda la fecha del ultimo cambio.
  */
 
 type RemoteRow = {
@@ -15,19 +16,21 @@ type RemoteRow = {
   updated_at: string;
 };
 
+type QueueItem = {
+  id: string;
+  profileId: string;
+  topicKey: string;
+  status: string;
+  page: number;
+  updatedAt: string;
+};
+
 const state = vi.hoisted(() => ({
   remote: [] as RemoteRow[],
   pushed: [] as Record<string, unknown>[],
   selectError: null as { message: string } | null,
   upsertError: null as { message: string } | null,
-  queue: [] as {
-    id: string;
-    profileId: string;
-    topicKey: string;
-    status: string;
-    page: number;
-    updatedAt: string;
-  }[],
+  queue: [] as QueueItem[],
 }));
 
 vi.mock("@/lib/supabase/client", () => ({
@@ -61,7 +64,7 @@ vi.mock("@/lib/supabase/client", () => ({
 }));
 
 vi.mock("@/lib/offline/idb", () => ({
-  enqueueProgressRows: async (items: typeof state.queue) => {
+  enqueueProgressRows: async (items: QueueItem[]) => {
     state.queue.push(...items);
   },
   listProgressQueue: async () => [...state.queue],
@@ -109,6 +112,14 @@ function progressKey(): string {
   return `gsi-a2:study-progress:v1:${PROFILE}`;
 }
 
+function storeWith(map: Record<string, { status: string; page: number; updatedAt: string }>) {
+  return { [progressKey()]: JSON.stringify(map) };
+}
+
+function readCache(store: Record<string, string>) {
+  return JSON.parse(store[progressKey()] ?? "{}");
+}
+
 async function loadSync() {
   return import("@/lib/studyProgressSync");
 }
@@ -122,13 +133,11 @@ beforeEach(() => {
   vi.resetModules();
 });
 
-describe("sincronizacion del avance de punta a punta", () => {
-  it("el primer arranque sube el avance que ya tenia el navegador", async () => {
-    const store = installBrowser({
-      [progressKey()]: JSON.stringify({
-        "I.4": { status: "in-progress", page: 12, updatedAt: "2026-12-21T20:00:00.000Z" },
-      }),
-    });
+describe("primera migracion: siembra el primero y el otro solo rellena", () => {
+  it("el primer aparato siembra la base con su avance", async () => {
+    const store = installBrowser(
+      storeWith({ "I.4": { status: "in-progress", page: 10, updatedAt: "2026-12-21T20:00:00.000Z" } }),
+    );
 
     const { syncStudyProgressOnce } = await loadSync();
     const result = await syncStudyProgressOnce(PROFILE);
@@ -136,56 +145,78 @@ describe("sincronizacion del avance de punta a punta", () => {
     expect(result.status).toBe("synced");
     expect(result.pushed).toBe(1);
     expect(state.remote).toEqual([
-      {
-        topic_key: "I.4",
-        status: "in-progress",
-        page: 12,
-        updated_at: "2026-12-21T20:00:00.000Z",
-      },
+      { topic_key: "I.4", status: "in-progress", page: 10, updated_at: "2026-12-21T20:00:00.000Z" },
     ]);
-    // El avance del navegador no se toca y queda la copia previa a sincronizar.
-    expect(JSON.parse(store[progressKey()])["I.4"].page).toBe(12);
+    expect(readCache(store)["I.4"].page).toBe(10);
     expect(store[`gsi-a2:study-progress:v1-backup:${PROFILE}`]).toBeTruthy();
   });
 
-  it("el segundo aparato adopta la pagina mas avanzada del primero", async () => {
-    const store = installBrowser({
-      [progressKey()]: JSON.stringify({
-        "I.4": { status: "in-progress", page: 5, updatedAt: "2026-12-21T19:00:00.000Z" },
-      }),
-    });
+  it("el segundo aparato no pisa lo del primero aunque su pagina sea mas alta y mas nueva", async () => {
+    // El Mac ya sembro I.4 en la pagina 10; el iPhone lo tiene en la 40.
     state.remote = [
-      {
-        topic_key: "I.4",
-        status: "in-progress",
-        page: 12,
-        updated_at: "2026-12-21T20:00:00.000Z",
-      },
+      { topic_key: "I.4", status: "in-progress", page: 10, updated_at: "2026-12-21T20:00:00.000Z" },
     ];
+    const store = installBrowser(
+      storeWith({ "I.4": { status: "in-progress", page: 40, updatedAt: "2026-12-21T23:00:00.000Z" } }),
+    );
 
     const { syncStudyProgressOnce } = await loadSync();
     const result = await syncStudyProgressOnce(PROFILE);
 
-    expect(result.pulled).toBe(1);
     expect(result.pushed).toBe(0);
-    expect(JSON.parse(store[progressKey()])["I.4"].page).toBe(12);
     expect(state.pushed).toEqual([]);
+    expect(state.remote[0].page).toBe(10);
+    expect(readCache(store)["I.4"]).toEqual({
+      status: "in-progress",
+      page: 10,
+      updatedAt: "2026-12-21T20:00:00.000Z",
+    });
   });
 
-  it("lo que quedo en la cola sin conexion no pisa una pagina mas avanzada", async () => {
-    const store = installBrowser({
-      [progressKey()]: JSON.stringify({
-        "I.4": { status: "in-progress", page: 5, updatedAt: "2026-12-21T23:30:00.000Z" },
-      }),
-    });
+  it("un tema reiniciado en el Mac borra el avance completado del iPhone", async () => {
     state.remote = [
-      {
-        topic_key: "I.4",
-        status: "in-progress",
-        page: 40,
-        updated_at: "2026-12-21T22:00:00.000Z",
-      },
+      { topic_key: "I.5", status: "not-started", page: 1, updated_at: "2026-12-21T22:00:00.000Z" },
     ];
+    const store = installBrowser(
+      storeWith({ "I.5": { status: "completed", page: 31, updatedAt: "2026-12-21T23:00:00.000Z" } }),
+    );
+
+    const { syncStudyProgressOnce } = await loadSync();
+    const result = await syncStudyProgressOnce(PROFILE);
+
+    expect(result.pushed).toBe(0);
+    expect(readCache(store)).toEqual({});
+    expect(state.remote[0].status).toBe("not-started");
+  });
+
+  it("el segundo aparato solo sube los temas que la base no tiene", async () => {
+    state.remote = [
+      { topic_key: "I.4", status: "in-progress", page: 10, updated_at: "2026-12-21T20:00:00.000Z" },
+    ];
+    const store = installBrowser(
+      storeWith({
+        "I.4": { status: "in-progress", page: 12, updatedAt: "2026-12-21T21:00:00.000Z" },
+        "I.5": { status: "completed", page: 31, updatedAt: "2026-12-21T21:30:00.000Z" },
+      }),
+    );
+
+    const { syncStudyProgressOnce } = await loadSync();
+    const result = await syncStudyProgressOnce(PROFILE);
+
+    expect(result.pushed).toBe(1);
+    expect(state.remote.map((row) => row.topic_key).sort()).toEqual(["I.4", "I.5"]);
+    expect(state.remote.find((row) => row.topic_key === "I.4")?.page).toBe(10);
+    expect(readCache(store)["I.4"].page).toBe(10);
+    expect(readCache(store)["I.5"].page).toBe(31);
+  });
+
+  it("lo que quedo en la cola sin conexion tampoco pisa lo que ya hay en la base", async () => {
+    state.remote = [
+      { topic_key: "I.4", status: "in-progress", page: 40, updated_at: "2026-12-21T22:00:00.000Z" },
+    ];
+    const store = installBrowser(
+      storeWith({ "I.4": { status: "in-progress", page: 5, updatedAt: "2026-12-21T23:30:00.000Z" } }),
+    );
     state.queue = [
       {
         id: `${PROFILE}:I.4`,
@@ -201,55 +232,42 @@ describe("sincronizacion del avance de punta a punta", () => {
     const result = await syncStudyProgressOnce(PROFILE);
 
     expect(result.pushed).toBe(0);
-    expect(state.pushed).toEqual([]);
     expect(state.remote[0].page).toBe(40);
-    expect(JSON.parse(store[progressKey()])["I.4"].page).toBe(40);
+    expect(readCache(store)["I.4"].page).toBe(40);
     expect(state.queue).toEqual([]);
   });
+});
 
-  it("un tema reiniciado viaja como lapida y borra el avance en el otro aparato", async () => {
-    const store = installBrowser({});
+describe("despues de migrar manda la fecha", () => {
+  it("un cambio posterior del aparato se sube", async () => {
     state.remote = [
-      {
-        topic_key: "I.5",
-        status: "completed",
-        page: 31,
-        updated_at: "2026-12-20T10:00:00.000Z",
-      },
+      { topic_key: "I.4", status: "in-progress", page: 10, updated_at: "2026-12-21T20:00:00.000Z" },
     ];
-    state.queue = [
-      {
-        id: `${PROFILE}:I.5`,
-        profileId: PROFILE,
-        topicKey: "I.5",
-        status: "not-started",
-        page: 1,
-        updatedAt: "2026-12-21T23:40:00.000Z",
-      },
-    ];
+    const store = installBrowser(
+      storeWith({ "I.4": { status: "in-progress", page: 10, updatedAt: "2026-12-21T20:00:00.000Z" } }),
+    );
 
     const { syncStudyProgressOnce } = await loadSync();
+    await syncStudyProgressOnce(PROFILE);
+
+    // El usuario sigue leyendo en este aparato.
+    store[progressKey()] = JSON.stringify({
+      "I.4": { status: "in-progress", page: 40, updatedAt: "2026-12-22T08:00:00.000Z" },
+    });
+
     const result = await syncStudyProgressOnce(PROFILE);
 
     expect(result.pushed).toBe(1);
-    expect(state.remote).toEqual([
-      {
-        topic_key: "I.5",
-        status: "not-started",
-        page: 1,
-        updated_at: "2026-12-21T23:40:00.000Z",
-      },
-    ]);
-    expect(JSON.parse(store[progressKey()] ?? "{}")).toEqual({});
-    expect(state.queue).toEqual([]);
+    expect(state.remote[0].page).toBe(40);
+    expect(readCache(store)["I.4"].page).toBe(40);
   });
+});
 
-  it("si la tabla no existe no se pierde nada y la cola espera", async () => {
-    const store = installBrowser({
-      [progressKey()]: JSON.stringify({
-        "I.4": { status: "in-progress", page: 12, updatedAt: "2026-12-21T20:00:00.000Z" },
-      }),
-    });
+describe("si la base no esta", () => {
+  it("no se pierde nada y la cola espera", async () => {
+    const store = installBrowser(
+      storeWith({ "I.4": { status: "in-progress", page: 12, updatedAt: "2026-12-21T20:00:00.000Z" } }),
+    );
     state.selectError = { message: "Could not find the table 'public.study_progress'" };
     state.queue = [
       {
@@ -267,7 +285,7 @@ describe("sincronizacion del avance de punta a punta", () => {
 
     expect(result.status).toBe("unavailable");
     expect(state.pushed).toEqual([]);
-    expect(JSON.parse(store[progressKey()])["I.4"].page).toBe(12);
+    expect(readCache(store)["I.4"].page).toBe(12);
     expect(state.queue).toHaveLength(1);
   });
 });

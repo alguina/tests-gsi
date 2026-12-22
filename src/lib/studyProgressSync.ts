@@ -2,7 +2,6 @@
 
 import {
   backupStudyProgressOnce,
-  compareAdvance,
   getStudyProgress,
   isNewer,
   mergeStudyProgressRows,
@@ -10,6 +9,7 @@ import {
   writeStudyProgressCache,
   type StudyProgressChange,
   type StudyProgressMap,
+  type StudyProgressMergeMode,
   type StudyProgressRow,
 } from "@/lib/studyProgress";
 import {
@@ -29,8 +29,13 @@ import { createBrowserSupabaseClient } from "@/lib/supabase/client";
  *
  * - al guardar, el cambio se encola en IndexedDB (sobrevive a cerrar la app);
  * - al abrir la app, al volver la red y al volver a la pestana se lee la base,
- *   se junta con lo local (gana el avance mas avanzado de cada tema) y se sube
- *   solo lo que va por delante de la base.
+ *   se junta con lo local y se sube solo lo que la base no tiene.
+ *
+ * La primera vez que un aparato sincroniza un perfil, la base manda: el primero
+ * que abre la app la siembra con su avance y el otro solo rellena los temas que
+ * falten, sin pisar nada de lo que ya hay. Asi lo del Mac es lo valido y el
+ * iPhone solo aporta lo que alli no exista. A partir de ahi manda la fecha del
+ * ultimo cambio.
  *
  * Lo que se sube se compara antes con la base: un aparato que estuvo sin
  * conexion no puede pisar con su pagina vieja una pagina mas avanzada que otro
@@ -42,6 +47,7 @@ import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 
 const TABLE = "study_progress";
 const DEVICE_ID_KEY = "gsi-a2:device-id";
+const MIGRATED_PREFIX = "gsi-a2:study-progress-migrated";
 const FLUSH_DELAY_MS = 2000;
 
 export type StudyProgressSyncStatus = "synced" | "offline" | "unavailable" | "skipped";
@@ -89,19 +95,42 @@ function toDatabaseRows(
 }
 
 /**
- * Si un cambio local debe subirse o si la base ya tiene algo mejor. Un reinicio
- * guardado en la base solo se pisa con un cambio posterior.
+ * Si este aparato ya paso su primera migracion para el perfil. Antes de eso la
+ * base manda (el primero que abre la siembra, el otro solo rellena huecos).
  */
-export function shouldPush(change: StudyProgressRow, remote: StudyProgressRow | undefined): boolean {
-  if (!remote) return true;
+export function hasMigratedStudyProgress(profileId: string): boolean {
+  if (typeof window === "undefined") return false;
 
-  if (change.status === "not-started" || remote.status === "not-started") {
-    return isNewer(change.updated_at, remote.updated_at);
+  try {
+    return window.localStorage.getItem(`${MIGRATED_PREFIX}:${profileId}`) !== null;
+  } catch {
+    return false;
   }
+}
 
-  const order = compareAdvance(change, remote);
-  if (order > 0) return true;
-  if (order < 0) return false;
+function markStudyProgressMigrated(profileId: string): void {
+  if (typeof window === "undefined") return;
+
+  try {
+    window.localStorage.setItem(`${MIGRATED_PREFIX}:${profileId}`, new Date().toISOString());
+  } catch {
+    // Sin marca, el siguiente arranque vuelve a hacer la migracion: no rompe nada.
+  }
+}
+
+/**
+ * Si un cambio local debe subirse o si la base manda.
+ *
+ * En la primera migracion solo se sube lo que la base no tiene. Despues manda
+ * la fecha del ultimo cambio.
+ */
+export function shouldPush(
+  change: StudyProgressRow,
+  remote: StudyProgressRow | undefined,
+  mode: StudyProgressMergeMode = "normal",
+): boolean {
+  if (!remote) return true;
+  if (mode === "migration") return false;
 
   return isNewer(change.updated_at, remote.updated_at);
 }
@@ -179,8 +208,9 @@ async function syncOnce(profileId: string): Promise<StudyProgressSyncResult> {
   const remoteByKey = new Map<string, StudyProgressRow>();
   for (const row of remote) remoteByKey.set(row.topic_key, row);
 
+  const mode: StudyProgressMergeMode = hasMigratedStudyProgress(profileId) ? "normal" : "migration";
   const local = getStudyProgress(profileId);
-  const { merged, toPush } = mergeStudyProgressRows(local, remote);
+  const { merged, toPush } = mergeStudyProgressRows(local, remote, mode);
 
   // Lo que se manda: lo que el navegador tiene por delante de la base, mas los
   // cambios que quedaron en la cola (los reinicios solo viven ahi).
@@ -197,7 +227,9 @@ async function syncOnce(profileId: string): Promise<StudyProgressSyncResult> {
     candidates.set(row.topic_key, row);
   }
 
-  const rows = [...candidates.values()].filter((row) => shouldPush(row, remoteByKey.get(row.topic_key)));
+  const rows = [...candidates.values()].filter((row) =>
+    shouldPush(row, remoteByKey.get(row.topic_key), mode),
+  );
   const settledIds = queued
     .filter((item) => candidates.has(item.topicKey))
     .map((item) => item.id);
@@ -235,6 +267,10 @@ async function syncOnce(profileId: string): Promise<StudyProgressSyncResult> {
   // por estar por detras de lo que ya habia).
   if (settledIds.length) {
     await removeProgressRows(settledIds).catch(() => undefined);
+  }
+
+  if (mode === "migration") {
+    markStudyProgressMigrated(profileId);
   }
 
   return {
