@@ -1,9 +1,9 @@
 import {
   FAILED_THIS_WEEK_DAYS,
-  RECENT_REPETITION_DAYS,
   STALE_CORRECT_DAYS,
 } from "@/lib/recommendations/constants";
 import { computePriorityScore } from "@/lib/recommendations/priorityScore";
+import { getTopicPrioritySignals } from "@/lib/studyPriorities";
 import type { BucketName, QuestionSignals } from "@/lib/recommendations/types";
 
 type AttemptRow = {
@@ -122,6 +122,7 @@ export function buildQuestionSignals(input: {
       unseenBoost,
       bookmarkBoost,
       recentRepetitionPenalty,
+      ...getTopicPrioritySignals(topic),
     });
 
     return {

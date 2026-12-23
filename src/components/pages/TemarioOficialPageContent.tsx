@@ -6,6 +6,7 @@ import { getOfficialTopicResults } from "@/app/actions/officialTopicResults";
 import { useProfile } from "@/components/profile/ProfileProvider";
 import type { OfficialTopicResults } from "@/lib/officialTopicResults";
 import { Select } from "@/components/ui/Select";
+import { TopicPriorityBadges } from "@/components/study/TopicPriorityBadges";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { Card } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -128,6 +129,7 @@ export function TemarioOficialPageContent({ cobertura, resumen, disponibilidad }
                     </span>{" "}
                     {c.tema.titulo}
                   </p>
+                  <TopicPriorityBadges code={`${c.tema.bloque}.${c.tema.tema}`} />
                   <p className="mt-1 text-xs text-text-secondary">
                     {t("officialSyllabus.questions", { count: c.total })}
                     {" · "}

@@ -13,7 +13,9 @@ import { computeBucketTargets } from "@/lib/recommendations/priorityScore";
 import type { StudyRecommendation } from "@/lib/recommendations/types";
 import { RECENT_REPETITION_DAYS } from "@/lib/recommendations/constants";
 import { TEST_MODE_OFFICIAL_TOPIC } from "@/lib/testSession";
-import { getReliableOfficialTopic } from "@/lib/officialTopics";
+import { getCanonicalQuestionId, getReliableOfficialTopic } from "@/lib/officialTopics";
+import { getServedQuestionIds } from "@/lib/questionEligibility";
+import type { QuestionSignals } from "@/lib/recommendations/types";
 
 export async function buildStudyRecommendation(
   userId: string,
@@ -22,9 +24,8 @@ export async function buildStudyRecommendation(
   const supabase = createServerSupabaseClient();
   const now = new Date();
 
-  const [questionsResult, attemptsResult, bookmarksResult, recentSessionsResult] =
+  const [attemptsResult, bookmarksResult, recentSessionsResult] =
     await Promise.all([
-      supabase.from("questions").select("id, topic, block").eq("is_active", true),
       supabase
         .from("attempts")
         .select("question_id, is_correct, is_blank, answered_at, test_sessions!inner(mode)")
@@ -44,19 +45,22 @@ export async function buildStudyRecommendation(
         .limit(5),
     ]);
 
-  const questions = (questionsResult.data ?? []).flatMap((question) => {
-    const official = getReliableOfficialTopic(question.id as string);
+  const questions = getServedQuestionIds().flatMap((id) => {
+    const official = getReliableOfficialTopic(id);
     return official
       ? [{
-          id: question.id,
+          id,
           topic: `${official.bloque}.${official.tema}`,
           block: official.titulo,
         }]
       : [];
   });
-  const attempts = attemptsResult.data ?? [];
+  const attempts = (attemptsResult.data ?? []).map((row) => ({
+    ...row,
+    question_id: getCanonicalQuestionId(row.question_id as string),
+  }));
   const bookmarkedQuestionIds = new Set(
-    (bookmarksResult.data ?? []).map((row) => row.question_id as string),
+    (bookmarksResult.data ?? []).map((row) => getCanonicalQuestionId(row.question_id as string)),
   );
 
   const recentlySeenQuestionIds = new Set<string>();
@@ -70,7 +74,7 @@ export async function buildStudyRecommendation(
 
     if (sessionTime >= repetitionCutoff) {
       for (const questionId of draft?.questionIds ?? []) {
-        recentlySeenQuestionIds.add(questionId);
+        recentlySeenQuestionIds.add(getCanonicalQuestionId(questionId));
       }
     }
   }
@@ -137,22 +141,8 @@ export async function buildStudyRecommendation(
     );
   }
 
-  const eligibleQuestionIds = new Set<string>();
-  const { data: eligibleAnswers } = await supabase
-    .from("answers")
-    .select("question_id")
-    .eq("is_correct", true);
-
-  for (const answer of eligibleAnswers ?? []) {
-    eligibleQuestionIds.add(answer.question_id as string);
-  }
-
-  const eligibleQuestions = questions.filter((question) =>
-    eligibleQuestionIds.has(question.id as string),
-  );
-
   const signals = buildQuestionSignals({
-    questions: eligibleQuestions,
+    questions,
     attempts,
     bookmarkedQuestionIds,
     recentlySeenQuestionIds,
@@ -166,12 +156,39 @@ export async function buildStudyRecommendation(
   ) as Record<import("@/lib/recommendations/types").BucketName, number>;
 
   const seed = `${userId}:${now.toISOString().slice(0, 10)}:${suggestedCount}`;
-  const { selected, composition } = selectQuestionsFromBuckets(
-    signals,
-    bucketTargets,
-    suggestedCount,
-    seed,
-  );
+  // Rank against the distinct mapped bank, then verify availability and a
+  // correct answer for candidates. Avoid unbounded Supabase queries (1,000-row cap).
+  const available: QuestionSignals[] = [];
+  let remaining = signals;
+  let selection = selectQuestionsFromBuckets(available, bucketTargets, suggestedCount, seed);
+  while (remaining.length > 0) {
+    const candidateCount = Math.min(remaining.length, Math.max(suggestedCount * 2, 1));
+    const candidateTargets = computeBucketTargets(candidateCount, BUCKET_RATIOS) as typeof bucketTargets;
+    const { selected: candidates } = selectQuestionsFromBuckets(
+      remaining, candidateTargets, candidateCount, seed,
+    );
+    if (!candidates.length) break;
+
+    const eligible = new Set<string>();
+    for (let offset = 0; offset < candidates.length; offset += 100) {
+      const ids = candidates.slice(offset, offset + 100).map((signal) => signal.questionId);
+      const { data, error } = await supabase
+        .from("questions")
+        .select("id, answers!inner(is_correct)")
+        .eq("is_active", true)
+        .eq("answers.is_correct", true)
+        .in("id", ids);
+      if (error) throw new Error(error.message);
+      for (const row of data ?? []) eligible.add(row.id as string);
+    }
+
+    available.push(...candidates.filter((signal) => eligible.has(signal.questionId)));
+    const checked = new Set(candidates.map((signal) => signal.questionId));
+    remaining = remaining.filter((signal) => !checked.has(signal.questionId));
+    selection = selectQuestionsFromBuckets(available, bucketTargets, suggestedCount, seed);
+    if (selection.selected.length >= suggestedCount) break;
+  }
+  const { selected, composition } = selection;
 
   const topicMap = new Map<string, string | null>();
 

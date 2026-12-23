@@ -182,7 +182,7 @@ export const es: Dictionary = {
     "Practica con preguntas aleatorias del banco.",
   "training.recommendedTitle": "Entrenamiento recomendado",
   "training.recommendedDescription":
-    "Genera un test según tus áreas débiles y fallos recientes.",
+    "Genera un test según tus fallos y áreas débiles, ponderados por importancia para el test y el supuesto de desarrollo.",
   "training.mistakesTitle": "Repasar fallos",
   "training.mistakesDescription":
     "Vuelve a practicar preguntas que has fallado.",
@@ -214,7 +214,7 @@ export const es: Dictionary = {
   "trainSection.description":
     "Elige cómo quieres practicar: recomendado, aleatorio, fallos, temas o simulación de examen.",
   "trainSection.recommendedDescription":
-    "Sesión personalizada según tus fallos, temas débiles y preguntas pendientes.",
+    "Sesión personalizada según fallos, temas débiles, repaso pendiente y prioridades de desarrollo.",
   "trainSection.randomDescription":
     "Practica con preguntas aleatorias del banco importado.",
   "trainSection.failedDescription":
@@ -338,7 +338,7 @@ export const es: Dictionary = {
   "home.reviewRecentMistakes": "Repasar errores recientes",
   "home.startWithRandomTest": "Empezar con un test aleatorio",
   "home.recommendedWithAttempts":
-    "Usa tu cola de repaso para reforzar las preguntas que fallaste.",
+    "Refuerza tus fallos y temas débiles, teniendo en cuenta las prioridades del test y del supuesto de desarrollo.",
   "home.recommendedWithoutAttempts":
     "Aún no hay intentos. Un test aleatorio corto creará tu base y desbloqueará mejores recomendaciones.",
   "home.suggestedTopicsWeak": "Temas sugeridos: temas débiles de tus intentos",
@@ -796,7 +796,7 @@ export const es: Dictionary = {
   "recommendation.selectedTopics": "Temas seleccionados: {topics}",
   "recommendation.startTraining": "Iniciar entrenamiento recomendado",
   "recommendation.reason.topic_high_failure_rate":
-    "Has fallado {title} en el {rate}% de tus últimos intentos en esa área.",
+    "Necesitas repasar {title} (índice de repaso: {rate}/100).",
   "recommendation.reason.topic_many_unseen":
     "Tienes {count} preguntas de {title} todavía sin ver.",
   "recommendation.reason.failed_this_week":
@@ -981,5 +981,30 @@ export const es: Dictionary = {
   "report.sentPending": "Reporte guardado. Se sube solo cuando vuelva la conexión.",
   "report.error": "No se ha podido guardar el reporte.",
   "offline.syncReportsDone": "Subidos {count} reportes de preguntas.",
+  "studyPriority.study": "Estudio",
+  "studyPriority.test": "Test",
+  "studyPriority.development": "Práctico (desarrollo)",
+  "studyPriority.level.high": "Alta",
+  "studyPriority.level.medium": "Media",
+  "studyPriority.level.low": "Baja",
+  "studyPriority.historicalCount": "{count} preguntas en la muestra histórica (incluye reservas disponibles).",
+  "studyPriority.focusTitle": "Supuesto práctico: desarrollo",
+  "studyPriority.focusHelp": "Filtra por prioridad de estudio. Test y supuesto tienen prioridades independientes; todos los temas siguen en el plan.",
+  "studyPriority.filter": "Prioridad de estudio",
+  "studyPriority.all": "Todas",
+  "studyPriority.visibleCount": "{count} de {total} temas",
+  "studyPriority.sourceNote": "Estimación propia: 413 preguntas disponibles de ingreso libre (2018, 2019, 2022 y 2024), con reservas disponibles; no es una distribución oficial. Prioridad de test ajustada al examen de 2026 y al nuevo temario. La prioridad del práctico indica la profundidad recomendada.",
+  "studyPriority.planHelp": "Mantén la primera vuelta de los 58 temas y dedica las sesiones de supuesto a estas habilidades de desarrollo. Redes y sistemas siguen entrando en el test.",
+  "studyPriority.skill.useCases": "Requisitos y casos de uso",
+  "studyPriority.skill.context": "Diagrama de contexto y actores",
+  "studyPriority.skill.classes": "Diagramas de clases y secuencia UML",
+  "studyPriority.skill.entityRelationship": "Modelo entidad-relación",
+  "studyPriority.skill.relational": "Modelo relacional, normalización y SQL",
+  "studyPriority.skill.architecture": "Arquitectura de aplicaciones y patrones",
+  "studyPriority.skill.integration": "APIs, integración e interoperabilidad",
+  "studyPriority.skill.security": "ENS, ENI, RGPD y seguridad de aplicaciones",
+  "studyPriority.skill.delivery": "Pruebas, accesibilidad, despliegue y mantenimiento",
+  "studyPriority.skill.planning": "Planificación, riesgos y justificación de decisiones",
+  "studyPriority.viewTopics": "Ver prioridades por tema",
 };
 

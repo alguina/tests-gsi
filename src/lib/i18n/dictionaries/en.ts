@@ -182,7 +182,7 @@ export const en: Dictionary = {
     "Practice with random questions from the bank.",
   "training.recommendedTitle": "Recommended training",
   "training.recommendedDescription":
-    "Build a test from your weak areas and recent mistakes.",
+    "Build a test from your weak areas and mistakes, weighted by multiple-choice and development priorities.",
   "training.mistakesTitle": "Review mistakes",
   "training.mistakesDescription":
     "Practice questions you have answered incorrectly.",
@@ -214,7 +214,7 @@ export const en: Dictionary = {
   "trainSection.description":
     "Choose how to practice: recommended, random, mistakes, topics, or exam simulation.",
   "trainSection.recommendedDescription":
-    "Personalized session based on your mistakes, weak topics, and pending review.",
+    "Personalized session based on mistakes, weak topics, pending review and development priorities.",
   "trainSection.randomDescription":
     "Practice with random questions from your imported bank.",
   "trainSection.failedDescription":
@@ -336,7 +336,7 @@ export const en: Dictionary = {
     "View detailed metrics, history, and topics.",
   "home.recommendedToday": "Recommended today",
   "home.recommendedWithAttempts":
-    "Use your pending review queue to reinforce questions you missed.",
+    "Review mistakes and weak topics, accounting for multiple-choice and development priorities.",
   "home.recommendedWithoutAttempts":
     "No attempts yet. A short random test will create your baseline and unlock better recommendations.",
   "home.reviewRecentMistakes": "Review recent mistakes",
@@ -795,7 +795,7 @@ export const en: Dictionary = {
   "recommendation.selectedTopics": "Selected topics: {topics}",
   "recommendation.startTraining": "Start recommended training",
   "recommendation.reason.topic_high_failure_rate":
-    "You missed {title} in about {rate}% of recent attempts in that area.",
+    "Review {title} (review index: {rate}/100).",
   "recommendation.reason.topic_many_unseen":
     "You still have {count} unseen questions in {title}.",
   "recommendation.reason.failed_this_week":
@@ -979,5 +979,30 @@ export const en: Dictionary = {
   "report.sentPending": "Report saved. It uploads on its own when the connection is back.",
   "report.error": "The report could not be saved.",
   "offline.syncReportsDone": "Uploaded {count} question reports.",
+  "studyPriority.study": "Study",
+  "studyPriority.test": "Multiple-choice",
+  "studyPriority.development": "Practical (development)",
+  "studyPriority.level.high": "High",
+  "studyPriority.level.medium": "Medium",
+  "studyPriority.level.low": "Low",
+  "studyPriority.historicalCount": "{count} questions in the historical sample (including available reserves).",
+  "studyPriority.focusTitle": "Practical exam: development",
+  "studyPriority.focusHelp": "Filter by study priority. Multiple-choice and practical priorities are independent; all topics remain in the plan.",
+  "studyPriority.filter": "Study priority",
+  "studyPriority.all": "All",
+  "studyPriority.visibleCount": "{count} of {total} topics",
+  "studyPriority.sourceNote": "Independent estimate: 413 available open-entry questions (2018, 2019, 2022 and 2024), including available reserves; not an official distribution. Multiple-choice priority adjusted for the 2026 exam and updated syllabus. Practical priority indicates recommended study depth.",
+  "studyPriority.planHelp": "Keep your first pass of all 58 topics and focus practical sessions on these development skills. Networking and systems remain part of the multiple-choice exam.",
+  "studyPriority.skill.useCases": "Requirements and use cases",
+  "studyPriority.skill.context": "Context diagram and actors",
+  "studyPriority.skill.classes": "UML class and sequence diagrams",
+  "studyPriority.skill.entityRelationship": "Entity-relationship model",
+  "studyPriority.skill.relational": "Relational model, normalisation and SQL",
+  "studyPriority.skill.architecture": "Application architecture and patterns",
+  "studyPriority.skill.integration": "APIs, integration and interoperability",
+  "studyPriority.skill.security": "ENS, ENI, GDPR and application security",
+  "studyPriority.skill.delivery": "Testing, accessibility, deployment and maintenance",
+  "studyPriority.skill.planning": "Planning, risks and rationale for decisions",
+  "studyPriority.viewTopics": "See topic priorities",
 };
 

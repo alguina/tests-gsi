@@ -40,9 +40,8 @@ export function selectQuestionsFromBuckets(
   for (const [bucket, items] of byBucket) {
     byBucket.set(
       bucket,
-      seededShuffle(
-        items.sort((left, right) => right.priorityScore - left.priorityScore),
-        `${seed}:${bucket}`,
+      seededShuffle(items, `${seed}:${bucket}`).sort(
+        (left, right) => right.priorityScore - left.priorityScore,
       ),
     );
   }
@@ -83,9 +82,8 @@ export function selectQuestionsFromBuckets(
   }
 
   if (selected.length < total) {
-    const fallback = seededShuffle(
-      [...signals].sort((left, right) => right.priorityScore - left.priorityScore),
-      `${seed}:fallback`,
+    const fallback = seededShuffle(signals, `${seed}:fallback`).sort(
+      (left, right) => right.priorityScore - left.priorityScore,
     );
 
     for (const candidate of fallback) {
