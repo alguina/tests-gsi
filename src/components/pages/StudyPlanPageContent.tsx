@@ -5,6 +5,7 @@ import syllabus from "@/data/gsi-temario-oficial.json";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { Badge, type BadgeVariant } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
+import { Button } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { usePlanTrackCoverage, useToday } from "@/components/progress/usePlanTrack";
 import { useI18n } from "@/lib/i18n/useI18n";
@@ -79,6 +80,17 @@ export function StudyPlanPageContent() {
         <h2 className="text-lg font-semibold text-text-primary">{t("studyPlan.priorityTitle")}</h2>
         <p className="mt-2 text-sm leading-6 text-text-primary">{t("studyPlan.priorityBody")}</p>
         <p className="mt-2 text-sm leading-6 text-text-secondary">{t("studyPlan.prioritySupuesto")}</p>
+      </Card>
+
+      <Card as="section">
+        <h2 className="text-lg font-semibold text-text-primary">{t("studyPriority.focusTitle")}</h2>
+        <p className="mt-2 text-sm leading-6 text-text-secondary">{t("studyPriority.planHelp")}</p>
+        <ul className="mt-3 grid gap-2 text-sm text-text-primary sm:grid-cols-2">
+          {(["useCases", "context", "classes", "entityRelationship", "relational", "architecture", "integration", "security", "delivery", "planning"] as const).map((skill) => (
+            <li className="rounded-md border border-border px-3 py-2" key={skill}>{t(`studyPriority.skill.${skill}`)}</li>
+          ))}
+        </ul>
+        <Button href="/study" variant="secondary" className="mt-4">{t("studyPriority.viewTopics")}</Button>
       </Card>
 
       <section>

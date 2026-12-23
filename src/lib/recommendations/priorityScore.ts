@@ -7,16 +7,21 @@ export type PriorityInput = {
   unseenBoost: number;
   bookmarkBoost: number;
   recentRepetitionPenalty: number;
+  testPriority?: number;
+  developmentPriority?: number;
 };
 
 export function computePriorityScore(input: PriorityInput): number {
-  const raw =
+  const performance =
     input.topicWeakness * PRIORITY_WEIGHTS.topicWeakness +
     input.questionFailureScore * PRIORITY_WEIGHTS.questionFailureScore +
     input.recencyNeed * PRIORITY_WEIGHTS.recencyNeed +
     input.unseenBoost * PRIORITY_WEIGHTS.unseenBoost +
-    input.bookmarkBoost * PRIORITY_WEIGHTS.bookmarkBoost -
-    input.recentRepetitionPenalty;
+    input.bookmarkBoost * PRIORITY_WEIGHTS.bookmarkBoost;
+
+  // Performance remains the main signal. Topic priorities are modest, separate boosts.
+  const raw = 0.85 * performance + 0.10 * (input.testPriority ?? 0.625) +
+    0.05 * (input.developmentPriority ?? 0.625) - input.recentRepetitionPenalty;
 
   return Math.max(0, Math.min(1, raw));
 }

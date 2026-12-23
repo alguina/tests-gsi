@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { useProfile } from "@/components/profile/ProfileProvider";
 import { PdfStudyReader } from "@/components/study/PdfStudyReader";
+import { TopicPriorityBadges } from "@/components/study/TopicPriorityBadges";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -93,6 +94,8 @@ export function StudyTopicPageContent({ topic, nextTopic, hasQuestions }: Props)
         title={topic.titulo}
         description={<span className="hidden sm:inline">{t("study.topicDescription")}</span>}
       />
+
+      <TopicPriorityBadges code={key} detail />
 
       {!isHydrated ? null : !profile ? (
         <Card tone="warning"><p className="text-sm text-text-secondary">{t("study.chooseProfile")}</p></Card>
