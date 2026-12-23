@@ -12,7 +12,7 @@
  * mejor una opción fea que una pregunta imposible de contestar o corregir.
  */
 
-const PLACEHOLDER_PATTERN = /^[-–—−_=•·…\s]+$/;
+const PLACEHOLDER_PATTERN = /^[-–—−_=•·.…\s]+$/;
 
 export function isPlaceholderOptionText(text: string | null | undefined): boolean {
   if (typeof text !== "string") {
