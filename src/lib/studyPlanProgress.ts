@@ -1,4 +1,4 @@
-import { FIRST_PASS_WEEKS, type StudyPlanWeek } from "@/lib/studyPlan";
+import { FIRST_PASS_WEEKS, PLAN_NON_STUDY_DAYS, type StudyPlanWeek } from "@/lib/studyPlan";
 
 /**
  * Compara el avance real con el que marca el calendario de estudio.
@@ -95,20 +95,41 @@ function toIsoDate(dayNumber: number): string {
   return new Date(dayNumber * MS_PER_DAY).toISOString().slice(0, 10);
 }
 
-/**
- * ¿Cuenta este día para el plan? De lunes a viernes sí; sábado y domingo no:
- * el plan no pide nada en fin de semana y por eso no deja deuda.
- */
-function isStudyDay(dayNumber: number): boolean {
+/** Festivos que no son día de plan, como números de día (ver `PLAN_NON_STUDY_DAYS`). */
+const NON_STUDY_DAYS = new Set(PLAN_NON_STUDY_DAYS);
+
+function isWeekday(dayNumber: number): boolean {
   const weekday = new Date(dayNumber * MS_PER_DAY).getUTCDay();
   return weekday >= 1 && weekday <= 5;
 }
 
-/** Días de plan entre dos fechas, ambas incluidas. */
+/**
+ * ¿Cuenta este día para el plan? De lunes a viernes sí, salvo los festivos de
+ * `PLAN_NON_STUDY_DAYS`: ni el fin de semana ni esos festivos piden tema, y por
+ * eso no dejan deuda.
+ */
+function isStudyDay(dayNumber: number): boolean {
+  return isWeekday(dayNumber) && !NON_STUDY_DAYS.has(toIsoDate(dayNumber));
+}
+
+/** Días de plan entre dos fechas, ambas incluidas: los que piden tema. */
 function countStudyDays(fromDay: number, toDay: number): number {
   let count = 0;
   for (let day = fromDay; day <= toDay; day += 1) {
     if (isStudyDay(day)) count += 1;
+  }
+  return count;
+}
+
+/**
+ * Días de lunes a viernes entre dos fechas, festivos incluidos. Es el ancho del
+ * tramo para repartir sus temas: un festivo no pide tema, así que no adelanta el
+ * reparto ni estira el tramo, y lo que le tocaba cae en los días que quedan.
+ */
+function countWeekdays(fromDay: number, toDay: number): number {
+  let count = 0;
+  for (let day = fromDay; day <= toDay; day += 1) {
+    if (isWeekday(day)) count += 1;
   }
   return count;
 }
@@ -136,8 +157,10 @@ export function localIsoDate(date: Date = new Date()): string {
 
 /**
  * Temas que el plan da por hechos al final del día indicado. Dentro del tramo
- * en curso avanza por días de lunes a viernes, así que el objetivo de hoy no
- * salta de golpe y el fin de semana no pide nada.
+ * en curso avanza por días de plan, así que el objetivo de hoy no salta de golpe
+ * y el fin de semana no pide nada. Un festivo de `PLAN_NON_STUDY_DAYS` tampoco
+ * pide tema: ese día el objetivo se queda donde estaba y lo que le tocaba cae en
+ * los días que quedan del plan, sin mover el final del tramo.
  */
 export function expectedTopicsByDate(
   isoDate: string,
@@ -160,11 +183,11 @@ export function expectedTopicsByDate(
       continue;
     }
     const cappedToday = Math.min(today, end);
-    const studyDays = countStudyDays(start, end);
+    const weekdays = countWeekdays(start, end);
     // Un tramo sin días de lunes a viernes (no ocurre hoy) se reparte por días
     // naturales para no dividir entre cero.
-    const span = studyDays > 0 ? studyDays : end - start + 1;
-    const elapsed = studyDays > 0 ? countStudyDays(start, cappedToday) : cappedToday - start + 1;
+    const span = weekdays > 0 ? weekdays : end - start + 1;
+    const elapsed = weekdays > 0 ? countStudyDays(start, cappedToday) : cappedToday - start + 1;
     return done + (item.topics.length * elapsed) / span;
   }
 

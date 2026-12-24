@@ -96,7 +96,7 @@ describe("calendario de la primera vuelta", () => {
     expect(expectedTopicsByDate("2026-12-14")).toBe(0);
     expect(expectedTopicsByDate("2026-12-15")).toBe(0);
     expect(expectedTopicsByDate("2026-12-20")).toBe(3);
-    expect(expectedTopicsByDate("2027-01-03")).toBe(13);
+    expect(expectedTopicsByDate("2027-01-03")).toBe(12);
     expect(expectedTopicsByDate("2027-03-07")).toBe(58);
     expect(expectedTopicsByDate("2027-04-01")).toBe(58);
   });
@@ -104,8 +104,12 @@ describe("calendario de la primera vuelta", () => {
   it("el indicador cuadra con los hitos del calendario", () => {
     // El hito se cumple el domingo que cierra cada tramo, pero el plan lo pide
     // el viernes: el fin de semana no cuenta.
+    // El tramo 21–27 dic cierra el domingo 27, pero el 25 es festivo: el plan
+    // no pide su último tema hasta el lunes 28.
+    expect(expectedTopicsByDate("2026-12-27")).toBe(7);
+    expect(planDateForTopics(8)).toBe("2026-12-28");
+
     const milestones: [string, string, number][] = [
-      ["2026-12-27", "2026-12-25", 8],
       ["2027-01-10", "2027-01-08", 18],
       ["2027-01-31", "2027-01-29", 33],
       ["2027-02-14", "2027-02-12", 43],
@@ -129,16 +133,17 @@ describe("calendario de la primera vuelta", () => {
   });
 
   it("el fin de semana no deja deuda: el lunes no arranca atrasado", () => {
-    // Sábado 26: los 5 temas de la semana hechos el viernes.
+    // Sábado 26: los 5 temas de la semana hechos el viernes. El 25 es festivo,
+    // así que el plan pide 7: el tema del festivo cae el lunes.
     const saturday = computePlanTrack({ today: "2026-12-26", coveredTopicCodes: firstTopics(8) });
     expect(saturday.status).toBe("on-track");
-    expect(saturday.expectedTopics).toBe(8);
+    expect(saturday.expectedTopics).toBe(7);
 
     // Lunes 28 por la mañana, con los mismos 8 temas: el plan pide el de hoy,
     // no cuatro días de retraso por el fin de semana.
     const monday = computePlanTrack({ today: "2026-12-28", coveredTopicCodes: firstTopics(8) });
     expect(monday.status).toBe("on-track");
-    expect(monday.dayDifference).toBe(1);
+    expect(monday.dayDifference).toBe(0);
   });
 
   it("invierte la cuenta: qué día tocaba el avance actual", () => {
@@ -146,6 +151,51 @@ describe("calendario de la primera vuelta", () => {
     expect(planDateForTopics(3)).toBe("2026-12-18");
     expect(planDateForTopics(10)).toBe("2026-12-29");
     expect(planDateForTopics(58)).toBe("2027-03-07");
+  });
+});
+
+describe("festivos que no cuentan como día de plan", () => {
+  it("el 25 de diciembre y el 1 de enero no piden tema", () => {
+    // El 24 ya pide 7; el festivo no adelanta el reparto ni deja deuda.
+    expect(expectedTopicsByDate("2026-12-24")).toBe(7);
+    expect(expectedTopicsByDate("2026-12-25")).toBe(7);
+    expect(expectedTopicsByDate("2026-12-26")).toBe(7);
+    expect(expectedTopicsByDate("2026-12-31")).toBe(12);
+    expect(expectedTopicsByDate("2027-01-01")).toBe(12);
+    expect(expectedTopicsByDate("2027-01-02")).toBe(12);
+  });
+
+  it("los temas del festivo caen en los días que quedan y el plan acaba igual", () => {
+    // El tema que tocaba el 25 (el 8.º del plan) se pide el lunes 28.
+    expect(planDateForTopics(8)).toBe("2026-12-28");
+    expect(expectedTopicsByDate("2026-12-28")).toBe(9);
+    // El 1 de enero tampoco mueve la primera vuelta: sigue cerrando el 7 de marzo.
+    expect(planDateForTopics(58)).toBe("2027-03-07");
+    expect(expectedTopicsByDate("2027-03-07")).toBe(58);
+  });
+
+  it("lo estudiado en festivo cuenta como adelanto, nunca como deuda", () => {
+    const christmas = computePlanTrack({ today: "2026-12-25", coveredTopicCodes: firstTopics(8) });
+    expect(christmas.status).not.toBe("behind");
+    expect(christmas.expectedTopics).toBe(7);
+    expect(christmas.topicDifference).toBe(1);
+
+    const newYear = computePlanTrack({ today: "2027-01-01", coveredTopicCodes: firstTopics(12) });
+    expect(newYear.status).toBe("on-track");
+    expect(newYear.expectedTopics).toBe(12);
+    expect(newYear.dayDifference).toBe(0);
+  });
+
+  it("la semana del festivo pide lo suyo, pero no el tema del festivo", () => {
+    const weeks = computeWeekProgress({ today: "2026-12-25", coveredTopicCodes: firstTopics(4) });
+    expect(weeks[1].isCurrent).toBe(true);
+    expect(weeks[1].topics).toHaveLength(5);
+    expect(weeks[1].expectedTopics).toBe(4);
+  });
+
+  it("el resto de días de diario siguen pidiendo tema", () => {
+    expect(expectedTopicsByDate("2027-01-07")).toBe(17);
+    expect(expectedTopicsByDate("2027-01-08")).toBe(18);
   });
 });
 

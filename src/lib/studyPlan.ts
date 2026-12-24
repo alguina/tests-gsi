@@ -63,6 +63,16 @@ export const DAILY_STUDY_WINDOW = {
   hours: 3.5,
 } as const;
 
+/**
+ * Días que caen de lunes a viernes pero no son día de plan.
+ *
+ * Decisión de Álex (24 dic 2026): el 25 de diciembre y el 1 de enero no cuentan
+ * como días de estudio. No piden tema y lo que se estudie esos días cuenta como
+ * adelanto, nunca como deuda. El resto de festivos no se tocan: el plan sigue
+ * contando de lunes a viernes.
+ */
+export const PLAN_NON_STUDY_DAYS: readonly string[] = ["2026-12-25", "2027-01-01"];
+
 /** Puntos de control: 3 ya hechos y 5 temas por semana hasta cerrar los 58. */
 export const PLAN_MILESTONES = [
   { date: "18 dic", completed: 3 },
