@@ -7,7 +7,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { useI18n, useLocaleDateFormatter } from "@/lib/i18n/useI18n";
 import { formatScore } from "@/lib/stats/formatScore";
-import { normalizeNetScoreTo100 } from "@/lib/stats/userMetrics";
+import { normalizeNetScoreTo100 } from "@/lib/stats/scoring";
 import type { LatestSession } from "@/lib/studyMetrics";
 
 type HistoryPageContentProps = {
@@ -46,7 +46,7 @@ export function HistoryPageContent({
             {sessions.map((session) => {
               const gradeOver100 = normalizeNetScoreTo100(
                 session.netScore,
-                session.correctCount + session.wrongCount,
+                session.totalQuestions,
               );
 
               return (

@@ -16,6 +16,7 @@ import { allocateQuotas, type RepartoBloques } from "@/lib/randomTestSelection";
 import { visibleOptions } from "@/lib/answerOptions";
 import { selectPendingReviewIds } from "@/lib/errorNotebook";
 import { loadNotebookEntries } from "@/lib/errorNotebookServer";
+import { computeNetScore, normalizeNetScoreTo100 } from "@/lib/stats/scoring";
 
 export const TEST_QUESTION_COUNTS = [10, 25, 50, 100] as const;
 export const FAILED_QUESTION_COUNTS = [10, 25, "all"] as const;
@@ -1053,7 +1054,7 @@ export async function submitTestSession(
     };
   });
 
-  const netScore = correctCount - wrongCount / 3;
+  const netScore = computeNetScore(correctCount, wrongCount);
   const answeredCount = correctCount + wrongCount;
   const accuracyPercent =
     answeredCount > 0
@@ -1174,7 +1175,7 @@ export async function getExamSessionResult(
   const { data: previousSessions } = await supabase
     .from("test_sessions")
     .select(
-      "id, completed_at, net_score, correct_count, wrong_count, duration_seconds",
+      "id, completed_at, net_score, total_questions, duration_seconds",
     )
     .eq("user_id", userId)
     .eq("mode", TEST_MODE_EXAM)
@@ -1183,11 +1184,10 @@ export async function getExamSessionResult(
     .order("completed_at", { ascending: false })
     .limit(10);
 
-  const answeredCount = baseResult.correctCount + baseResult.wrongCount;
-  const normalizedNetScore =
-    answeredCount > 0
-      ? Math.round((baseResult.netScore * (100 / answeredCount)) * 100) / 100
-      : null;
+  const normalizedNetScore = normalizeNetScoreTo100(
+    baseResult.netScore,
+    baseResult.correctCount + baseResult.wrongCount + baseResult.blankCount,
+  );
 
   const { data: attemptRows } = await supabase
     .from("attempts")
@@ -1257,18 +1257,14 @@ export async function getExamSessionResult(
   const previousSimulations: ExamSimulationComparison[] = (
     previousSessions ?? []
   ).map((row) => {
-    const prevAnswered = row.correct_count + row.wrong_count;
-
     return {
       sessionId: row.id,
       completedAt: row.completed_at as string,
       netScore: Number(row.net_score ?? 0),
-      normalizedNetScore:
-        prevAnswered > 0
-          ? Math.round(
-              (Number(row.net_score ?? 0) * (100 / prevAnswered)) * 100,
-            ) / 100
-          : null,
+      normalizedNetScore: normalizeNetScoreTo100(
+        Number(row.net_score ?? 0),
+        row.total_questions,
+      ),
       durationSeconds: row.duration_seconds ?? null,
     };
   });
