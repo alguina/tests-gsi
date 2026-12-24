@@ -53,6 +53,7 @@ export type TestAutoStart = {
   count: number | "all";
   /** Uno o varios temas oficiales; el primero es el unico cuando solo hay uno. */
   topics?: string[];
+  originalOnly?: boolean;
 };
 
 /** absent key = unanswered, null = blank, string = selected letter */
@@ -232,6 +233,7 @@ export function TestPageContent({
               mode: config.mode,
               count: config.count,
               topics: config.topics,
+              originalOnly: config.originalOnly,
               userId: profileId,
             });
 
@@ -254,7 +256,7 @@ export function TestPageContent({
         setIsOfflineSession(false);
 
         if (config.mode === "official-topic" && config.topics?.length && typeof config.count === "number") {
-          started = await startOfficialTopicTest(config.topics, config.count, profileId);
+          started = await startOfficialTopicTest(config.topics, config.count, profileId, config.originalOnly);
         } else if (config.mode === "failed") {
           started = await startFailedQuestionsTest(config.count, profileId);
         } else if (config.mode === "explained") {
@@ -683,14 +685,15 @@ export function TestPageContent({
     return [];
   }, [autoStart, draftConfig, phase]);
   const isOfficialTopicTest = officialTopics.length > 0;
+  const originalOnly = draftConfig?.officialTopicOrigin === "original" || (phase === "setup" && autoStart?.originalOnly === true);
 
   return (
     <PageContainer innerClassName="gap-4 pb-28">
       <PageHeader
         backLink={{ href: "/train", label: t("test.backToTrain") }}
         eyebrow={t("test.eyebrow")}
-        title={t(isOfficialTopicTest ? "officialSyllabus.testTitle" : "test.title")}
-        description={t(isOfficialTopicTest ? "officialSyllabus.testDescription" : "test.description")}
+        title={t(originalOnly ? "originalPractice.testTitle" : isOfficialTopicTest ? "officialSyllabus.testTitle" : "test.title")}
+        description={t(originalOnly ? "originalPractice.testDescription" : isOfficialTopicTest ? "officialSyllabus.testDescription" : "test.description")}
       />
 
       {isOfficialTopicTest && (
@@ -701,7 +704,7 @@ export function TestPageContent({
               topics: officialTopics.join(", "),
             })}
           </p>
-          <p className="mt-1 text-xs text-text-secondary">{t(draftConfig?.officialTopic && !draftConfig.officialTopicConfidence ? "officialSyllabus.legacyTestWarning" : "officialSyllabus.testWarning")}</p>
+          <p className="mt-1 text-xs text-text-secondary">{t(originalOnly ? "originalPractice.testDescription" : draftConfig?.officialTopic && !draftConfig.officialTopicConfidence ? "officialSyllabus.legacyTestWarning" : "officialSyllabus.testWarning")}</p>
         </Card>
       )}
 

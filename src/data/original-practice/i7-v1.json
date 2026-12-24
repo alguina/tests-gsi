@@ -1,0 +1,770 @@
+{
+  "id": "gsi-original-i7-v1",
+  "title": "Banco propio GSI · I.7 Protección de datos e IA",
+  "sourceType": "original-practice",
+  "topic": "I.7",
+  "verifiedAt": "2026-12-24",
+  "questions": [
+    {
+      "id": "f47a0000-2026-4700-8000-000000000001",
+      "externalId": "gsi-original-i7-001",
+      "text": "Un portal de becas solicita, además de los datos imprescindibles para tramitar la solicitud, el estado civil de todos los solicitantes aunque no interviene en ningún criterio de concesión. ¿Qué principio del RGPD debe guiar la revisión del formulario?",
+      "options": [
+        "Exactitud de los datos",
+        "Minimización de datos",
+        "Limitación del plazo de conservación",
+        "Integridad y confidencialidad"
+      ],
+      "correctIndex": 1,
+      "explanation": "El formulario debe limitar los datos a los adecuados, pertinentes y necesarios para el fin de la beca. La exactitud se refiere a su corrección, la conservación a su duración y la confidencialidad a su protección.",
+      "sources": [
+        {
+          "title": "Reglamento (UE) 2016/679 (RGPD) · art. 5.1.c",
+          "url": "https://www.boe.es/buscar/doc.php?id=DOUE-L-2016-80807"
+        }
+      ]
+    },
+    {
+      "id": "f47a0000-2026-4700-8000-000000000002",
+      "externalId": "gsi-original-i7-002",
+      "text": "Una unidad de personal conserva datos de empleados obtenidos para gestionar nóminas y se plantea utilizarlos en una campaña completamente ajena a esa finalidad. ¿Qué principio debe analizar primero?",
+      "options": [
+        "Limitación de la finalidad",
+        "Portabilidad",
+        "Seudonimización",
+        "Responsabilidad solidaria"
+      ],
+      "correctIndex": 0,
+      "explanation": "La finalidad inicial debe ser determinada, explícita y legítima. El nuevo uso exige valorar su compatibilidad y su base jurídica; disponer de los datos no autoriza cualquier reutilización.",
+      "sources": [
+        {
+          "title": "Reglamento (UE) 2016/679 (RGPD) · art. 5.1.b y 6.4",
+          "url": "https://www.boe.es/buscar/doc.php?id=DOUE-L-2016-80807"
+        }
+      ]
+    },
+    {
+      "id": "f47a0000-2026-4700-8000-000000000003",
+      "externalId": "gsi-original-i7-003",
+      "text": "Una base de datos de investigación sustituye los nombres por códigos. El fichero de correspondencias se custodia por separado bajo controles de acceso. ¿Cómo clasifica el RGPD este tratamiento?",
+      "options": [
+        "Anonimización irreversible",
+        "Supresión de datos personales",
+        "Cifrado que excluye automáticamente la aplicación del RGPD",
+        "Seudonimización de datos personales"
+      ],
+      "correctIndex": 3,
+      "explanation": "Los códigos pueden vincularse a una persona mediante información adicional separada. Por tanto, siguen siendo datos personales seudonimizados, no anónimos.",
+      "sources": [
+        {
+          "title": "Reglamento (UE) 2016/679 (RGPD) · art. 4.5",
+          "url": "https://www.boe.es/buscar/doc.php?id=DOUE-L-2016-80807"
+        }
+      ]
+    },
+    {
+      "id": "f47a0000-2026-4700-8000-000000000004",
+      "externalId": "gsi-original-i7-004",
+      "text": "Una entidad recoge el consentimiento para enviar publicidad en un formulario web. Meses después ofrece únicamente una carta certificada para retirarlo. ¿Qué exige el RGPD?",
+      "options": [
+        "Que la retirada solo sea posible al renovar el contrato",
+        "Que la retirada se apruebe por la autoridad de control",
+        "Que retirar el consentimiento sea tan sencillo como otorgarlo",
+        "Que la retirada invalide retroactivamente todo tratamiento anterior"
+      ],
+      "correctIndex": 2,
+      "explanation": "El consentimiento puede retirarse en cualquier momento con facilidad equivalente a la de prestarlo. La retirada no invalida el tratamiento lícito anterior.",
+      "sources": [
+        {
+          "title": "Reglamento (UE) 2016/679 (RGPD) · art. 7.3",
+          "url": "https://www.boe.es/buscar/doc.php?id=DOUE-L-2016-80807"
+        }
+      ]
+    },
+    {
+      "id": "f47a0000-2026-4700-8000-000000000005",
+      "externalId": "gsi-original-i7-005",
+      "text": "Un órgano administrativo realiza una tarea pública prevista en la ley. ¿Puede usar el interés legítimo del artículo 6.1.f del RGPD para justificar el tratamiento que realiza en el ejercicio de esa tarea?",
+      "options": [
+        "Sí; el interés legítimo prevalece siempre sobre cualquier otra base",
+        "No; esa base no se aplica a autoridades públicas en el ejercicio de sus funciones",
+        "Sí; basta con que los datos sean accesibles en Internet",
+        "No; toda actuación administrativa requiere consentimiento expreso"
+      ],
+      "correctIndex": 1,
+      "explanation": "La exclusión del interés legítimo se refiere al ejercicio de funciones de las autoridades públicas. La base pertinente puede ser la misión de interés público o una obligación legal, según el caso.",
+      "sources": [
+        {
+          "title": "Reglamento (UE) 2016/679 (RGPD) · art. 6.1.f",
+          "url": "https://www.boe.es/buscar/doc.php?id=DOUE-L-2016-80807"
+        }
+      ]
+    },
+    {
+      "id": "f47a0000-2026-4700-8000-000000000006",
+      "externalId": "gsi-original-i7-006",
+      "text": "Una organización recibe de una tercera entidad los datos de contacto de un interesado y va a incorporarlos a su sistema. ¿Qué artículo regula específicamente la información que se le debe facilitar cuando los datos no se obtienen directamente de él?",
+      "options": [
+        "Artículo 14",
+        "Artículo 13",
+        "Artículo 15",
+        "Artículo 28"
+      ],
+      "correctIndex": 0,
+      "explanation": "El artículo 13 regula la recogida directa del interesado; el 14, los datos recogidos por otras vías. El 15 reconoce acceso y el 28 regula el encargado.",
+      "sources": [
+        {
+          "title": "Reglamento (UE) 2016/679 (RGPD) · art. 14",
+          "url": "https://www.boe.es/buscar/doc.php?id=DOUE-L-2016-80807"
+        }
+      ]
+    },
+    {
+      "id": "f47a0000-2026-4700-8000-000000000007",
+      "externalId": "gsi-original-i7-007",
+      "text": "Una ciudadana solicita acceso a sus datos, pero el órgano gestor tiene dudas razonables sobre si quien envió la petición es realmente ella. ¿Qué puede hacer el responsable?",
+      "options": [
+        "Rechazar siempre la solicitud sin explicación",
+        "Exigir la publicación de su DNI en una sede pública",
+        "Trasladar automáticamente la decisión a la Agencia Española de Protección de Datos",
+        "Solicitar información adicional necesaria para confirmar la identidad"
+      ],
+      "correctIndex": 3,
+      "explanation": "Ante dudas razonables de identidad, el responsable puede pedir la información adicional necesaria para verificarla, respetando la proporcionalidad.",
+      "sources": [
+        {
+          "title": "Reglamento (UE) 2016/679 (RGPD) · art. 12.6",
+          "url": "https://www.boe.es/buscar/doc.php?id=DOUE-L-2016-80807"
+        }
+      ]
+    },
+    {
+      "id": "f47a0000-2026-4700-8000-000000000008",
+      "externalId": "gsi-original-i7-008",
+      "text": "Un usuario de un servicio digital contratado pide recibir los datos que él mismo facilitó, tratados automatizadamente, para trasladarlos a otro proveedor. ¿Qué formato corresponde al derecho de portabilidad?",
+      "options": [
+        "Un documento impreso sin datos estructurados",
+        "Un formato propietario que solo el proveedor original puede leer",
+        "Estructurado, de uso común y legible por máquina",
+        "Un certificado firmado que sustituya todos los datos solicitados"
+      ],
+      "correctIndex": 2,
+      "explanation": "La portabilidad se aplica al tratamiento automatizado basado en consentimiento o contrato, y permite recibir los datos aportados en formato interoperable.",
+      "sources": [
+        {
+          "title": "Reglamento (UE) 2016/679 (RGPD) · art. 20.1",
+          "url": "https://www.boe.es/buscar/doc.php?id=DOUE-L-2016-80807"
+        }
+      ]
+    },
+    {
+      "id": "f47a0000-2026-4700-8000-000000000009",
+      "externalId": "gsi-original-i7-009",
+      "text": "Una persona comunica que no desea recibir más mensajes de mercadotecnia directa y ejerce su derecho de oposición. ¿Qué debe suceder con el tratamiento para ese fin?",
+      "options": [
+        "Debe mantenerse si el remitente considera útiles los anuncios",
+        "Debe cesar el tratamiento de sus datos para mercadotecnia directa",
+        "Debe mantenerse durante un año como mínimo",
+        "Solo debe cesar si la autoridad de control lo ordena"
+      ],
+      "correctIndex": 1,
+      "explanation": "La oposición a mercadotecnia directa implica que los datos dejan de tratarse para dicho fin, incluida la elaboración de perfiles relacionada.",
+      "sources": [
+        {
+          "title": "Reglamento (UE) 2016/679 (RGPD) · art. 21.2–3",
+          "url": "https://www.boe.es/buscar/doc.php?id=DOUE-L-2016-80807"
+        }
+      ]
+    },
+    {
+      "id": "f47a0000-2026-4700-8000-000000000010",
+      "externalId": "gsi-original-i7-010",
+      "text": "Una entidad adopta una decisión que afecta jurídicamente a una persona usando exclusivamente un algoritmo, sin intervención humana significativa. ¿Qué artículo del RGPD regula específicamente este supuesto y sus excepciones?",
+      "options": [
+        "Artículo 22",
+        "Artículo 17",
+        "Artículo 25",
+        "Artículo 32"
+      ],
+      "correctIndex": 0,
+      "explanation": "El artículo 22 reconoce la protección frente a decisiones basadas únicamente en tratamiento automatizado con efectos jurídicos o significativamente similares, con excepciones y garantías.",
+      "sources": [
+        {
+          "title": "Reglamento (UE) 2016/679 (RGPD) · art. 22",
+          "url": "https://www.boe.es/buscar/doc.php?id=DOUE-L-2016-80807"
+        }
+      ]
+    },
+    {
+      "id": "f47a0000-2026-4700-8000-000000000011",
+      "externalId": "gsi-original-i7-011",
+      "text": "Al diseñar una aplicación administrativa, la configuración inicial permite acceder a los datos del ciudadano solo a quienes los necesitan para cada expediente. ¿Qué requisito ejemplifica principalmente esa configuración inicial?",
+      "options": [
+        "Derecho de oposición",
+        "Transferencia internacional",
+        "Derecho de rectificación",
+        "Protección de datos por defecto"
+      ],
+      "correctIndex": 3,
+      "explanation": "Por defecto deben tratarse únicamente los datos necesarios para cada finalidad, incluida la accesibilidad. La protección desde el diseño se aplica además al proceso de diseño.",
+      "sources": [
+        {
+          "title": "Reglamento (UE) 2016/679 (RGPD) · art. 25.2",
+          "url": "https://www.boe.es/buscar/doc.php?id=DOUE-L-2016-80807"
+        }
+      ]
+    },
+    {
+      "id": "f47a0000-2026-4700-8000-000000000012",
+      "externalId": "gsi-original-i7-012",
+      "text": "Una Administración contrata un proveedor cloud para realizar copias de seguridad de datos personales siguiendo sus instrucciones. ¿Qué figura suele tener el proveedor respecto de ese tratamiento?",
+      "options": [
+        "Interesado",
+        "Autoridad de control",
+        "Encargado del tratamiento",
+        "Delegado de protección de datos por el mero contrato"
+      ],
+      "correctIndex": 2,
+      "explanation": "Quien trata datos por cuenta del responsable y conforme a sus instrucciones es encargado. No es automáticamente el delegado ni la autoridad supervisora.",
+      "sources": [
+        {
+          "title": "Reglamento (UE) 2016/679 (RGPD) · art. 4.8 y 28",
+          "url": "https://www.boe.es/buscar/doc.php?id=DOUE-L-2016-80807"
+        }
+      ]
+    },
+    {
+      "id": "f47a0000-2026-4700-8000-000000000013",
+      "externalId": "gsi-original-i7-013",
+      "text": "Un encargado quiere contratar a otro proveedor para ejecutar parte de los servicios que implican tratar datos personales. ¿Qué requisito establece, con carácter general, el RGPD?",
+      "options": [
+        "Aprobación de cada interesado en todos los casos",
+        "Autorización previa escrita, específica o general, del responsable",
+        "Notificación a la autoridad de control en lugar del consentimiento del responsable",
+        "Libertad total para subcontratar sin informar al responsable"
+      ],
+      "correctIndex": 1,
+      "explanation": "El encargado necesita autorización escrita previa. Cuando es general, debe informar de cambios previstos para que el responsable pueda oponerse.",
+      "sources": [
+        {
+          "title": "Reglamento (UE) 2016/679 (RGPD) · art. 28.2",
+          "url": "https://www.boe.es/buscar/doc.php?id=DOUE-L-2016-80807"
+        }
+      ]
+    },
+    {
+      "id": "f47a0000-2026-4700-8000-000000000014",
+      "externalId": "gsi-original-i7-014",
+      "text": "Tras un incidente de seguridad, un organismo ha recuperado una copia de respaldo y puede restablecer oportunamente el servicio y sus datos. ¿Qué medida del artículo 32 se relaciona directamente con esta capacidad?",
+      "options": [
+        "Restaurar la disponibilidad y el acceso a los datos personales tras un incidente",
+        "Garantizar la portabilidad a un responsable distinto",
+        "Obtener el consentimiento para cada restauración",
+        "Publicar los datos recuperados en un catálogo abierto"
+      ],
+      "correctIndex": 0,
+      "explanation": "La seguridad del tratamiento requiere capacidad de restablecer disponibilidad y acceso oportunamente, además de otras medidas adecuadas al riesgo.",
+      "sources": [
+        {
+          "title": "Reglamento (UE) 2016/679 (RGPD) · art. 32.1.c",
+          "url": "https://www.boe.es/buscar/doc.php?id=DOUE-L-2016-80807"
+        }
+      ]
+    },
+    {
+      "id": "f47a0000-2026-4700-8000-000000000015",
+      "externalId": "gsi-original-i7-015",
+      "text": "Un responsable constata una brecha de datos con riesgo para las personas. Si es posible, ¿cuál es el plazo máximo ordinario para notificar a la autoridad de control desde que tiene constancia?",
+      "options": [
+        "24 horas",
+        "15 días",
+        "Un mes",
+        "72 horas"
+      ],
+      "correctIndex": 3,
+      "explanation": "Debe avisar sin dilación y, si es posible, antes de 72 horas. Si se demora, explica las razones. No se exige notificación si es improbable que exista riesgo.",
+      "sources": [
+        {
+          "title": "Reglamento (UE) 2016/679 (RGPD) · art. 33.1",
+          "url": "https://www.boe.es/buscar/doc.php?id=DOUE-L-2016-80807"
+        }
+      ]
+    },
+    {
+      "id": "f47a0000-2026-4700-8000-000000000016",
+      "externalId": "gsi-original-i7-016",
+      "text": "En una brecha es probable un alto riesgo para las personas y no concurre ninguna excepción del artículo 34. ¿A quién debe comunicarla el responsable sin dilación indebida, además de la notificación a la autoridad cuando proceda?",
+      "options": [
+        "Solo a sus proveedores de software",
+        "Únicamente al personal de seguridad interna",
+        "A las personas afectadas",
+        "Al Parlamento Europeo"
+      ],
+      "correctIndex": 2,
+      "explanation": "El riesgo alto obliga a informar a los interesados sin dilación, salvo las excepciones expresas del artículo 34. Esto es distinto del aviso a la autoridad de control.",
+      "sources": [
+        {
+          "title": "Reglamento (UE) 2016/679 (RGPD) · art. 34.1 y 34.3",
+          "url": "https://www.boe.es/buscar/doc.php?id=DOUE-L-2016-80807"
+        }
+      ]
+    },
+    {
+      "id": "f47a0000-2026-4700-8000-000000000017",
+      "externalId": "gsi-original-i7-017",
+      "text": "Un responsable va a iniciar un tratamiento para el que la evaluación de impacto indica un alto riesgo que no puede mitigarse con las medidas previstas. ¿Qué debe hacer antes de tratar los datos?",
+      "options": [
+        "Solicitar a todos los interesados que renuncien a sus derechos",
+        "Consultar a la autoridad de control",
+        "Empezar sin más y evaluar dentro de dos años",
+        "Cancelar toda evaluación de impacto porque ya identificó el riesgo"
+      ],
+      "correctIndex": 1,
+      "explanation": "Ante un alto riesgo residual, procede la consulta previa a la autoridad de control antes de iniciar el tratamiento.",
+      "sources": [
+        {
+          "title": "Reglamento (UE) 2016/679 (RGPD) · art. 36.1",
+          "url": "https://www.boe.es/buscar/doc.php?id=DOUE-L-2016-80807"
+        }
+      ]
+    },
+    {
+      "id": "f47a0000-2026-4700-8000-000000000018",
+      "externalId": "gsi-original-i7-018",
+      "text": "Un director pide al delegado de protección de datos que modifique sus conclusiones para evitar que consten deficiencias. ¿Qué garantía funcional del RGPD resulta relevante?",
+      "options": [
+        "El delegado no recibe instrucciones sobre el desempeño de sus funciones",
+        "El delegado depende operativamente de cada proveedor contratado",
+        "El delegado solo puede informar después de la autorización del interesado",
+        "El delegado está obligado a aceptar la evaluación de la dirección"
+      ],
+      "correctIndex": 0,
+      "explanation": "El delegado actúa con independencia funcional: no recibe instrucciones en el ejercicio de sus funciones y rinde cuentas directamente al más alto nivel jerárquico.",
+      "sources": [
+        {
+          "title": "Reglamento (UE) 2016/679 (RGPD) · art. 38.3",
+          "url": "https://www.boe.es/buscar/doc.php?id=DOUE-L-2016-80807"
+        }
+      ]
+    },
+    {
+      "id": "f47a0000-2026-4700-8000-000000000019",
+      "externalId": "gsi-original-i7-019",
+      "text": "Un ciudadano solicita que se rectifique un dato personal erróneo de su expediente. ¿Qué derecho específico está ejerciendo?",
+      "options": [
+        "Supresión",
+        "Portabilidad",
+        "Oposición",
+        "Rectificación"
+      ],
+      "correctIndex": 3,
+      "explanation": "La rectificación permite corregir datos personales inexactos y completar los incompletos teniendo en cuenta la finalidad del tratamiento.",
+      "sources": [
+        {
+          "title": "Reglamento (UE) 2016/679 (RGPD) · art. 16",
+          "url": "https://www.boe.es/buscar/doc.php?id=DOUE-L-2016-80807"
+        }
+      ]
+    },
+    {
+      "id": "f47a0000-2026-4700-8000-000000000020",
+      "externalId": "gsi-original-i7-020",
+      "text": "Una empresa solicita a un cliente una autorización separada para una finalidad ajena al contrato y amenaza con no prestarle el servicio si no consiente. ¿Qué regla establece la LOPDGDD?",
+      "options": [
+        "El consentimiento es obligatorio para todas las finalidades que la empresa decida",
+        "Solo se prohíbe esa condición cuando el contrato es gratuito",
+        "No se puede condicionar la ejecución del contrato al consentimiento para finalidades ajenas a la relación contractual",
+        "La condición está permitida si figura en letra pequeña"
+      ],
+      "correctIndex": 2,
+      "explanation": "La ejecución contractual no puede condicionarse al consentimiento de tratamientos ajenos al mantenimiento, desarrollo o control de la relación contractual.",
+      "sources": [
+        {
+          "title": "Ley Orgánica 3/2018 (LOPDGDD), texto consolidado · art. 6.3",
+          "url": "https://www.boe.es/eli/es/lo/2018/12/05/3/con"
+        }
+      ]
+    },
+    {
+      "id": "f47a0000-2026-4700-8000-000000000021",
+      "externalId": "gsi-original-i7-021",
+      "text": "Una aplicación pretende identificar la ideología de los usuarios como finalidad principal, basándose exclusivamente en su consentimiento. ¿Qué establece la LOPDGDD para evitar la discriminación?",
+      "options": [
+        "El consentimiento siempre basta si se obtiene por escrito",
+        "El consentimiento por sí solo no basta para levantar la prohibición",
+        "La prohibición solo se aplica a menores",
+        "La aplicación queda excluida del RGPD si tiene menos de 250 usuarios"
+      ],
+      "correctIndex": 1,
+      "explanation": "La ley española impide que el mero consentimiento legitime tratamientos cuya finalidad principal sea identificar ideología y otras categorías especificadas. Pueden existir otras excepciones jurídicas aplicables.",
+      "sources": [
+        {
+          "title": "Ley Orgánica 3/2018 (LOPDGDD), texto consolidado · art. 9.1",
+          "url": "https://www.boe.es/eli/es/lo/2018/12/05/3/con"
+        }
+      ]
+    },
+    {
+      "id": "f47a0000-2026-4700-8000-000000000022",
+      "externalId": "gsi-original-i7-022",
+      "text": "Una cámara de seguridad de un edificio público registra imágenes de acceso sin captar incidentes. ¿Cuál es el plazo máximo general para suprimir las imágenes desde su captación?",
+      "options": [
+        "Un mes",
+        "72 horas",
+        "Tres meses",
+        "Cinco años"
+      ],
+      "correctIndex": 0,
+      "explanation": "En videovigilancia, el plazo ordinario máximo es un mes. Existe una excepción para conservar imágenes necesarias como prueba de actos contra personas, bienes o instalaciones.",
+      "sources": [
+        {
+          "title": "Ley Orgánica 3/2018 (LOPDGDD), texto consolidado · art. 22.3",
+          "url": "https://www.boe.es/eli/es/lo/2018/12/05/3/con"
+        }
+      ]
+    },
+    {
+      "id": "f47a0000-2026-4700-8000-000000000023",
+      "externalId": "gsi-original-i7-023",
+      "text": "Un ayuntamiento con cámaras de seguridad quiere abarcar una calle completa cuando basta con vigilar la entrada del edificio. Fuera de las excepciones legales, ¿qué alcance es admisible?",
+      "options": [
+        "Captar toda la vía pública si la cámara está en un edificio público",
+        "Captar cualquier domicilio desde el exterior para prevenir riesgos",
+        "Captar toda la calle si las imágenes se conservan menos de un mes",
+        "Captar la vía pública solo en la medida imprescindible para la finalidad de seguridad"
+      ],
+      "correctIndex": 3,
+      "explanation": "La captación ordinaria de la vía pública se limita a lo imprescindible. Hay excepciones concretas para bienes estratégicos o infraestructuras de transporte, no una autorización general.",
+      "sources": [
+        {
+          "title": "Ley Orgánica 3/2018 (LOPDGDD), texto consolidado · art. 22.2",
+          "url": "https://www.boe.es/eli/es/lo/2018/12/05/3/con"
+        }
+      ]
+    },
+    {
+      "id": "f47a0000-2026-4700-8000-000000000024",
+      "externalId": "gsi-original-i7-024",
+      "text": "Un gestor reduce la información de un registro público dando por suficiente un mero listado de los nombres de las aplicaciones. ¿Qué debe publicar electrónicamente una Administración incluida en el artículo 77.1?",
+      "options": [
+        "Únicamente una lista de programas instalados",
+        "Un listado nominal de todas las personas afectadas",
+        "Un inventario de actividades de tratamiento con la información del artículo 30 del RGPD y su base legal",
+        "Las contraseñas de los administradores y el nombre del encargado"
+      ],
+      "correctIndex": 2,
+      "explanation": "Los sujetos del artículo 77.1 deben hacer público un inventario accesible por medios electrónicos con la información exigida para el registro y la base legal; no publicar datos personales individuales.",
+      "sources": [
+        {
+          "title": "Ley Orgánica 3/2018 (LOPDGDD), texto consolidado · art. 31.2",
+          "url": "https://www.boe.es/eli/es/lo/2018/12/05/3/con"
+        }
+      ]
+    },
+    {
+      "id": "f47a0000-2026-4700-8000-000000000025",
+      "externalId": "gsi-original-i7-025",
+      "text": "Un centro de enseñanza reglada analiza si debe nombrar delegado de protección de datos. ¿Qué previsión establece la LOPDGDD para ese tipo de centro?",
+      "options": [
+        "Solo debe designarlo si ofrece enseñanza a adultos",
+        "Debe designarlo, al estar entre las entidades enumeradas de forma expresa",
+        "No debe designarlo si es un centro privado",
+        "Es potestativo siempre que use un proveedor cloud"
+      ],
+      "correctIndex": 1,
+      "explanation": "Los centros docentes que imparten enseñanzas regladas y las universidades públicas y privadas figuran en los supuestos de designación obligatoria, además de los previstos en el RGPD.",
+      "sources": [
+        {
+          "title": "Ley Orgánica 3/2018 (LOPDGDD), texto consolidado · art. 34.1.b",
+          "url": "https://www.boe.es/eli/es/lo/2018/12/05/3/con"
+        }
+      ]
+    },
+    {
+      "id": "f47a0000-2026-4700-8000-000000000026",
+      "externalId": "gsi-original-i7-026",
+      "text": "Un empleado utiliza un portátil facilitado por su Administración. ¿Para qué finalidades permite el artículo 87.2 que el empleador acceda a los contenidos derivados del uso de esos medios?",
+      "options": [
+        "Controlar el cumplimiento de obligaciones laborales o estatutarias y preservar la integridad del dispositivo",
+        "Difundir datos privados del empleado entre sus compañeros",
+        "Comprobar opiniones políticas fuera del trabajo",
+        "Comercializar los datos del empleado"
+      ],
+      "correctIndex": 0,
+      "explanation": "La ley limita las finalidades del acceso a la comprobación de obligaciones y la garantía de integridad del dispositivo. También exige respetar las garantías de intimidad.",
+      "sources": [
+        {
+          "title": "Ley Orgánica 3/2018 (LOPDGDD), texto consolidado · art. 87.2",
+          "url": "https://www.boe.es/eli/es/lo/2018/12/05/3/con"
+        }
+      ]
+    },
+    {
+      "id": "f47a0000-2026-4700-8000-000000000027",
+      "externalId": "gsi-original-i7-027",
+      "text": "Una organización propone instalar cámaras permanentes en los vestuarios de su plantilla. ¿Qué respuesta corresponde al artículo 89.2 de la LOPDGDD?",
+      "options": [
+        "Se admite si las cámaras no graban sonido",
+        "Se admite si el fichero está cifrado",
+        "Se admite si las imágenes se borran a diario",
+        "No se admite la instalación en lugares destinados al descanso o esparcimiento como los vestuarios"
+      ],
+      "correctIndex": 3,
+      "explanation": "Los vestuarios, aseos, comedores y lugares análogos de descanso quedan excluidos de videovigilancia y grabación de sonido en el ámbito laboral.",
+      "sources": [
+        {
+          "title": "Ley Orgánica 3/2018 (LOPDGDD), texto consolidado · art. 89.2",
+          "url": "https://www.boe.es/eli/es/lo/2018/12/05/3/con"
+        }
+      ]
+    },
+    {
+      "id": "f47a0000-2026-4700-8000-000000000028",
+      "externalId": "gsi-original-i7-028",
+      "text": "Una empresa utiliza un sistema de geolocalización de trabajadores para el control laboral. Antes de su utilización, ¿qué información exige el artículo 90.2 de la LOPDGDD?",
+      "options": [
+        "Ninguna, si el dispositivo pertenece a la empresa",
+        "Solo una comunicación al fabricante del GPS",
+        "Información expresa, clara e inequívoca sobre la existencia y características del sistema y sobre los derechos aplicables",
+        "Un aviso tras la primera sanción laboral"
+      ],
+      "correctIndex": 2,
+      "explanation": "La información previa debe dirigirse a trabajadores o empleados públicos y, en su caso, a sus representantes, indicando las características y los derechos que pueden ejercer.",
+      "sources": [
+        {
+          "title": "Ley Orgánica 3/2018 (LOPDGDD), texto consolidado · art. 90.2",
+          "url": "https://www.boe.es/eli/es/lo/2018/12/05/3/con"
+        }
+      ]
+    },
+    {
+      "id": "f47a0000-2026-4700-8000-000000000029",
+      "externalId": "gsi-original-i7-029",
+      "text": "Una persona física utiliza un sistema de IA para una actividad estrictamente personal y no profesional. ¿Qué establece el Reglamento de IA respecto de sus obligaciones como responsable del despliegue?",
+      "options": [
+        "Debe registrar todo uso en una base de datos europea",
+        "No le resultan aplicables las obligaciones de responsable del despliegue en ese supuesto",
+        "Se convierte necesariamente en proveedor del sistema",
+        "Debe realizar una evaluación de impacto de derechos fundamentales por cada consulta"
+      ],
+      "correctIndex": 1,
+      "explanation": "La norma excluye las obligaciones de responsables del despliegue que sean personas físicas en actividades puramente personales no profesionales. Esto no exime a los proveedores por ese motivo.",
+      "sources": [
+        {
+          "title": "Reglamento (UE) 2024/1689 (IA), texto consolidado a 27.07.2026 · art. 2.10",
+          "url": "https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX%3A02024R1689-20260727"
+        }
+      ]
+    },
+    {
+      "id": "f47a0000-2026-4700-8000-000000000030",
+      "externalId": "gsi-original-i7-030",
+      "text": "Un equipo sostiene que todo software de IA publicado como código abierto queda automáticamente fuera del Reglamento de IA. ¿Qué afirmación es correcta?",
+      "options": [
+        "La exclusión tiene excepciones, entre ellas sistemas de alto riesgo o sujetos a los artículos 5 o 50",
+        "La licencia libre siempre excluye cualquier obligación incluso en usos prohibidos",
+        "Todo código abierto está necesariamente clasificado como de alto riesgo",
+        "El reglamento se aplica solo a software con un precio de licencia"
+      ],
+      "correctIndex": 0,
+      "explanation": "La regla sobre licencias libres y de código abierto no constituye una exención absoluta: contempla las excepciones indicadas.",
+      "sources": [
+        {
+          "title": "Reglamento (UE) 2024/1689 (IA), texto consolidado a 27.07.2026 · art. 2.12",
+          "url": "https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX%3A02024R1689-20260727"
+        }
+      ]
+    },
+    {
+      "id": "f47a0000-2026-4700-8000-000000000031",
+      "externalId": "gsi-original-i7-031",
+      "text": "El proveedor de un sistema de IA de alto riesgo completa una evaluación de riesgos antes del lanzamiento y decide eliminar el proceso después de ponerlo en servicio. ¿Qué enfoque exige el artículo 9?",
+      "options": [
+        "Una evaluación única que caduca al comercializar el sistema",
+        "Una revisión solo cuando un usuario presente una demanda",
+        "Delegar todo el análisis a los usuarios finales",
+        "Un proceso continuo e iterativo durante todo el ciclo de vida"
+      ],
+      "correctIndex": 3,
+      "explanation": "La gestión de riesgos debe establecerse, documentarse y mantenerse con revisiones periódicas durante la vida del sistema. No termina con el lanzamiento.",
+      "sources": [
+        {
+          "title": "Reglamento (UE) 2024/1689 (IA), texto consolidado a 27.07.2026 · art. 9.1–2",
+          "url": "https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX%3A02024R1689-20260727"
+        }
+      ]
+    },
+    {
+      "id": "f47a0000-2026-4700-8000-000000000032",
+      "externalId": "gsi-original-i7-032",
+      "text": "Un proveedor desarrolla un sistema de IA de alto riesgo mediante entrenamiento con datos. Tras la modificación de 2026, ¿a qué conjuntos se aplican los requisitos correspondientes de calidad de datos del artículo 10.1 cuando se utilicen?",
+      "options": [
+        "Exclusivamente entrenamiento",
+        "Solo las entradas del usuario en producción",
+        "Entrenamiento, validación y prueba",
+        "Únicamente validación, si el modelo es supervisado"
+      ],
+      "correctIndex": 2,
+      "explanation": "La calidad de conjuntos de entrenamiento, validación y prueba es exigible cuando se utilicen dichos conjuntos. El Reglamento (UE) 2026/1744 modificó el artículo 10.",
+      "sources": [
+        {
+          "title": "Reglamento (UE) 2024/1689 (IA), texto consolidado a 27.07.2026 · art. 10.1 (redacción consolidada 27.07.2026)",
+          "url": "https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX%3A02024R1689-20260727"
+        }
+      ]
+    },
+    {
+      "id": "f47a0000-2026-4700-8000-000000000033",
+      "externalId": "gsi-original-i7-033",
+      "text": "Un proveedor de IA de alto riesgo prepara la documentación técnica por primera vez seis meses después de comercializar el sistema. ¿Cuándo debe elaborarla conforme al artículo 11.1?",
+      "options": [
+        "Únicamente al recibir un requerimiento de la autoridad",
+        "Antes de introducir el sistema en el mercado o ponerlo en servicio, y mantenerla actualizada",
+        "Al terminar el ciclo de vida",
+        "Solo después de la primera auditoría de un cliente"
+      ],
+      "correctIndex": 1,
+      "explanation": "La documentación técnica permite demostrar conformidad y debe existir en la fase previa a la comercialización o puesta en servicio, con actualización posterior.",
+      "sources": [
+        {
+          "title": "Reglamento (UE) 2024/1689 (IA), texto consolidado a 27.07.2026 · art. 11.1",
+          "url": "https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX%3A02024R1689-20260727"
+        }
+      ]
+    },
+    {
+      "id": "f47a0000-2026-4700-8000-000000000034",
+      "externalId": "gsi-original-i7-034",
+      "text": "Para poder investigar incidencias, un órgano exige que una IA de alto riesgo registre automáticamente eventos durante su vida útil. ¿Qué requisito del Reglamento de IA está aplicando?",
+      "options": [
+        "Conservación de registros y trazabilidad",
+        "El derecho de portabilidad del RGPD como único requisito",
+        "La obligación de cifrar todos los pesos del modelo",
+        "La obligación de hacer público todo el código fuente del sistema"
+      ],
+      "correctIndex": 0,
+      "explanation": "El sistema de alto riesgo ha de permitir técnicamente el registro automático de acontecimientos y facilitar un grado apropiado de trazabilidad.",
+      "sources": [
+        {
+          "title": "Reglamento (UE) 2024/1689 (IA), texto consolidado a 27.07.2026 · art. 12.1–2",
+          "url": "https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX%3A02024R1689-20260727"
+        }
+      ]
+    },
+    {
+      "id": "f47a0000-2026-4700-8000-000000000035",
+      "externalId": "gsi-original-i7-035",
+      "text": "Una funcionaria supervisa un sistema de IA de alto riesgo pero no dispone de una interfaz que le permita supervisarlo de manera efectiva. ¿Qué requisito debe revisar el diseño del sistema?",
+      "options": [
+        "Uso obligatorio de un modelo de código abierto",
+        "Supresión de todo registro automatizado",
+        "Revisión exclusiva mediante el proveedor, sin supervisión por personas durante el uso",
+        "Supervisión humana efectiva con herramientas adecuadas de interacción humano-máquina"
+      ],
+      "correctIndex": 3,
+      "explanation": "La supervisión humana debe ser real y proporcional a los riesgos, autonomía y contexto. La interfaz adecuada es parte de ese diseño.",
+      "sources": [
+        {
+          "title": "Reglamento (UE) 2024/1689 (IA), texto consolidado a 27.07.2026 · art. 14.1–3",
+          "url": "https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX%3A02024R1689-20260727"
+        }
+      ]
+    },
+    {
+      "id": "f47a0000-2026-4700-8000-000000000036",
+      "externalId": "gsi-original-i7-036",
+      "text": "Un organismo público va a desplegar una IA de alto riesgo del anexo III para decidir el acceso de personas a prestaciones públicas esenciales. En los términos del artículo 27.1, ¿qué evaluación debe realizar antes del despliegue?",
+      "options": [
+        "Una evaluación exclusivamente del precio del hardware",
+        "Una auditoría de accesibilidad que sustituya cualquier evaluación de impacto",
+        "Una evaluación del impacto sobre los derechos fundamentales",
+        "Una consulta popular obligatoria sobre todos los parámetros del modelo"
+      ],
+      "correctIndex": 2,
+      "explanation": "El artículo 27 exige a los organismos públicos y a otros responsables indicados evaluar los efectos en derechos fundamentales antes de desplegar determinados sistemas de alto riesgo.",
+      "sources": [
+        {
+          "title": "Reglamento (UE) 2024/1689 (IA), texto consolidado a 27.07.2026 · art. 27.1 y anexo III.5.a",
+          "url": "https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX%3A02024R1689-20260727"
+        }
+      ]
+    },
+    {
+      "id": "f47a0000-2026-4700-8000-000000000037",
+      "externalId": "gsi-original-i7-037",
+      "text": "Un portal de trámites integra un asistente conversacional de IA que los ciudadanos podrían confundir con un operador humano. Sin que concurra una excepción, ¿qué obligación de transparencia debe garantizar su proveedor?",
+      "options": [
+        "Que siempre publique los datos de entrenamiento completos",
+        "Que el usuario sea informado de que interactúa con un sistema de IA",
+        "Que entregue una copia de los pesos del modelo a cada usuario",
+        "Que prohíba a personas físicas utilizar el portal"
+      ],
+      "correctIndex": 1,
+      "explanation": "Para sistemas destinados a interactuar directamente con personas, la regla exige informar de la naturaleza artificial de la interacción salvo que sea evidente u opere una excepción.",
+      "sources": [
+        {
+          "title": "Reglamento (UE) 2024/1689 (IA), texto consolidado a 27.07.2026 · art. 50.1",
+          "url": "https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX%3A02024R1689-20260727"
+        }
+      ]
+    },
+    {
+      "id": "f47a0000-2026-4700-8000-000000000038",
+      "externalId": "gsi-original-i7-038",
+      "text": "Un sistema genera imágenes sintéticas para un servicio público. ¿Qué mecanismo contempla el artículo 50.2 como obligación del proveedor respecto de las salidas, salvo las excepciones previstas?",
+      "options": [
+        "Marcado en formato legible por máquina que permita detectar su generación o manipulación artificial",
+        "Impresión de todas las imágenes en papel",
+        "Publicación de la identidad de todos los usuarios que las generaron",
+        "Eliminación de cualquier indicio de que son sintéticas"
+      ],
+      "correctIndex": 0,
+      "explanation": "Se exige facilitar la detección del origen artificial mediante marcado técnicamente adecuado, con las limitaciones y excepciones de ese apartado.",
+      "sources": [
+        {
+          "title": "Reglamento (UE) 2024/1689 (IA), texto consolidado a 27.07.2026 · art. 50.2",
+          "url": "https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX%3A02024R1689-20260727"
+        }
+      ]
+    },
+    {
+      "id": "f47a0000-2026-4700-8000-000000000039",
+      "externalId": "gsi-original-i7-039",
+      "text": "Una empresa proveedora de un modelo de IA de uso general debe facilitar información sobre el contenido empleado en su entrenamiento. ¿Qué exige el artículo 53.1.d del Reglamento de IA?",
+      "options": [
+        "Publicar necesariamente todos los ficheros de entrenamiento completos",
+        "Comunicar solo la memoria RAM utilizada",
+        "No publicar información porque cualquier dato de entrenamiento es secreto por definición",
+        "Publicar un resumen suficientemente detallado conforme al modelo facilitado por la Oficina de IA"
+      ],
+      "correctIndex": 3,
+      "explanation": "La obligación es elaborar y poner a disposición pública un resumen suficientemente detallado; no obliga de forma general a publicar una copia íntegra de todos los datos.",
+      "sources": [
+        {
+          "title": "Reglamento (UE) 2024/1689 (IA), texto consolidado a 27.07.2026 · art. 53.1.d",
+          "url": "https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX%3A02024R1689-20260727"
+        }
+      ]
+    },
+    {
+      "id": "f47a0000-2026-4700-8000-000000000040",
+      "externalId": "gsi-original-i7-040",
+      "text": "Un sistema de IA manipula una grabación para crear una ultrafalsificación audiovisual sin una de las excepciones previstas. ¿Qué debe divulgar su responsable del despliegue?",
+      "options": [
+        "El domicilio del creador de la grabación",
+        "Solo el nombre del sistema si alguien lo pregunta",
+        "Que la imagen o el contenido se ha generado o manipulado artificialmente",
+        "Que el contenido es auténtico si cuenta con revisión de un humano"
+      ],
+      "correctIndex": 2,
+      "explanation": "La regla general de transparencia de las ultrafalsificaciones exige revelar el carácter artificial, con excepciones o modalidades específicas establecidas en el propio artículo.",
+      "sources": [
+        {
+          "title": "Reglamento (UE) 2024/1689 (IA), texto consolidado a 27.07.2026 · art. 50.4",
+          "url": "https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX%3A02024R1689-20260727"
+        }
+      ]
+    }
+  ],
+  "sourceId": "f47a0000-2026-4700-9000-000000000001"
+}

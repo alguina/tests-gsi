@@ -979,5 +979,15 @@ export const en: Dictionary = {
   "report.sentPending": "Report saved. It uploads on its own when the connection is back.",
   "report.error": "The report could not be saved.",
   "offline.syncReportsDone": "Uploaded {count} question reports.",
+  "originalPractice.title": "Original practice bank",
+  "originalPractice.description": "Independent questions with primary-source references and official topic assignments. Install once to add them to the training bank without overwriting existing items.",
+  "originalPractice.count": "{count} questions with explanations and sources",
+  "originalPractice.saved": "{available} of {total} questions active. You can practise this topic.",
+  "originalPractice.install": "Import bank",
+  "originalPractice.importing": "Importing…",
+  "originalPractice.error": "Import could not be completed: {error}. You can retry without duplicating questions.",
+  "originalPractice.openTest": "New questions test",
+  "originalPractice.testTitle": "Original practice test",
+  "originalPractice.testDescription": "New questions, not past-exam items, with an explanation and legal or technical reference.",
 };
 

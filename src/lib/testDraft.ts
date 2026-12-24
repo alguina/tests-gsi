@@ -9,6 +9,7 @@ export type TestDraftState = {
     /** Todos los temas elegidos; con uno solo repite `officialTopic`. */
     officialTopics?: string[];
     officialTopicConfidence?: "alta";
+    officialTopicOrigin?: "original";
     topic?: string;
     topicFilter?: TopicQuestionFilter;
   };

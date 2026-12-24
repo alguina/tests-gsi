@@ -1,7 +1,7 @@
-import topicMapDistinctRaw from "@/data/topic-map-v2-distinct.json";
 import {
   esConfianzaDeEstudio,
   getCanonicalQuestionId,
+  getDistinctQuestionIds,
   getOfficialTopic,
 } from "@/lib/officialTopics";
 
@@ -75,9 +75,7 @@ export type DisponibilidadBanco = {
   porTema: Record<string, DisponibilidadTema>;
 };
 
-const DISTINCT_QUESTION_IDS = Object.keys(
-  topicMapDistinctRaw as Record<string, unknown>,
-);
+const DISTINCT_QUESTION_IDS = getDistinctQuestionIds();
 
 let cacheDisponibilidad: DisponibilidadBanco | null = null;
 
