@@ -10,7 +10,8 @@ import { BUCKET_RATIOS } from "@/lib/recommendations/constants";
 import {
   computeNetScore,
   normalizeNetScoreTo100,
-} from "@/lib/stats/userMetrics";
+} from "@/lib/stats/scoring";
+import { buildPerformanceTrend } from "@/lib/stats/userMetrics";
 
 describe("normalizeText", () => {
   it("lowercases, trims, and collapses whitespace", () => {
@@ -42,8 +43,43 @@ describe("scoring", () => {
     expect(normalizeNetScoreTo100(2, 6)).toBeCloseTo(33.33, 1);
   });
 
-  it("treats blank-only as null normalized score", () => {
+  it("counts blanks in the total without applying a penalty", () => {
+    expect(normalizeNetScoreTo100(computeNetScore(14, 8), 25)).toBe(45.33);
+    expect(normalizeNetScoreTo100(computeNetScore(14, 0), 25)).toBe(56);
+    expect(normalizeNetScoreTo100(computeNetScore(25, 0), 25)).toBe(100);
+    expect(normalizeNetScoreTo100(computeNetScore(0, 25), 25)).toBe(-33.33);
+  });
+
+  it("scores an entirely blank nonempty test as zero, and an empty test as null", () => {
+    expect(normalizeNetScoreTo100(0, 25)).toBe(0);
     expect(normalizeNetScoreTo100(0, 0)).toBeNull();
+  });
+
+  it("uses the full question count in the dashboard trend but keeps precision on answers", () => {
+    const sessions = [
+      {
+        completed_at: "2026-12-24T10:00:00Z",
+        mode: "random",
+        correct_count: 14,
+        wrong_count: 8,
+        blank_count: 3,
+        total_questions: 25,
+        net_score: computeNetScore(14, 8),
+      },
+      {
+        completed_at: "2026-12-25T10:00:00Z",
+        mode: "random",
+        correct_count: 0,
+        wrong_count: 0,
+        blank_count: 25,
+        total_questions: 25,
+        net_score: 0,
+      },
+    ];
+    expect(buildPerformanceTrend(sessions)).toEqual([
+      { date: "2026-12-24", sessionCount: 1, accuracy: 63.6, normalizedNetScore: 45.33 },
+      { date: "2026-12-25", sessionCount: 1, accuracy: null, normalizedNetScore: 0 },
+    ]);
   });
 });
 

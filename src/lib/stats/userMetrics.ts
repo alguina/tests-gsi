@@ -1,5 +1,8 @@
 import { computeTopicWeakness } from "@/lib/recommendations/questionSignals";
 import { isGeneralTrainingMode } from "@/lib/testSession";
+import { normalizeNetScoreTo100 } from "@/lib/stats/scoring";
+
+export { computeNetScore, normalizeNetScoreTo100 } from "@/lib/stats/scoring";
 
 export type PerformanceTrendPoint = {
   date: string;
@@ -47,21 +50,6 @@ function dominantTitle(titles: Map<string, number>): string | null {
 
 function roundPercent(value: number): number {
   return Math.round(value * 1000) / 10;
-}
-
-export function computeNetScore(correct: number, wrong: number): number {
-  return correct - wrong / 3;
-}
-
-export function normalizeNetScoreTo100(
-  netScore: number,
-  answeredCount: number,
-): number | null {
-  if (answeredCount <= 0) {
-    return null;
-  }
-
-  return Math.round((netScore * (100 / answeredCount)) * 100) / 100;
 }
 
 export function computeStudyStreak(attemptDates: string[], now: Date = new Date()): number {
@@ -133,13 +121,10 @@ export function buildPerformanceTrend(
     const answered = session.correct_count + session.wrong_count;
     const accuracy =
       answered > 0 ? session.correct_count / answered : null;
-    const normalized =
-      answered > 0
-        ? normalizeNetScoreTo100(
-            Number(session.net_score ?? 0),
-            answered,
-          )
-        : null;
+    const normalized = normalizeNetScoreTo100(
+      Number(session.net_score ?? 0),
+      session.total_questions,
+    );
 
     const current = byDate.get(date) ?? {
       sessionCount: 0,

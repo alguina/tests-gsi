@@ -7,6 +7,7 @@ import type {
 } from "@/lib/testSession";
 import type { OfflineQuestion, OfflineSessionUpload } from "@/lib/offline/types";
 import { visibleOptions } from "@/lib/answerOptions";
+import { computeNetScore } from "@/lib/stats/scoring";
 
 /**
  * Correccion de un test hecho sin red.
@@ -118,7 +119,7 @@ export function gradeTest({
     };
   });
 
-  const netScore = correctCount - wrongCount / 3;
+  const netScore = computeNetScore(correctCount, wrongCount);
   const answeredCount = correctCount + wrongCount;
   const accuracyPercent =
     answeredCount > 0

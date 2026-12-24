@@ -432,11 +432,9 @@ export async function getDashboardStudyMetrics(
 
   const trainingSessions = sessions.filter((session) => isGeneralTrainingMode(session.mode));
   const normalizedSessionGrades = trainingSessions
-    .map((session) => {
-      const answered =
-        Number(session.correct_count ?? 0) + Number(session.wrong_count ?? 0);
-      return normalizeNetScoreTo100(Number(session.net_score ?? 0), answered);
-    })
+    .map((session) =>
+      normalizeNetScoreTo100(Number(session.net_score ?? 0), session.total_questions),
+    )
     .filter((value): value is number => value !== null);
   const averageNormalizedNetScorePer100 = normalizedSessionGrades.length
     ? Math.round(
@@ -480,7 +478,7 @@ export async function getDashboardStudyMetrics(
       : null,
     normalizedNetScorePer100: normalizeNetScoreTo100(
       netScore,
-      answeredAttempts.length,
+      attempts.length,
     ),
     averageNormalizedNetScorePer100,
     failedAtLeastTwice: countFailedAtLeastTwice(attempts),

@@ -18,7 +18,7 @@ import { StatCard } from "@/components/ui/StatCard";
 import { useI18n } from "@/lib/i18n/useI18n";
 import type { QuestionExplanation } from "@/lib/questionExplanations";
 import { getOfflineExplanations } from "@/lib/offline/session";
-import { normalizeNetScoreTo100 } from "@/lib/stats/userMetrics";
+import { normalizeNetScoreTo100 } from "@/lib/stats/scoring";
 import { cn } from "@/lib/ui/cn";
 import { typography } from "@/lib/ui/tokens";
 import { getAnswerTextByLetter } from "@/lib/testAnswerDisplay";
@@ -54,12 +54,10 @@ export function TestResultsContent({
     [result.questions],
   );
 
-  const gradeOver100 =
-    result.normalizedNetScore ??
-    normalizeNetScoreTo100(
-      result.netScore,
-      result.correctCount + result.wrongCount,
-    );
+  const gradeOver100 = normalizeNetScoreTo100(
+    result.netScore,
+    result.correctCount + result.wrongCount + result.blankCount,
+  );
 
   useEffect(() => {
     void loadQuestionReviewState(questionIds, profile?.id)

@@ -8,7 +8,7 @@ import {
 } from "@/lib/exports/markdown";
 import type { ExportDocument, ExportRequest } from "@/lib/exports/types";
 import { buildStudyRecommendation } from "@/lib/recommendations/buildRecommendation";
-import { computeNetScore, normalizeNetScoreTo100 } from "@/lib/stats/userMetrics";
+import { computeNetScore, normalizeNetScoreTo100 } from "@/lib/stats/scoring";
 import { buildOfficialTopicMetrics } from "@/lib/studyMetrics";
 import { findOfficialTopic, getReliableOfficialTopic } from "@/lib/officialTopics";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
@@ -68,7 +68,7 @@ export async function buildWeeklyReportExport(
       ? Math.round((correct / answered.length) * 1000) / 10
       : null;
   const netScore = computeNetScore(correct, wrong);
-  const normalized = normalizeNetScoreTo100(netScore, answered.length);
+  const normalized = normalizeNetScoreTo100(netScore, attempts.length);
   const avgNet =
     sessions.length > 0
       ? sessions.reduce(
