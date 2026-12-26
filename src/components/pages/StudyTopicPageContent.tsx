@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { useProfile } from "@/components/profile/ProfileProvider";
 import { PdfStudyReader } from "@/components/study/PdfStudyReader";
+import { StudyUpdates } from "@/components/study/StudyUpdates";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -116,6 +117,8 @@ export function StudyTopicPageContent({ topic, nextTopic, hasQuestions }: Props)
           <p className="mt-3 border-t border-border-subtle pt-3 text-xs text-text-muted">{hasQuestions ? t("study.testMetricsNote") : t("officialSyllabus.noHighQuestions")}</p>
         </Card>
       )}
+
+      <StudyUpdates topicCode={key} />
 
       {profile ? (
         <PdfStudyReader

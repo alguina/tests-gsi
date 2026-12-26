@@ -1,0 +1,304 @@
+{
+  "verifiedAt": "2026-12-26",
+  "topics": {
+    "I.1": [
+      {
+        "id": "i1-islands",
+        "kind": "correction",
+        "title": "Ibiza y Formentera: ya son circunscripciones separadas",
+        "text": "La reforma constitucional de mayo de 2026 se aplicó por primera vez con la convocatoria del Senado del RD 806/2026. Cada isla elige un senador; ya no hay que esperar a una futura convocatoria.",
+        "source": "RD 806/2026, art. 3.2",
+        "url": "https://www.boe.es/buscar/doc.php?id=BOE-A-2026-20742",
+        "page": 4
+      },
+      {
+        "id": "i1-freedom",
+        "kind": "review",
+        "title": "Protección de la libertad sindical",
+        "text": "El derecho del art. 28.1 CE puede defenderse ante la jurisdicción ordinaria mediante el procedimiento de tutela de derechos fundamentales y, cumplidos los requisitos, mediante amparo constitucional. El art. 13 de la LOLS da legitimación a trabajadores y sindicatos.",
+        "source": "LO 11/1985, arts. 13–15; CE, art. 53.2",
+        "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1985-16660",
+        "page": 8
+      },
+      {
+        "id": "i1-suspension",
+        "kind": "review",
+        "title": "Lista cerrada de derechos suspendibles",
+        "text": "En excepción o sitio: arts. 17, 18.2–3, 19, 20.1.a y d y 20.5, 21, 28.2 y 37.2 CE. El art. 17.3 no se suspende en excepción. La libertad sindical del 28.1 no se incluye. Para la suspensión individual por investigaciones sobre bandas armadas o terrorismo, solo 17.2, 18.2 y 18.3, con control judicial y parlamentario.",
+        "source": "Constitución, art. 55",
+        "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1978-31229",
+        "page": 8
+      }
+    ],
+    "I.2": [
+      {
+        "id": "i2-islands",
+        "kind": "correction",
+        "title": "Senado: reforma insular aplicada",
+        "text": "En las elecciones convocadas el 5 de octubre de 2026 se aplicó la separación de circunscripciones. Ibiza y Formentera eligen un senador cada una.",
+        "source": "RD 806/2026, art. 3.2",
+        "url": "https://www.boe.es/buscar/doc.php?id=BOE-A-2026-20742",
+        "page": 3
+      },
+      {
+        "id": "i2-vp",
+        "kind": "correction",
+        "title": "Vicepresidencia del Tribunal Constitucional",
+        "text": "La elige el Pleno entre sus miembros por tres años siguiendo las votaciones del art. 9.2 LOTC. A diferencia del presidente, no requiere nombramiento por el Rey. Preside la Sala Segunda y sustituye al presidente en los casos legales.",
+        "source": "LOTC, art. 9.4",
+        "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1979-23709",
+        "page": 6
+      },
+      {
+        "id": "i2-sessions",
+        "kind": "review",
+        "title": "Sesiones de Congreso y Senado",
+        "text": "Ordinarias: septiembre–diciembre y febrero–junio. Extraordinarias: pueden pedirlas el Gobierno, la Diputación Permanente o la mayoría absoluta de miembros de la Cámara correspondiente; tienen orden del día específico.",
+        "source": "Constitución, art. 73",
+        "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1978-31229",
+        "page": 4
+      },
+      {
+        "id": "i2-appeals",
+        "kind": "review",
+        "title": "Recurso de inconstitucionalidad frente a control previo",
+        "text": "El recurso ordinario se presenta generalmente dentro de los tres meses siguientes a la publicación de la norma; cabe ampliación a nueve meses con los requisitos del art. 33.2 LOTC. El recurso previo sobre proyectos de Estatuto de Autonomía o su reforma se interpone en tres días desde la publicación del texto definitivo aprobado en el BOCG, suspende la tramitación y el TC tiene seis meses para resolver.",
+        "source": "LOTC, arts. 33 y 79",
+        "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1979-23709",
+        "page": 7
+      }
+    ],
+    "I.3": [
+      {
+        "id": "i3-president",
+        "kind": "review",
+        "title": "Competencias propias del presidente del Gobierno",
+        "text": "Art. 2 de la Ley del Gobierno: representación, programa y directrices políticas; propuesta de disolución y cuestión de confianza previa deliberación del Consejo; propuesta de referéndum consultivo previa autorización del Congreso; dirección de defensa; convocatoria, presidencia y orden del día del Consejo; refrendo y elevación de leyes al Rey; recurso de inconstitucionalidad; creación, modificación y supresión por real decreto de ministerios y secretarías de Estado; estructura de Presidencia; propuesta de nombramiento y separación de vicepresidentes y ministros; conflictos entre ministerios e instrucciones a miembros del Gobierno.",
+        "source": "Ley 50/1997, art. 2",
+        "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1997-25336",
+        "page": 3
+      }
+    ],
+    "I.4": [
+      {
+        "id": "i4-pub",
+        "kind": "review",
+        "title": "Publicidad activa: qué se publica",
+        "text": "Clasifica los arts. 6 a 8: organización, funciones y planificación; información jurídica; información económica, presupuestaria y estadística. El art. 6 bis añade el inventario de tratamientos de los sujetos del art. 77.1 LOPDGDD.",
+        "source": "Ley 19/2013, arts. 6–8",
+        "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2013-12887",
+        "page": 4
+      },
+      {
+        "id": "i4-procedure",
+        "kind": "review",
+        "title": "Tramitación de una solicitud de acceso",
+        "text": "Si el órgano no dispone de la información y conoce al competente, la remite e informa al solicitante. Si falta concreción, concede diez días para precisarla, suspendiendo el plazo de resolución; si hay terceros afectados, se les dan quince días para alegar. El plazo ordinario de resolución es un mes, ampliable otro por volumen o complejidad.",
+        "source": "Ley 19/2013, arts. 19–20",
+        "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2013-12887",
+        "page": 6
+      },
+      {
+        "id": "i4-ctbg",
+        "kind": "review",
+        "title": "Nombramiento de la Presidencia del CTBG",
+        "text": "Real decreto, mandato no renovable de cinco años. La persona propuesta comparece ante la comisión competente del Congreso, que refrenda por mayoría absoluta dentro de un mes natural desde la comunicación.",
+        "source": "Ley 19/2013, art. 37",
+        "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2013-12887",
+        "page": 9
+      },
+      {
+        "id": "i4-plan",
+        "kind": "correction",
+        "title": "V Plan de Gobierno Abierto",
+        "text": "El IV Plan es histórico. El V Plan 2025–2029 se aprobó el 6 de octubre de 2025 y se organiza en diez compromisos y 218 iniciativas.",
+        "source": "Portal de la Transparencia, V Plan",
+        "url": "https://transparencia.gob.es/gobierno-abierto/planes-accion/VPlan",
+        "page": 13
+      },
+      {
+        "id": "i4-agenda",
+        "kind": "review",
+        "title": "Gobernanza de la Agenda 2030",
+        "text": "La Orden PCI/383/2019 creó un grupo interministerial de carácter técnico para coordinar a los ministerios en la implementación española de la Agenda 2030. Es una referencia sobre la evolución de su gobernanza, no una atribución automática de la estructura de 2019 a la actual.",
+        "source": "Orden PCI/383/2019",
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2019-4905"
+      }
+    ],
+    "I.5": [
+      {
+        "id": "i5-employment",
+        "kind": "correction",
+        "title": "Empleo de personas con discapacidad",
+        "text": "El empleo ordinario abarca el apoyo y el empleo personalizado; el protegido tiene lugar en empresas para la inclusión laboral y enclaves laborales. Sigue existiendo el empleo autónomo. La Ley 4/2026 sustituye la denominación de centros especiales de empleo por empresas para la inclusión laboral.",
+        "source": "Ley 4/2026; RDL 1/2013, arts. 37 y 41",
+        "url": "https://www.boe.es/eli/es/l/2026/10/01/4",
+        "page": 8
+      },
+      {
+        "id": "i5-finance",
+        "kind": "correction",
+        "title": "Financiación de dependencia: garantía pendiente de aplicación",
+        "text": "El art. 32.2 establece una garantía estatal equivalente al 50 % del gasto certificado de la comunidad autónoma del ejercicio anterior, sin aportaciones de beneficiarios. Su aplicación queda ligada a la definición previa de los criterios de certificación del gasto de la DA 20.ª de la Ley 4/2026. No confundir la previsión legal con su aplicación inmediata.",
+        "source": "Ley 4/2026, art. 2 y DA 20.ª",
+        "url": "https://www.boe.es/eli/es/l/2026/10/01/4",
+        "page": 9
+      },
+      {
+        "id": "i5-deadline",
+        "kind": "correction",
+        "title": "Tres meses hasta reconocer la prestación",
+        "text": "El máximo se mide desde la solicitud hasta la resolución de reconocimiento de la prestación, incluso si hay dos procedimientos separados. El derecho de acceso nace con dicha resolución o tras tres meses sin resolución expresa notificada.",
+        "source": "RDL 36/2026, disp. final 1.ª",
+        "url": "https://www.boe.es/buscar/doc.php?id=BOE-A-2026-23605",
+        "page": 9
+      },
+      {
+        "id": "i5-order",
+        "kind": "correction",
+        "title": "Orden de tramitación de dependencia",
+        "text": "Se sigue el orden de inicio en expedientes homogéneos. Cuando concurra especial vulnerabilidad, cabe alterarlo de oficio por decisión motivada y tramitar el expediente de urgencia.",
+        "source": "Ley 39/2006, art. 28.7",
+        "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2006-21990",
+        "page": 9
+      },
+      {
+        "id": "i5-violence",
+        "kind": "review",
+        "title": "Violencia económica y digital",
+        "text": "El Convenio de Estambul incluye el daño económico en su definición de violencia contra la mujer. La Directiva 2024/1385 aborda también formas de violencia en línea como el ciberacoso. Distingue la definición amplia de esos instrumentos del ámbito específico de la LO 1/2004.",
+        "source": "Convenio de Estambul, art. 3; Directiva (UE) 2024/1385",
+        "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2014-5947",
+        "page": 4
+      },
+      {
+        "id": "i5-sex",
+        "kind": "review",
+        "title": "Rectificación registral del sexo",
+        "text": "La voluntad de la persona es la base del procedimiento, con los requisitos de legitimación por edad de la ley. No se puede exigir diagnóstico médico o psicológico ni modificaciones corporales previas.",
+        "source": "Ley 4/2023, arts. 43–44",
+        "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2023-5366",
+        "page": 6
+      },
+      {
+        "id": "i5-assessment",
+        "kind": "review",
+        "title": "Valoración real de discapacidad",
+        "text": "Aunque existan equivalencias legales entre grados de dependencia y porcentajes de discapacidad, la persona conserva el derecho a solicitar valoración de su discapacidad real.",
+        "source": "RDL 1/2013, art. 4.2 (Ley 4/2026)",
+        "url": "https://www.boe.es/eli/es/l/2026/10/01/4",
+        "page": 8
+      },
+      {
+        "id": "i5-support",
+        "kind": "review",
+        "title": "Menores de seis años, PIA y asistencia personal",
+        "text": "La valoración de menores de seis años tiene una escala específica. El Programa Individual de Atención se acuerda con la persona, atendiendo a sus preferencias y voluntad. El servicio de asistencia personal promueve autonomía y vida independiente, sea cual sea el grado de dependencia o edad.",
+        "source": "Ley 39/2006, arts. 23 bis y 29, DA 13.ª",
+        "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2006-21990",
+        "page": 9
+      }
+    ],
+    "I.6": [
+      {
+        "id": "i6-invoice",
+        "kind": "review",
+        "title": "Factura electrónica entre empresas y profesionales",
+        "text": "Además del sector público, la obligación B2B se recoge en el art. 2 bis de la Ley 56/2007 y su desarrollo en el RD 238/2026. Distingue entrada en vigor de fecha de exigibilidad efectiva: 12 meses para más de 8 millones de euros de operaciones y 24 para el resto, contados desde la entrada en vigor de la orden de desarrollo de la solución pública.",
+        "source": "RD 238/2026, arts. 3–4 y disp. final 4.ª",
+        "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2026-7295",
+        "page": 4
+      },
+      {
+        "id": "i6-5g",
+        "kind": "review",
+        "title": "Meta original de España Digital 2025",
+        "text": "El objetivo 5G se formuló como tener preparado el 100 % del espectro radioeléctrico. No equivale al 100 % de cobertura de población o territorio.",
+        "source": "España Digital 2025, objetivo 2",
+        "url": "https://www.lamoncloa.gob.es/serviciosdeprensa/notasprensa/asuntos-economicos/Documents/2021/270121-%20Agenda_Digital_2025.pdf",
+        "page": 5
+      },
+      {
+        "id": "i6-employee",
+        "kind": "review",
+        "title": "Certificado del empleado público",
+        "text": "El RD 203/2021 distingue los sistemas de firma del empleado público y el certificado con número de identificación profesional, cualificado y limitado a casos legalmente justificados de anonimato (información clasificada, seguridad pública, defensa u otros). No confundas esta regulación vigente con el RD 1671/2009 citado como histórico.",
+        "source": "RD 203/2021, arts. 22–23",
+        "url": "https://www.boe.es/eli/es/rd/2021/03/30/203",
+        "page": 8
+      },
+      {
+        "id": "i6-eidas",
+        "kind": "review",
+        "title": "Notificación eIDAS",
+        "text": "Para notificar un sistema se exige, entre otros requisitos, emisión estatal, por mandato o reconocida por el Estado, uso para al menos un servicio público nacional, nivel de seguridad reconocido, adecuada atribución y emisión de identidad, autenticación en línea para el reconocimiento transfronterizo y descripción a otros Estados al menos seis meses antes.",
+        "source": "Reglamento (UE) 910/2014, art. 7",
+        "url": "https://eur-lex.europa.eu/eli/reg/2014/910/",
+        "page": 9
+      }
+    ],
+    "I.7": [
+      {
+        "id": "i7-apd",
+        "kind": "correction",
+        "title": "Administraciones y multa administrativa",
+        "text": "Las entidades enumeradas en el art. 77.1 LOPDGDD pueden recibir una declaración de infracción y medidas correctoras, pero la excepción del art. 77.2 es la multa administrativa del art. 58.2.i RGPD.",
+        "source": "LO 3/2018, art. 77.2",
+        "url": "https://www.boe.es/eli/es/lo/2018/12/05/3/con",
+        "page": 6
+      },
+      {
+        "id": "i7-iso",
+        "kind": "correction",
+        "title": "ISO/IEC 27701:2025 es independiente",
+        "text": "La segunda edición, publicada en octubre de 2025, es una norma independiente de sistema de gestión de privacidad. Puede implantarse y certificarse sin la ISO/IEC 27001. No convierte el certificado en prueba automática de cumplimiento del RGPD.",
+        "source": "ISO/IEC 27701:2025, catálogo ISO",
+        "url": "https://www.iso.org/standard/27701",
+        "page": 6
+      },
+      {
+        "id": "i7-ai-calendar",
+        "kind": "correction",
+        "title": "Calendario de IA de alto riesgo",
+        "text": "El art. 113 modificado distingue el capítulo III, secciones 1–3, salvo art. 6.5: 2 de diciembre de 2027 para los sistemas del art. 6.2 y anexo III; 2 de agosto de 2028 para los del art. 6.1 y anexo I. La fecha general del Reglamento sigue siendo el 2 de agosto de 2026.",
+        "source": "Reglamento (UE) 2026/1744, modificación del art. 113",
+        "url": "https://eur-lex.europa.eu/eli/reg/2026/1744/oj",
+        "page": 18
+      },
+      {
+        "id": "i7-ai-fines",
+        "kind": "correction",
+        "title": "Multas de IA: pequeñas empresas de mediana capitalización",
+        "text": "Para estas empresas se utiliza la menor cifra de importe o porcentaje únicamente en las sanciones de los apartados 4 y 5 del art. 99 (15 M€/3 % y 7,5 M€/1 %). Para pymes, incluidas emergentes, también vale la regla de la menor cuantía en el apartado 3.",
+        "source": "Reglamento (UE) 2026/1744, art. 99.6 y 6 bis",
+        "url": "https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX%3A02024R1689-20260727",
+        "page": 18
+      },
+      {
+        "id": "i7-gdpr-fines",
+        "kind": "review",
+        "title": "Multas del RGPD",
+        "text": "Art. 83: máximos ordinarios de 10 millones de euros o 2 % del volumen mundial anual de negocio, y de 20 millones o 4 %, según el grupo de infracciones. Para empresas se toma la cifra mayor. No mezclar estos importes con los del Reglamento de IA.",
+        "source": "RGPD, art. 83",
+        "url": "https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX%3A32016R0679"
+      },
+      {
+        "id": "i7-register",
+        "kind": "review",
+        "title": "Registro de actividades: responsable frente a encargado",
+        "text": "El responsable registra finalidades, categorías de interesados y datos, destinatarios, transferencias, plazos de supresión si es posible y medidas de seguridad. El encargado registra categorías de tratamientos por responsable, transferencias y medidas de seguridad cuando sea posible. Ambos identifican contactos y ponen los registros a disposición de la autoridad.",
+        "source": "RGPD, art. 30",
+        "url": "https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX%3A32016R0679",
+        "page": 8
+      },
+      {
+        "id": "i7-privacy",
+        "kind": "review",
+        "title": "Derecho digital del art. 87",
+        "text": "Es la intimidad en el uso de dispositivos digitales en el ámbito laboral. Comprende trabajadores y empleados públicos; el acceso por el empleador está limitado al control de obligaciones y a proteger la integridad del dispositivo.",
+        "source": "LO 3/2018, art. 87",
+        "url": "https://www.boe.es/eli/es/lo/2018/12/05/3/con"
+      }
+    ]
+  }
+}
