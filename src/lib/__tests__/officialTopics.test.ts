@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import topicMapRaw from "../../data/topic-map-v2.json";
 import topicMapDistinctRaw from "../../data/topic-map-v2-distinct.json";
 import temarioRaw from "../../data/gsi-temario-oficial.json";
+import { getOriginalPracticeIds } from "../originalPractice";
 import {
   TEMARIO_OFICIAL,
   getOfficialCoverage,
@@ -60,7 +61,7 @@ describe("officialTopics (mapeo propuesta v2)", () => {
     expect(cobertura.temas).toHaveLength(58);
     const totalTemas = cobertura.temas.reduce((acc, c) => acc + c.total, 0);
     expect(totalTemas + cobertura.sinAsignar).toBe(
-      Object.keys(topicMapDistinct).length,
+      Object.keys(topicMapDistinct).length + getOriginalPracticeIds().length,
     );
     expect(cobertura.sinAsignar).toBe(1492);
     for (const c of cobertura.temas) {

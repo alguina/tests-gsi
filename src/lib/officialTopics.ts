@@ -2,6 +2,7 @@ import topicMapRaw from "@/data/topic-map-v2.json";
 import topicMapDistinctRaw from "@/data/topic-map-v2-distinct.json";
 import canonicalRaw from "@/data/question-canonical-v1.json";
 import temarioRaw from "@/data/gsi-temario-oficial.json";
+import { getOriginalPracticeIds, getOriginalPracticeTopic } from "@/lib/originalPractice";
 
 /**
  * Mapeo PROPUESTA (v2, 2026-11-07) de preguntas del banco al temario oficial
@@ -76,6 +77,12 @@ function toAsignacion(entry: EntradaMapa): AsignacionOficial | null {
 
 /** Devuelve la asignacion oficial PROPUESTA para cualquier fila de questions, o null. */
 export function getOfficialTopic(questionId: string): AsignacionOficial | null {
+  const originalKey = getOriginalPracticeTopic(questionId);
+  if (originalKey) {
+    const tema = temaIndex.get(originalKey);
+    // Topic assignment is certain; explanation is independently reviewed separately.
+    return tema ? { ...tema, confianza: "alta" } : null;
+  }
   const entry = topicMap[questionId];
   if (!entry) return null;
   return toAsignacion(entry);
@@ -126,8 +133,8 @@ export type CoberturaBanco = {
 export function getOfficialCoverage(): CoberturaBanco {
   const porTema = new Map<string, CoberturaTema>();
   let sinAsignar = 0;
-  for (const entry of Object.values(topicMapDistinct)) {
-    const asignacion = toAsignacion(entry);
+  for (const id of getDistinctQuestionIds()) {
+    const asignacion = topicMapDistinct[id] ? toAsignacion(topicMapDistinct[id]) : getOfficialTopic(id);
     if (!asignacion || asignacion.confianza === "sin_asignar") {
       sinAsignar += 1;
       continue;
@@ -164,7 +171,8 @@ export function getOfficialTopicQuestionIds(key: string): string[] {
       const a = toAsignacion(entry);
       return a && esConfianzaDeEstudio(a.confianza) && `${a.bloque}.${a.tema}` === key;
     })
-    .map(([id]) => id);
+    .map(([id]) => id)
+    .concat(getOriginalPracticeIds().filter((id) => getOriginalPracticeTopic(id) === key));
 }
 
 export function findOfficialTopic(key: string): TemaOficial | undefined {
@@ -173,5 +181,5 @@ export function findOfficialTopic(key: string): TemaOficial | undefined {
 
 /** Ids representativos de las preguntas distintas del banco (16.348). */
 export function getDistinctQuestionIds(): string[] {
-  return Object.keys(topicMapDistinct);
+  return [...Object.keys(topicMapDistinct), ...getOriginalPracticeIds()];
 }

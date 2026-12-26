@@ -13,6 +13,7 @@ type TestPageProps = {
     mode?: string;
     topic?: string | string[];
     filter?: string;
+    source?: string;
     resume?: string;
   }>;
 };
@@ -48,7 +49,7 @@ export default async function TestPage({ searchParams }: TestPageProps) {
     const topics = parseOfficialTopicParam(params.topic);
     const count = Number(params.count ?? 10);
     if (topics.length && [10, 25, 50].includes(count)) {
-      return <TestPageContent autoStart={{ mode: "official-topic", count, topics }} />;
+      return <TestPageContent autoStart={{ mode: "official-topic", count, topics, originalOnly: params.source === "original" }} />;
     }
   }
 

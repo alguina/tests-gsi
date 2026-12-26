@@ -981,5 +981,15 @@ export const es: Dictionary = {
   "report.sentPending": "Reporte guardado. Se sube solo cuando vuelva la conexión.",
   "report.error": "No se ha podido guardar el reporte.",
   "offline.syncReportsDone": "Subidos {count} reportes de preguntas.",
+  "originalPractice.title": "Banco de práctica propio",
+  "originalPractice.description": "Preguntas originales, referenciadas a fuentes primarias y asignadas a su tema oficial. Instálalas una sola vez: se añadirán al banco de entrenamiento sin sobrescribir las existentes.",
+  "originalPractice.count": "{count} preguntas con explicación y fuente",
+  "originalPractice.saved": "{available} de {total} preguntas activas. Puedes hacer tests del tema.",
+  "originalPractice.install": "Importar banco",
+  "originalPractice.importing": "Importando…",
+  "originalPractice.error": "No se pudo completar la importación: {error}. Puedes repetirla sin duplicar preguntas.",
+  "originalPractice.openTest": "Test de preguntas nuevas",
+  "originalPractice.testTitle": "Test de práctica propia",
+  "originalPractice.testDescription": "Preguntas nuevas, no de exámenes oficiales, con explicación y referencia normativa o técnica.",
 };
 

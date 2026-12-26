@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getOfficialTopic, getOfficialTopicQuestionIds } from "../officialTopics";
+import { isOriginalPracticeQuestion } from "../originalPractice";
 const state = vi.hoisted(() => ({ inserted: null as Record<string, unknown> | null, empty: false }));
 vi.mock("@/lib/supabase/server", () => ({
   createServerSupabaseClient: () => ({ from(table: string) {
@@ -56,6 +57,16 @@ describe("startOfficialTopicTestSession", () => {
   it("does not create empty tests when live questions are unavailable", async () => {
     state.empty = true;
     await expect(startOfficialTopicTestSession("I.1", 10)).rejects.toThrow("NO_TOPIC_QUESTIONS");
+    expect(state.inserted).toBeNull();
+  });
+  it("supports original-only practice without falling back to past-exam items", async () => {
+    const test = await startOfficialTopicTestSession("I.7", 25, "test-profile", true);
+    expect(test.questions).toHaveLength(25);
+    expect(test.questions.every((q) => isOriginalPracticeQuestion(q.id))).toBe(true);
+    expect(test.draft?.config?.officialTopicOrigin).toBe("original");
+    expect(state.inserted?.user_id).toBe("test-profile");
+    state.inserted = null;
+    await expect(startOfficialTopicTestSession("I.1", 10, "test-profile", true)).rejects.toThrow("NO_TOPIC_QUESTIONS");
     expect(state.inserted).toBeNull();
   });
   it("accepts a single topic inside a list and keeps the legacy config field", async () => {

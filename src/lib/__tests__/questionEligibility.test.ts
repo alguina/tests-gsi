@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import topicMapRaw from "../../data/topic-map-v2.json";
 import topicMapDistinctRaw from "../../data/topic-map-v2-distinct.json";
 import { TEMARIO_OFICIAL, getCanonicalQuestionId } from "../officialTopics";
+import { getOriginalPracticeIds } from "../originalPractice";
 import {
   clasificarPregunta,
   esPreguntaDeEstudio,
@@ -36,11 +37,11 @@ describe("questionEligibility (filtro del banco por programa A2)", () => {
   it("reparte las 16.348 preguntas distintas en los cuatro cubos acordados", () => {
     const resumen = getResumenBanco();
     expect(resumen).toEqual({
-      estudio: 3913,
+      estudio: 3913 + getOriginalPracticeIds().length,
       media: 4114,
       revision: 6829,
       fuera: 1492,
-      total: 16348,
+      total: 16348 + getOriginalPracticeIds().length,
     });
   });
 

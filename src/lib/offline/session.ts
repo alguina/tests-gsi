@@ -14,6 +14,7 @@ import {
 } from "@/lib/offline/selection";
 import { syncOfflineQueueOnce } from "@/lib/offline/sync";
 import type { OfflineQuestion } from "@/lib/offline/types";
+import { isOriginalPracticeQuestion } from "@/lib/originalPractice";
 import {
   createInitialDraftState,
   type TestDraftState,
@@ -42,6 +43,7 @@ export type OfflineStartInput = {
   mode: "random" | "official-topic";
   count: number;
   topics?: string[];
+  originalOnly?: boolean;
   userId: string;
 };
 
@@ -78,13 +80,15 @@ export async function startOfflineTestSession({
   mode,
   count,
   topics,
+  originalOnly = false,
   userId,
 }: OfflineStartInput): Promise<OfflineSessionHandle> {
   if (!Number.isInteger(count) || count <= 0) {
     throw new Error("INVALID_QUESTION_COUNT");
   }
 
-  const pool = await loadPool(mode === "official-topic" ? topics : undefined);
+  const loaded = await loadPool(mode === "official-topic" ? topics : undefined);
+  const pool = originalOnly ? loaded.filter((question) => isOriginalPracticeQuestion(question.id)) : loaded;
 
   const picked =
     mode === "official-topic"
@@ -123,12 +127,13 @@ export async function startOfflineTestSession({
       officialTopic: keys.length === 1 ? keys[0] : undefined,
       officialTopics: keys,
       officialTopicConfidence: "alta",
+      ...(originalOnly ? { officialTopicOrigin: "original" as const } : {}),
     };
   }
 
   const title =
     mode === "official-topic"
-      ? `BOE ${keys.join(", ")} (sin conexión, ${questions.length})`
+      ? `${originalOnly ? "Banco propio · " : ""}BOE ${keys.join(", ")} (sin conexión, ${questions.length})`
       : `Random test (${questions.length})`;
 
   return {

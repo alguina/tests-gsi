@@ -1,5 +1,6 @@
 "use client";
 
+import { OriginalPracticeImport } from "@/components/OriginalPracticeImport";
 import { ImportPreview } from "@/components/ImportPreview";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { Button } from "@/components/ui/Button";
@@ -21,6 +22,7 @@ export function ImportPageContent() {
           </Button>
         }
       />
+      <OriginalPracticeImport />
       <ImportPreview />
     </PageContainer>
   );

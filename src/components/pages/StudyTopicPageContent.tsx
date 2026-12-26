@@ -9,6 +9,7 @@ import { Card } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { useI18n } from "@/lib/i18n/useI18n";
 import type { TemaOficial } from "@/lib/officialTopics";
+import { hasOriginalPracticeTopic } from "@/lib/originalPractice";
 import {
   getStudyProgress,
   resetStudyTopicProgress,
@@ -42,6 +43,7 @@ function CompletionActions({ topicKeyValue, status, nextTopic, hasQuestions, com
         {status === "completed" ? t("study.markInProgress") : t("study.markCompleted")}
       </Button>
       {hasQuestions && (<Button size={compact ? "sm" : "md"} href={`/test?mode=official-topic&topic=${topicKeyValue}&count=10`} variant="secondary">{t("study.topicTest")}</Button>)}
+      {hasOriginalPracticeTopic(topicKeyValue) && <Button size={compact ? "sm" : "md"} href={`/test?mode=official-topic&topic=${topicKeyValue}&count=25&source=original`} variant="secondary">{t("originalPractice.openTest")}</Button>}
       {nextTopic ? (
         <Button size={compact ? "sm" : "md"} href={`/study/${topicKey(nextTopic)}`} variant="secondary">{t("study.next")} →</Button>
       ) : (
@@ -111,6 +113,7 @@ export function StudyTopicPageContent({ topic, nextTopic, hasQuestions }: Props)
               <Button href={studyPdfPath(topic, "preguntas")} variant="secondary">{t("study.openPreguntas")}</Button>
               <Button variant="subtle" onClick={resetTopic}>{t("study.reset")}</Button>
               {hasQuestions && (<Button href={`/test?mode=official-topic&topic=${key}&count=10`} variant="secondary">{t("study.topicTest")}</Button>)}
+              {hasOriginalPracticeTopic(key) && <Button href={`/test?mode=official-topic&topic=${key}&count=25&source=original`} variant="secondary">{t("originalPractice.openTest")}</Button>}
             </div>
           </div>
           <p className="mt-3 border-t border-border-subtle pt-3 text-xs text-text-muted">{hasQuestions ? t("study.testMetricsNote") : t("officialSyllabus.noHighQuestions")}</p>
@@ -130,6 +133,7 @@ export function StudyTopicPageContent({ topic, nextTopic, hasQuestions }: Props)
               <Button href={studyPdfPath(topic, "short")} variant="secondary" fullWidth>{t("study.openShort")}</Button>
               <Button href={studyPdfPath(topic, "preguntas")} variant="secondary" fullWidth>{t("study.openPreguntas")}</Button>
               {hasQuestions && (<Button href={`/test?mode=official-topic&topic=${key}&count=10`} variant="secondary" fullWidth>{t("study.topicTest")}</Button>)}
+              {hasOriginalPracticeTopic(key) && <Button href={`/test?mode=official-topic&topic=${key}&count=25&source=original`} variant="secondary" fullWidth>{t("originalPractice.openTest")}</Button>}
             </div>
           )}
         >

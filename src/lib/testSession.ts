@@ -12,6 +12,7 @@ import { logServerEvent } from "@/lib/server/logger";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { getReliableOfficialTopic, TEMARIO_OFICIAL } from "@/lib/officialTopics";
 import { getServedQuestionIds } from "@/lib/questionEligibility";
+import { isOriginalPracticeQuestion } from "@/lib/originalPractice";
 import { allocateQuotas, type RepartoBloques } from "@/lib/randomTestSelection";
 import { visibleOptions } from "@/lib/answerOptions";
 import { selectPendingReviewIds } from "@/lib/errorNotebook";
@@ -606,6 +607,7 @@ export async function startOfficialTopicTestSession(
   topicSelection: string | readonly string[],
   count: number,
   userId: string = DEFAULT_USER_ID,
+  originalOnly = false,
 ): Promise<StartedTestSession> {
   if (![10, 25, 50].includes(count)) throw new Error("INVALID_QUESTION_COUNT");
   const { findOfficialTopic, getOfficialTopicQuestionIds } = await import("@/lib/officialTopics");
@@ -619,7 +621,7 @@ export async function startOfficialTopicTestSession(
   if (topics.some(({ tema }) => !tema)) throw new Error("NO_TOPIC_QUESTIONS");
 
   const pools = new Map<string, string[]>(
-    keys.map((key) => [key, shuffleInPlace(getOfficialTopicQuestionIds(key))]),
+    keys.map((key) => [key, shuffleInPlace(getOfficialTopicQuestionIds(key).filter((id) => !originalOnly || isOriginalPracticeQuestion(id)))]),
   );
   const quota = Math.floor(count / keys.length);
   const remainder = count % keys.length;
@@ -656,11 +658,14 @@ export async function startOfficialTopicTestSession(
     officialTopic: keys.length === 1 ? keys[0] : undefined,
     officialTopics: keys,
     officialTopicConfidence: "alta",
+    ...(originalOnly ? { officialTopicOrigin: "original" as const } : {}),
   };
   const topicSummary = keys.length === 1
     ? `BOE ${keys[0]} - ${topics[0].tema!.titulo}`
     : `BOE ${keys.slice(0, 3).join(", ")}${keys.length > 3 ? ` y ${keys.length - 3} temas más` : ""}`;
-  const title = `${topicSummary} (provisional, ${questions.length})`;
+  const title = originalOnly
+    ? `Banco propio · ${topicSummary} (${questions.length})`
+    : `${topicSummary} (provisional, ${questions.length})`;
   const supabase = createServerSupabaseClient();
   const { data: session, error } = await supabase.from("test_sessions").insert({
     user_id: userId, mode: TEST_MODE_OFFICIAL_TOPIC, title,
